@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 3 · 列表、表格与容器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#ul-ol">3.1 无序与有序列表</a>
+    <a href="#dl">3.2 定义列表</a>
+    <a href="#table">3.3 表格</a>
+    <a href="#div">3.4 div 与 span</a>
+    <a href="#block">3.5 块级 vs 行内</a>
+  </aside>
+
+  <main class="content">
+    <h1>HTML 3 · 列表、表格与容器</h1>
+    <p class="subtitle">组织结构化内容的三件套：列表装条目、表格装数据、div 只负责没有更合适语义标签的通用分组。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>根据顺序是否重要选择 <code>ul</code> 或 <code>ol</code>；
+      用 <code>dl</code> 表达术语与解释；用 <code>thead</code>、<code>tbody</code> 和表头组织数据；
+      区分 <code>div</code>、<code>span</code> 与语义化元素，并理解默认块级/行内排布。
+    </div>
+
+    <h2 id="ul-ol">3.1 无序列表与有序列表</h2>
+    <p>列表是两层标签的固定搭配：<b>容器</b>（<code>ul</code> 或 <code>ol</code>）包着若干<b>列表项</b>（<code>li</code>）。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- ul = unordered list，圆点符号 --&gt;</span>
+<span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span>描述统计<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>参数估计<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span>
+
+<span class="c">&lt;!-- ol = ordered list，自动编号 --&gt;</span>
+<span class="tag">&lt;ol&gt;</span>
+  <span class="tag">&lt;li&gt;</span>提出原假设<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>计算检验统计量<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>比较 p 值与 α<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <ul style="margin:4px 0;">
+          <li>描述统计</li>
+          <li>参数估计</li>
+        </ul>
+        <ol style="margin:4px 0;">
+          <li>提出原假设</li>
+          <li>计算检验统计量</li>
+          <li>比较 p 值与 α</li>
+        </ol>
+      </div>
+    </div>
+
+    <p>选择标准只有一个：<b>顺序有没有意义？</b>有（步骤、排名）用 ol，没有（特征、清单）用 ul。
+    ol 的编号是自动生成的——增删条目后编号自动重排，这正是用标签而不是手写"1. 2. 3."的好处。</p>
+
+    <p>列表还能<b>嵌套</b>：把一个新列表放进某个 li 内部，就得到多级大纲：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span>参数检验
+    <span class="tag">&lt;ul&gt;</span>  <span class="c">&lt;!-- 内层列表整个放在 li 里面 --&gt;</span>
+      <span class="tag">&lt;li&gt;</span>t 检验<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>方差分析<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+  <span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>非参数检验
+    <span class="tag">&lt;ul&gt;</span>
+      <span class="tag">&lt;li&gt;</span>秩和检验<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+  <span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <ul style="margin:4px 0;">
+          <li>参数检验
+            <ul><li>t 检验</li><li>方差分析</li></ul>
+          </li>
+          <li>非参数检验
+            <ul><li>秩和检验</li></ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn">
+      嵌套时最常见的错误：把内层 <code>&lt;ul&gt;</code> 写成了 <code>&lt;/li&gt;</code> 的<b>兄弟</b>而不是<b>孩子</b>。
+      记住结构：内层列表必须完整地在某个 <code>&lt;li&gt;...&lt;/li&gt;</code> 内部。
+      在 DevTools 里看 DOM 树能立刻发现这种错位。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 列表</div>
+      <p>写一个"数据科学流程"板块：h3 标题 + 一个 ol（四步：收集数据 → 清洗 → 建模 → 报告），其中"建模"这一步里嵌套一个 ul 列出两种模型（线性回归、随机森林）。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h3&gt;</span>数据科学流程<span class="tag">&lt;/h3&gt;</span>
+<span class="tag">&lt;ol&gt;</span>
+  <span class="tag">&lt;li&gt;</span>收集数据<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>清洗<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>建模
+    <span class="tag">&lt;ul&gt;</span>
+      <span class="tag">&lt;li&gt;</span>线性回归<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>随机森林<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+  <span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>报告<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="margin:4px 0;">数据科学流程</h3>
+          <ol style="margin:6px 0;">
+            <li>收集数据</li>
+            <li>清洗</li>
+            <li>建模
+              <ul><li>线性回归</li><li>随机森林</li></ul>
+            </li>
+            <li>报告</li>
+          </ol>
+          <p class="ans-note">注意编号 3 下面的圆点子列表——内层 ul 默认显示为圆点（样式以后可以用 CSS 改）。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="dl">3.2 定义列表：被低估的第三名成员</h2>
+    <p><code>dl</code>（definition list）用来表达<b>术语 → 解释</b>的键值对结构：<code>dt</code> 是术语，<code>dd</code> 是解释。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;dl&gt;</span>
+  <span class="tag">&lt;dt&gt;</span>p 值<span class="tag">&lt;/dt&gt;</span>
+  <span class="tag">&lt;dd&gt;</span>原假设为真时，得到当前或更极端
+      结果的概率<span class="tag">&lt;/dd&gt;</span>
+  <span class="tag">&lt;dt&gt;</span>置信区间<span class="tag">&lt;/dt&gt;</span>
+  <span class="tag">&lt;dd&gt;</span>长期重复抽样中，以固定频率
+      覆盖真值的区间<span class="tag">&lt;/dd&gt;</span>
+<span class="tag">&lt;/dl&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <dl style="margin:4px 0;">
+          <dt style="font-weight:700;">p 值</dt>
+          <dd style="margin-left:24px; color:#4b5563;">原假设为真时，得到当前或更极端结果的概率</dd>
+          <dt style="font-weight:700;">置信区间</dt>
+          <dd style="margin-left:24px; color:#4b5563;">长期重复抽样中，以固定频率覆盖真值的区间</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="analogy">
+      dl 就是 HTML 里的 dict / named list：<code>{"p 值": "原假设为真时...", "置信区间": "..."}</code>。
+      凡是"名词解释""参数说明""FAQ"类内容，用 dl 比用一堆 p 语义更准确。
+    </div>
+
+    <h2 id="table">3.3 表格：统计人的刚需</h2>
+    <p>HTML 表格是三层嵌套：<code>table</code>（整张表）→ <code>tr</code>（table row，一行）→ <code>th</code>/<code>td</code>（表头格 / 数据格）。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码（未加样式的裸表格）</div>
+<pre><code><span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;th&gt;</span>组别<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th&gt;</span>n<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;th</span> <span class="attr">scope=</span><span class="str">"col"</span><span class="tag">&gt;</span>均值<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th&gt;</span>标准差<span class="tag">&lt;/th&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;td&gt;</span>对照组<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>30<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;td&gt;</span>10.2<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>1.3<span class="tag">&lt;/td&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;td&gt;</span>实验组<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>32<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;td&gt;</span>12.8<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>1.1<span class="tag">&lt;/td&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（浏览器默认样式）</div>
+        <table style="margin:4px 0;">
+          <caption>两组实验数据摘要</caption>
+          <tr><th scope="col">组别</th><th scope="col">n</th><th scope="col">均值</th><th scope="col">标准差</th></tr>
+          <tr><td>对照组</td><td>30</td><td>10.2</td><td>1.3</td></tr>
+          <tr><td>实验组</td><td>32</td><td>12.8</td><td>1.1</td></tr>
+        </table>
+        <p style="font-size:13px; color:#64748b;">默认没有边框线，th 自动加粗居中。加边框、底色是 CSS 的活（CSS 2 章练习就做这个）。</p>
+      </div>
+    </div>
+
+    <p>更规范的写法是用 <code>&lt;thead&gt;</code> 和 <code>&lt;tbody&gt;</code> 把表头和表体显式分开（语义更清晰，CSS 也好分别控制）。
+    数据表的表头还可以写 <code>scope="col"</code> 或 <code>scope="row"</code>，帮助屏幕阅读器建立表头与单元格的对应关系；
+    有标题时可加 <code>&lt;caption&gt;</code>。合并单元格用 <code>colspan</code>（跨列）和 <code>rowspan</code>（跨行）：</p>
+
+<pre><code><span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;caption&gt;</span>2025 年实验汇总<span class="tag">&lt;/caption&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;th</span> <span class="attr">colspan=</span><span class="str">"2"</span><span class="tag">&gt;</span>实验结果<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;/tr&gt;</span>  <span class="c">&lt;!-- 跨 2 列 --&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>均值<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>12.8<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+
+    <div class="analogy">
+      把 HTML 表格想成 data.frame 的<b>打印视图</b>：数据本身（tr/td 的嵌套）和排版（边框、斑马纹）分离。
+      在 DevTools 里观察表格时你会发现浏览器常常自动补了一个 <code>&lt;tbody&gt;</code>——即使你没写。
+      这就是 HTML 1 章说的"浏览器会默默修复"，thead/tbody 它都帮你脑补。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 表格</div>
+      <p>做一张"三种分布速查表"：4 行（1 表头 + 3 数据）× 3 列（分布 / 均值 / 方差）。数据：正态 μ、σ²；泊松 λ、λ；二项 np、np(1−p)。要求用 thead + tbody 结构，表头第一格写"分布"。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope=</span><span class="str">"col"</span><span class="tag">&gt;</span>分布<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope=</span><span class="str">"col"</span><span class="tag">&gt;</span>均值<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope=</span><span class="str">"col"</span><span class="tag">&gt;</span>方差<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>正态<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>μ<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>σ²<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>泊松<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>λ<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>λ<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>二项<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>np<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>np(1−p)<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <table style="margin:4px 0;">
+            <thead><tr><th>分布</th><th>均值</th><th>方差</th></tr></thead>
+            <tbody>
+              <tr><td>正态</td><td>μ</td><td>σ²</td></tr>
+              <tr><td>泊松</td><td>λ</td><td>λ</td></tr>
+              <tr><td>二项</td><td>np</td><td>np(1−p)</td></tr>
+            </tbody>
+          </table>
+          <p class="ans-note">希腊字母直接输入即可（μ λ σ）。上标 ² 是 Unicode 字符；以后也可以用 <code>&lt;sup&gt;2&lt;/sup&gt;</code> 标签。
+      数据表的表头也可以补 <code>scope="col"</code>，让辅助技术更容易理解列关系。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="div">3.4 div 与 span：无语义的通用容器</h2>
+    <p>前面学的标签都"有含义"（标题、段落、列表……）。如果没有更合适的语义标签，
+    但你只想把一群元素<b>打包成一组</b>以便统一控制，这时用两个"无语义容器"：</p>
+    <table class="doc">
+      <tr><th></th><th><code>&lt;div&gt;</code></th><th><code>&lt;span&gt;</code></th></tr>
+      <tr><td>排布</td><td>块级：独占一行</td><td>行内：嵌在文字流里</td></tr>
+      <tr><td>用途</td><td>划分页面区域（卡片、侧栏、整段布局）</td><td>圈住一小段文字单独处理</td></tr>
+      <tr><td>类比</td><td>文件夹：把相关文件归组</td><td>荧光笔：划亮一句话</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- div：把标题+段落打包成一个"卡片" --&gt;</span>
+<span class="tag">&lt;div&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>结果摘要<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;p&gt;</span>实验组显著高于对照组。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="c">&lt;!-- span：圈住数字，以后好单独标红 --&gt;</span>
+<span class="tag">&lt;p&gt;</span>p 值 = <span class="tag">&lt;span&gt;</span>0.003<span class="tag">&lt;/span&gt;</span>，拒绝原假设。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（div 加了框便于观察）</div>
+        <div style="border:1px solid #e5e7eb; border-radius:6px; padding:8px 14px; margin-bottom:10px;">
+          <h3 style="margin:4px 0;">结果摘要</h3>
+          <p style="margin:4px 0;">实验组显著高于对照组。</p>
+        </div>
+        <p>p 值 = <span style="color:#dc2626; font-weight:700;">0.003</span>，拒绝原假设。</p>
+      </div>
+    </div>
+
+    <div class="keypoint">
+      div/span 此刻还看不出威力——它们本身不带任何视觉效果。
+      它们存在的意义是<b>给 CSS 和 JS 提供抓手</b>：写了 <code>&lt;div class="card"&gt;</code>，
+      CSS 就能给所有 class="card" 的盒子统一加边框阴影；JS 就能找到它改内容。
+      class 属性就是 HTML 与 CSS 之间的接头暗号，HTML 5 章专门讲。
+    </div>
+
+    <h2 id="block">3.5 块级元素 vs 行内元素</h2>
+    <p>现在总结一个贯穿全局的默认排布分类。很多元素默认表现为块级或行内，但这不是永远固定的类型：
+    CSS 的 <code>display</code> 可以改变排布，元素本身的 HTML 语义不会因此改变。</p>
+
+    <table class="doc">
+      <tr><th></th><th>块级 block</th><th>行内 inline</th></tr>
+      <tr><td>换行</td><td>独占一行，前后自动换行</td><td>排在文字流中，不换行</td></tr>
+      <tr><td>宽度</td><td>默认撑满父容器</td><td>由内容撑开</td></tr>
+      <tr><td>设宽高</td><td>有效</td><td>无效（img 例外）</td></tr>
+      <tr><td>代表</td><td>p、div、h1~h6、ul、ol、table、blockquote、form</td><td>span、a、strong、em、code、img</td></tr>
+    </table>
+
+    <div class="demo">
+      <span style="background:#dbeafe; padding:2px 8px;">行内 A</span>
+      <span style="background:#dbeafe; padding:2px 8px;">行内 B（和 A 同一行）</span>
+      <div style="background:#dcfce7; padding:2px 8px; margin-top:6px;">块级 C（独占一行，宽度撑满）</div>
+      <div style="background:#dcfce7; padding:2px 8px; margin-top:2px; width:200px;">块级 D（设了宽度 200px）</div>
+    </div>
+
+    <div class="analogy">
+      一句话记忆：<b>块级是"盒子垒盒子"（垂直堆叠），行内是"文字流中的片段"（水平串联）。</b>
+      但不要把它当成严格的嵌套许可表：每个元素还有自己的内容模型，例如 <code>&lt;p&gt;</code> 不能包含
+      <code>&lt;div&gt;</code>，浏览器可能会先自动结束 p。这个分类只是<b>默认排布方式</b>——CSS 的
+      <code>display</code> 属性可以随时改写（CSS 3 章），不会把 div 变成有语义的 article。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 容器与分类</div>
+      <ol>
+        <li>写一个 div，里面放一个 h3"检验结果"和一个 p"p 值 = 0.003，结论显著"，p 里的数字用 span 圈出来。</li>
+        <li>判断题（口头回答再对答案）：a 是块级还是行内？ul 呢？span 里能放 div 吗？</li>
+        <li>在练习场里给段落设 <code>width:200px</code> 试试（用 style 属性：<code>&lt;p style="width:200px"&gt;</code>），再给一个 span 设同样宽度，观察哪个生效。</li>
+      </ol>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="c">第 1 题：</span>
+<span class="tag">&lt;div&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>检验结果<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;p&gt;</span>p 值 = <span class="tag">&lt;span&gt;</span>0.003<span class="tag">&lt;/span&gt;</span>，结论显著<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="c">第 2 题：
+  a 是行内元素（虽然它里面可以包块级内容，HTML5 允许）；
+  ul 是块级元素；
+  span 里不应该放 div（行内容器不装块级），
+  反过来 div 里放 span 完全没问题。</span>
+
+<span class="c">第 3 题：p（块级）的 width 生效，变窄了；
+  span（行内）的 width 被忽略——行内元素不接受宽高设置。</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="border:1px dashed #94a3b8; border-radius:6px; padding:8px 14px; margin-bottom:10px;">
+            <h3 style="margin:4px 0;">检验结果</h3>
+            <p style="margin:4px 0;">p 值 = <span style="background:#fef9c3;">0.003</span>，结论显著</p>
+          </div>
+          <p style="font-size:13.5px; color:#64748b; margin:6px 0;">第 3 题实验对比：</p>
+          <p style="width:200px; background:#dcfce7; font-size:13.5px; margin:4px 0;">我是 p，width:200px 生效了</p>
+          <p style="font-size:13.5px; margin:4px 0;"><span style="width:200px; background:#dbeafe;">我是 span，宽度设置被忽略（仍由内容撑开）</span></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 本章综合：实验报告片段</div>
+      <p>写一页"实验报告"片段，要求：h2"实验报告"；一个 ol 列出实验三步骤；一张 3×3 表格展示两组数据（组别/均值/标准差，含 thead/tbody）；一个 dl 解释两个术语（I 类错误、功效）；最后用 div 把"结论"（h3 + 一段文字，关键数字用 span）打包。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h2&gt;</span>实验报告<span class="tag">&lt;/h2&gt;</span>
+
+<span class="tag">&lt;ol&gt;</span>
+  <span class="tag">&lt;li&gt;</span>随机分组并施加干预<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>测量结局指标<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>双样本 t 检验<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span>
+
+<span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;th&gt;</span>组别<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th</span> <span class="attr">scope=</span><span class="str">"col"</span><span class="tag">&gt;</span>均值<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th&gt;</span>标准差<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>对照组<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>10.2<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>1.3<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>实验组<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>12.8<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>1.1<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+<span class="tag">&lt;/table&gt;</span>
+
+<span class="tag">&lt;dl&gt;</span>
+  <span class="tag">&lt;dt&gt;</span>I 类错误<span class="tag">&lt;/dt&gt;</span>
+  <span class="tag">&lt;dd&gt;</span>原假设为真却拒绝了它（假阳性）<span class="tag">&lt;/dd&gt;</span>
+  <span class="tag">&lt;dt&gt;</span>功效<span class="tag">&lt;/dt&gt;</span>
+  <span class="tag">&lt;dd&gt;</span>备择假设为真时正确拒绝原假设的概率<span class="tag">&lt;/dd&gt;</span>
+<span class="tag">&lt;/dl&gt;</span>
+
+<span class="tag">&lt;div&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>结论<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;p&gt;</span>干预使均值提升 <span class="tag">&lt;span&gt;</span>2.6<span class="tag">&lt;/span&gt;</span>，
+  p = <span class="tag">&lt;span&gt;</span>0.003<span class="tag">&lt;/span&gt;</span>，差异显著。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h2 style="margin:4px 0; padding:0; font-size:19px;">实验报告</h2>
+          <ol style="margin:6px 0;"><li>随机分组并施加干预</li><li>测量结局指标</li><li>双样本 t 检验</li></ol>
+          <table style="margin:6px 0;">
+            <thead><tr><th>组别</th><th>均值</th><th>标准差</th></tr></thead>
+            <tbody>
+              <tr><td>对照组</td><td>10.2</td><td>1.3</td></tr>
+              <tr><td>实验组</td><td>12.8</td><td>1.1</td></tr>
+            </tbody>
+          </table>
+          <dl style="margin:6px 0;">
+            <dt style="font-weight:700;">I 类错误</dt>
+            <dd style="margin-left:24px; color:#4b5563;">原假设为真却拒绝了它（假阳性）</dd>
+            <dt style="font-weight:700;">功效</dt>
+            <dd style="margin-left:24px; color:#4b5563;">备择假设为真时正确拒绝原假设的概率</dd>
+          </dl>
+          <div style="border:1px dashed #94a3b8; border-radius:6px; padding:8px 14px;">
+            <h3 style="margin:4px 0;">结论</h3>
+            <p style="margin:4px 0;">干预使均值提升 <span style="background:#fef9c3;">2.6</span>，p = <span style="background:#fef9c3;">0.003</span>，差异显著。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>HTML 3 · 列表、表格与容器</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

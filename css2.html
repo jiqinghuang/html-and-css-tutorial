@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 2 · 选择器进阶、层叠与继承</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#combinators">2.1 后代与子代</a>
+    <a href="#attr">2.2 属性选择器</a>
+    <a href="#pseudo">2.3 伪类</a>
+    <a href="#pseudo-el">2.4 伪元素</a>
+    <a href="#cascade">2.5 层叠与优先级</a>
+    <a href="#inherit">2.6 继承</a>
+  </aside>
+
+  <main class="content">
+    <h1>CSS 2 · 选择器进阶、层叠与继承</h1>
+    <p class="subtitle">选择器的完整武器库 + CSS 的"C"（Cascading，层叠）到底是什么意思。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够</b>
+      <ul>
+        <li>用组合器、属性选择器、伪类和伪元素精确限定样式范围；</li>
+        <li>在同一属性冲突时，按层叠规则解释“哪条生效”；</li>
+        <li>区分继承值与直接命中元素的规则，并用 DevTools 验证；</li>
+        <li>完成一组“先预判、再运行、再解释”的选择器验收任务。</li>
+      </ul>
+    </div>
+
+    <h2 id="combinators">2.1 后代与子代选择器：沿树查询</h2>
+    <p>上一章的选择器按"元素自身特征"（标签名、class、id）查询。组合选择器按<b>元素在 DOM 树中的位置关系</b>查询：</p>
+
+    <table class="doc">
+      <tr><th>写法</th><th>名称</th><th>含义</th></tr>
+      <tr><td><code>article p</code>（空格）</td><td>后代选择器</td><td>article 里<b>任意深度</b>的所有 p</td></tr>
+      <tr><td><code>ul &gt; li</code></td><td>子代选择器</td><td>只认 ul 的<b>直接儿子</b>，不含孙子</td></tr>
+      <tr><td><code>h2 + p</code></td><td>相邻兄弟</td><td>紧跟在 h2 后面的那一个 p</td></tr>
+      <tr><td><code>h2 ~ p</code></td><td>通用兄弟</td><td>h2 之后的所有兄弟 p（不要求紧跟）</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">/* 只命中 .box 内部的 em */</span>
+<span class="attr">.box em</span> { <span class="tag">color</span>: #dc2626; }
+
+<span class="c">/* 只命中 ul 的直接儿子 li */</span>
+<span class="attr">ul &gt; li</span> { <span class="tag">font-weight</span>: 700; }
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"box"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;p&gt;</span>盒内 <span class="tag">&lt;em&gt;</span>强调<span class="tag">&lt;/em&gt;</span><span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;p&gt;</span>盒外 <span class="tag">&lt;em&gt;</span>强调<span class="tag">&lt;/em&gt;</span><span class="tag">&lt;/p&gt;</span>
+
+<span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span>一级
+    <span class="tag">&lt;ul&gt;</span><span class="tag">&lt;li&gt;</span>二级（孙子）<span class="tag">&lt;/li&gt;</span><span class="tag">&lt;/ul&gt;</span>
+  <span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="border:1px dashed #94a3b8; padding:4px 10px; margin:4px 0;">
+          <p style="margin:4px 0;">盒内 <em style="color:#dc2626; font-style:normal;">强调</em>（变红 ✓）</p>
+        </div>
+        <p style="margin:4px 0;">盒外 <em>强调</em>（不变）</p>
+        <ul style="margin:6px 0;">
+          <li style="font-weight:700;">一级（加粗 ✓）
+            <ul><li style="font-weight:400;">二级（孙子，不加粗）</li></ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="analogy">
+      用树的路径语言读：<code>.box em</code> ≈ XPath 的 <code>//div[@class='box']//em</code>（任意深度匹配）；
+      <code>ul &gt; li</code> ≈ <code>/ul/li</code>（精确一层）。
+      实际开发里最常见的写法是 <b>后代选择器限定作用域</b>：<code>.card h3</code>、<code>.nav a</code>——
+      只给"卡片里的标题""导航里的链接"上样式，不污染全局。这比满屏起新 class 名优雅得多。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 后代选择器限定作用域</div>
+      <p>写两个 section：class 分别为 "theory" 和 "code"。每个 section 里都有一个 h3 和一个 p。要求：只给 .theory 里的 h3 加蓝色（#2563eb），只给 .code 里的 p 加等宽字体（<code>font-family: monospace</code>）和浅灰背景。两个 section 外的第三个 p 不受影响。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.theory h3</span> { <span class="tag">color</span>: #2563eb; }
+  <span class="attr">.code p</span> {
+    <span class="tag">font-family</span>: monospace;
+    <span class="tag">background</span>: #f1f5f9;
+    <span class="tag">padding</span>: 8px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;section</span> <span class="attr">class=</span><span class="str">"theory"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>理论部分<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;p&gt;</span>定理与证明。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/section&gt;</span>
+<span class="tag">&lt;section</span> <span class="attr">class=</span><span class="str">"code"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>代码部分<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;p&gt;</span>mean(x)<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/section&gt;</span>
+<span class="tag">&lt;p&gt;</span>我在两个 section 之外。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="color:#2563eb; margin:4px 0;">理论部分</h3>
+          <p style="margin:4px 0;">定理与证明。</p>
+          <h3 style="margin:8px 0 4px;">代码部分</h3>
+          <p style="font-family:monospace; background:#f1f5f9; padding:8px; margin:4px 0;">mean(x)</p>
+          <p style="margin:8px 0;">我在两个 section 之外。</p>
+          <p class="ans-note">检查：.theory h3 没有误伤 .code 的 h3——这就是作用域限定的意义。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="attr">2.2 属性选择器：按属性值查询</h2>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">/* 精确匹配属性值 */</span>
+<span class="attr">input[type="number"]</span> { <span class="tag">border</span>: 2px solid #2563eb; }
+
+<span class="c">/* 其他常用： ^= 开头  $= 结尾  *= 包含 */</span>
+<span class="attr">a[href^="https"]</span> { <span class="tag">color</span>: #16a34a; }   <span class="c">/* 外链标绿 */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">应用场景</div>
+        <p style="font-size:14px;">不给控件加 class 也能区分样式：数字输入框蓝框、密码框黄框；外链自动标色；<code>[data-status="done"]</code> 选中已完成项。</p>
+      </div>
+    </div>
+
+    <h2 id="pseudo">2.3 伪类：按"状态"选中</h2>
+    <p>伪类（<b>一个冒号</b>）选中处于某种状态的元素——状态不在 HTML 源码里，而在用户交互或树位置上：</p>
+
+    <table class="doc">
+      <tr><th>写法</th><th>选中时机</th><th>典型用途</th></tr>
+      <tr><td><code>a:hover</code></td><td>鼠标悬停</td><td>链接/按钮悬停变色（最高频）</td></tr>
+      <tr><td><code>input:focus</code></td><td>输入框获得焦点</td><td>聚焦时高亮边框</td></tr>
+      <tr><td><code>li:first-child</code></td><td>是父元素的第一个孩子</td><td>去掉第一项的上边距</td></tr>
+      <tr><td><code>li:last-child</code></td><td>是最后一个孩子</td><td>去掉最后一项的分隔线</td></tr>
+      <tr><td><code>tr:nth-child(even)</code></td><td>是第偶数个孩子</td><td>表格斑马纹（神器）</td></tr>
+      <tr><td><code>p:nth-child(3)</code></td><td>是第 3 个孩子</td><td>精确定位</td></tr>
+      <tr><td><code>input:checked</code></td><td>被勾选的单选/复选</td><td>自定义复选框样式</td></tr>
+      <tr><td><code>:focus-visible</code></td><td>键盘等方式获得焦点且需要提示</td><td>保留清晰的键盘焦点样式</td></tr>
+    </table>
+
+    <div class="demo">
+      <b>现场感受 hover 和 nth-child：</b>
+      <table class="doc" style="margin-top:8px;">
+        <tr style="background:#fff;"><td>第 1 行（奇）</td><td>10.2</td></tr>
+        <tr style="background:#f1f5f9;"><td>第 2 行（偶，灰底）</td><td>12.8</td></tr>
+        <tr style="background:#fff;"><td>第 3 行（奇）</td><td>11.5</td></tr>
+        <tr style="background:#f1f5f9;"><td>第 4 行（偶，灰底）</td><td>13.1</td></tr>
+      </table>
+      <p style="font-size:13.5px; color:#64748b;">斑马纹 = 一条 <code>tr:nth-child(even) { background:#f1f5f9 }</code>。
+      把鼠标移到本页顶部导航链接上，背景变化就是 <code>:hover</code>。</p>
+    </div>
+
+    <div class="analogy">
+      伪类 ≈ 给查询加一个"动态谓词"：pandas 里 <code>df[df.index % 2 == 0]</code> 之于 <code>:nth-child(even)</code>。
+      <code>:hover</code>、<code>:focus</code> 这类视觉状态 CSS 原生就能表达；只有当点击或输入需要改变数据、DOM 或业务状态时，才需要 JavaScript。键盘用户不使用鼠标，所以不要只写 <code>:hover</code>，也要提供清晰的 <code>:focus</code> 或 <code>:focus-visible</code> 样式。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 伪类实战</div>
+      <p>做一个 5 行的表格（方法/AIC 两列，数据自拟），加样式：① 表头深灰背景白字；② <code>tr:nth-child(even)</code> 斑马纹；③ <code>tr:hover</code> 时整行变成浅蓝背景（#eff6ff）——在练习场里把鼠标放上去逐行试。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">table</span> { <span class="tag">border-collapse</span>: collapse; }
+  <span class="attr">th, td</span> { <span class="tag">border</span>: 1px solid #e5e7eb; <span class="tag">padding</span>: 6px 14px; }
+  <span class="attr">th</span> { <span class="tag">background</span>: #374151; <span class="tag">color</span>: #fff; }
+  <span class="attr">tbody tr:nth-child(even)</span> { <span class="tag">background</span>: #f8fafc; }
+  <span class="attr">tbody tr:hover</span> { <span class="tag">background</span>: #eff6ff; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;table&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;th&gt;</span>方法<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;th&gt;</span>AIC<span class="tag">&lt;/th&gt;</span><span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>OLS<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>102.3<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>Ridge<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>98.7<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>LASSO<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>95.1<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span><span class="tag">&lt;td&gt;</span>Elastic Net<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;td&gt;</span>96.4<span class="tag">&lt;/td&gt;</span><span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <table style="border-collapse:collapse; margin:4px 0;">
+            <tr><th style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">方法</th>
+                <th style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">AIC</th></tr>
+            <tr><td style="border:1px solid #e5e7eb; padding:6px 14px;">OLS</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">102.3</td></tr>
+            <tr style="background:#f8fafc;"><td style="border:1px solid #e5e7eb; padding:6px 14px;">Ridge</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">98.7</td></tr>
+            <tr><td style="border:1px solid #e5e7eb; padding:6px 14px;">LASSO</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">95.1</td></tr>
+            <tr style="background:#f8fafc;"><td style="border:1px solid #e5e7eb; padding:6px 14px;">Elastic Net</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">96.4</td></tr>
+          </table>
+          <p class="ans-note">hover 效果需要你在练习场里真实体验（这里展示不了鼠标）。注意选择器写了 tbody tr——避免表头也被斑马纹命中。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="pseudo-el">2.4 伪元素：选中"不存在的部分"</h2>
+    <p>伪元素（<b>两个冒号</b>）选中元素内部的某个部分，或在内容前后<b>插入</b>装饰内容：</p>
+    <table class="doc">
+      <tr><th>写法</th><th>作用</th></tr>
+      <tr><td><code>p::first-line</code></td><td>段落第一行（排版里的首行缩进/变色）</td></tr>
+      <tr><td><code>p::first-letter</code></td><td>首字母（杂志风首字下沉）</td></tr>
+      <tr><td><code>.tag::before</code> / <code>::after</code></td><td>在内容前/后插入内容（配合 <code>content</code> 属性）</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.ext::after</span> {
+  <span class="tag">content</span>: " ↗";   <span class="c">/* 外链后面自动加箭头 */</span>
+  <span class="tag">color</span>: #2563eb;
+}
+<span class="attr">.note::before</span> {
+  <span class="tag">content</span>: "※ ";
+  <span class="tag">color</span>: #dc2626;
+}</code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">效果</div>
+        <p style="margin:4px 0;"><span style="color:#dc2626;">※ </span>注意事项自动带前缀</p>
+        <p style="margin:4px 0;">外部链接自动带箭头 <span style="color:#2563eb;">↗</span></p>
+        <p style="font-size:13px; color:#64748b;">本页每个 h2 前的 "§" 符号、练习框前的 ✏️，源码里都不存在，全是 ::before 插入的。</p>
+      </div>
+    </div>
+
+    <h2 id="cascade">2.5 层叠与优先级：多条规则冲突时谁赢</h2>
+    <p>同一个元素被多条规则命中、且<b>同一属性</b>冲突时，先确认这些声明处在相同的来源/重要性条件下，再按选择器优先级和源码顺序仲裁。入门阶段先掌握下面这套最常用的比较方法：</p>
+    <ol>
+      <li><b>比优先级分数</b>：把选择器折算成三元组 <code>(ID 数, 类数, 元素数)</code>，逐位比较，高位先定胜负。<br>
+      伪类算"类"，伪元素算"元素"，通配 <code>*</code> 算 0。</li>
+      <li><b>分数相同，后写的赢</b>（源码顺序后来者居上）。</li>
+    </ol>
+    <p class="ans-note">补充：完整的 CSS 级联还会比较用户代理/用户/作者来源、<code>!important</code>、动画和过渡等特殊情况。日常组件样式先避免不必要的高优先级，通常比背所有例外更重要。</p>
+
+    <table class="doc">
+      <tr><th>选择器</th><th>分数 (ID, 类, 元素)</th><th>比较</th></tr>
+      <tr><td><code>p</code></td><td>(0,0,1)</td><td rowspan="4">分数从高到低：#a &gt; .a .b &gt; .a &gt; p<br>（先比 ID 位，ID 位相同再比类位）</td></tr>
+      <tr><td><code>.a</code></td><td>(0,1,0)</td></tr>
+      <tr><td><code>.a .b</code></td><td>(0,2,0)</td></tr>
+      <tr><td><code>#a</code></td><td>(1,0,0)</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">这段文字什么颜色？</div>
+<pre><code><span class="attr">p</span>        { <span class="tag">color</span>: black; }  <span class="c">/* (0,0,1) */</span>
+<span class="attr">.note</span>    { <span class="tag">color</span>: blue; }   <span class="c">/* (0,1,0) */</span>
+<span class="attr">#summary</span> { <span class="tag">color</span>: red; }    <span class="c">/* (1,0,0) */</span>
+
+<span class="tag">&lt;p</span> <span class="attr">id=</span><span class="str">"summary"</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>
+  结论：差异显著。
+<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">答案</div>
+        <p style="color:red; font-weight:700;">结论：差异显著。——红色。</p>
+        <p style="font-size:14px;">#summary (1,0,0) 在 ID 位胜出。若删掉这条，则 .note (0,1,0) 胜 p (0,0,1)，文字变蓝——和书写顺序无关，分数说了算。</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      两个补充规则，知道即可：<br>
+      ① 内联 <code>style</code> 是单独的高优先级层级，不能简单当成普通的四位选择器；除非有更高层级或 <code>!important</code> 等特殊规则，不要依赖它来组织组件样式；<br>
+      ② <code>!important</code> 会改变级联优先级，但<b>不是“覆盖一切”</b>，多个重要声明仍会按来源、层叠层级和优先级比较。它适合少数工具类或覆盖第三方样式的场景，不适合拿来解决所有冲突。
+      遇到"样式怎么都改不动"时，多半是某处有更高优先级规则，去 DevTools 看，而不是加 !important 硬刚。
+    </div>
+
+    <div class="analogy">
+      这套机制类似 Python 的 MRO 或 C 的作用域遮蔽：多套规则叠加时有确定的仲裁顺序。
+      实战调试法（比手算快得多）：DevTools → Elements → 选中元素 → <b>Styles 面板</b>，
+      会按优先级从高到低列出所有命中的规则，<b>被覆盖的声明自动划线</b>——谁赢谁输、输在哪，一目了然。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 优先级预判</div>
+      <p>先<b>不要运行</b>，心算下面三种情况下文字分别是什么颜色，再到练习场验证：HTML 是 <code>&lt;p id="x" class="a b"&gt;文字&lt;/p&gt;</code>，CSS 是 <code>.a.b {color:green}</code>、<code>#x {color:orange}</code>、<code>p {color:gray}</code>。① 三条都在；② 删掉 #x 那条；③ 再删掉 .a.b 那条（把 #x 加回来）。完成后打开 DevTools，指出每种情况下哪两条声明被划线。</p>
+      <p class="ans-note"><b>验收：</b>不仅说出颜色，还要写出三个选择器的分数；能解释为什么源码顺序在本题中不是决定因素。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="c">① 三条都在：
+   #x=(1,0,0) > .a.b=(0,2,0) > p=(0,0,1)
+   → 橙色（ID 位直接定胜负）
+
+② 删掉 #x 后：.a.b=(0,2,0) > p=(0,0,1)
+   → 绿色（两个类叠加，类位=2）
+
+③ 把 #x 加回来、删掉 .a.b：
+   #x=(1,0,0) > p=(0,0,1)
+   → 橙色</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果（DevTools 视角）</summary>
+        <div class="ans-view">
+          <p style="font-size:14px;">情况①在 Styles 面板里你会看到：</p>
+<pre style="margin:8px 0;"><code><span style="color:#94a3b8;">#x { color: orange }   ← 生效</span>
+<span style="color:#94a3b8;">.a.b { <s>color: green</s> } ← 被划线</span>
+<span style="color:#94a3b8;">p { <s>color: gray</s> }    ← 被划线</span></code></pre>
+          <p class="ans-note">以后样式"不听话"，第一反应就是打开这个面板看划线。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="inherit">2.6 继承：沿树向下传递的属性</h2>
+    <p>给 body 设一次字体，全页面所有元素默认都用它——这就是<b>继承</b>：部分属性会沿 DOM 树从父节点传给子节点。</p>
+    <ul>
+      <li><b>会被继承</b>：文字相关——<code>color</code>、<code>font-family</code>、<code>font-size</code>、<code>line-height</code>、<code>text-align</code></li>
+      <li><b>不会被继承</b>：盒模型相关——<code>margin</code>、<code>padding</code>、<code>border</code>、<code>width</code>、<code>background</code></li>
+    </ul>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.box</span> {
+  <span class="tag">color</span>: #2563eb;           <span class="c">/* 会继承 */</span>
+  <span class="tag">border</span>: 2px solid #2563eb; <span class="c">/* 不继承 */</span>
+}
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"box"</span><span class="tag">&gt;</span>
+  父盒子
+  <span class="tag">&lt;p&gt;</span>子段落<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="color:#2563eb; border:2px solid #2563eb; padding:8px;">
+          父盒子（蓝字、有边框）
+          <p style="margin:4px 0;">子段落：继承了蓝色，但没有继承边框 ✓</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="keypoint">
+      记忆法：<b>文字会遗传，盒子不遗传。</b>（子段落要是也继承边框，每个元素都套一圈框，页面没法看。）
+      需要强制继承时写 <code>color: inherit;</code>。另外，在正常的级联比较中，<b>直接命中元素的规则会优先于继承来的值</b>；继承值只是没有更直接声明时的候选值，不应理解成所有情况下都“永远”如此。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 继承观察</div>
+      <p>写一个 div class="article"，CSS 设 <code>.article { color:#7c3aed; font-size:18px; padding:16px; background:#faf5ff; }</code>，里面放 h3 和 p 各一个。回答并验证：h3 和 p 的文字什么颜色、什么字号？它们有没有紫色背景和内边距？再给 <code>.article p</code> 写一条显式颜色规则，观察它如何覆盖继承值。</p>
+      <p class="ans-note"><b>验收：</b>分别标记“继承”“不继承”“被直接规则覆盖”的属性，并能用 DevTools 的 Computed 面板找到最终值。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="c">h3 和 p 都会继承 color（紫色）和 font-size（18px）
+——文字属性沿树传递。
+
+它们不会获得紫色背景和 16px 内边距
+——background 和 padding 不继承，只属于 .article 自己。
+
+（注：h3 有浏览器默认字号，它的 font-size 会被
+直接命中 h3 的默认规则覆盖——因为"直接命中"胜过
+"继承"。想统一字号就显式写 .article h3 {font-size:18px}）</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="color:#7c3aed; font-size:18px; padding:16px; background:#faf5ff;">
+            <h3 style="margin:4px 0;">标题（紫色是继承的；但字号被 h3 默认样式顶回去了）</h3>
+            <p style="margin:4px 0;">段落：紫色 18px，都来自继承。</p>
+          </div>
+          <p class="ans-note">h3 的字号问题是"继承 vs 直接命中"的经典案例——浏览器默认样式表也是一套规则，它直接命中了 h3，胜过你从 .article 继承的值。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>CSS 2 · 选择器进阶、层叠与继承</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

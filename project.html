@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 6 章 · 综合小项目</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    details.answer {
+      border: 1px solid var(--line); border-radius: 8px;
+      padding: 12px 18px; margin: 14px 0; background: #fff;
+    }
+    details.answer summary {
+      cursor: pointer; font-weight: 700; color: var(--brand);
+    }
+    details.answer[open] summary { margin-bottom: 10px; }
+    .checklist { list-style: none; padding-left: 4px; }
+    .checklist li { padding: 3px 0; }
+    .checklist li::before { content: "☐ "; color: var(--brand); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#goal">项目目标</a>
+    <a href="#spec">需求清单</a>
+    <a href="#steps">分步提示</a>
+    <a href="#rubric">自评标准</a>
+    <a href="#answer">参考答案</a>
+    <a href="#next">下一步</a>
+  </aside>
+
+  <main class="content">
+    <h1>综合小项目：个人主页</h1>
+    <p class="subtitle">不写教程式的代码了——这次从零开始，把 HTML 五章与 CSS 六章的核心知识串成一个完整作品。</p>
+
+    <h2 id="goal">项目目标</h2>
+    <p>做一个<b>统计研究者的个人主页</b>（内容可虚构），要求纯 HTML + CSS、不用任何框架。
+    完成后你将得到一个能放进简历 GitHub Pages 的真实作品，也是进入 JavaScript 阶段的基地。建议学完 11 章后再动手。</p>
+
+    <div class="demo" style="display:grid; grid-template-columns:1fr; gap:10px;">
+      <div style="border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:13px;">
+        <div style="background:linear-gradient(135deg,#eff6ff,#faf5ff); padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+          <b>Jiqing · 统计学习者</b>
+          <span><a style="margin-left:12px;">研究</a><a style="margin-left:12px;">笔记</a><a style="margin-left:12px;">联系</a></span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:14px 18px;">
+          <div style="background:#f1f5f9; border-radius:8px; padding:12px;">个人卡：头像位 / 简介 / 技能标签</div>
+          <div style="display:grid; gap:12px;">
+            <div style="background:#f1f5f9; border-radius:8px; padding:12px;">研究方向（三条）</div>
+            <div style="background:#f1f5f9; border-radius:8px; padding:12px;">最近笔记卡片 ×3（Grid 一排）</div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line); padding:8px 18px; color:#64748b;">页脚 · © 2026</div>
+      </div>
+      <p style="font-size:13px; color:#64748b; margin:0;">↑ 布局示意：header（flex 两端分布）→ 主体（grid 双栏）→ 笔记区（grid 三卡片）→ footer</p>
+    </div>
+
+    <h2 id="spec">需求清单</h2>
+    <ul class="checklist">
+      <li>两个文件：<code>index.html</code> + <code>style.css</code>（外部样式表引入）</li>
+      <li>语义化结构：<code>header/nav/main/section/footer</code> 至少各一个</li>
+      <li>header 用 <b>Flex</b>：左 logo、右导航链接，两端分布，链接有 hover 效果</li>
+      <li>主体用 <b>Grid</b>：左侧"个人卡"（头像占位、一段简介、技能胶囊标签若干），右侧内容区</li>
+      <li>"最近笔记"区：三张卡片用 Grid 一排（auto-fill/minmax 加分），卡片有四件套（边框/圆角/阴影/padding）</li>
+      <li>卡片 hover 时上浮 + 阴影加深（transition + transform）</li>
+      <li>颜色用 CSS 变量管理（至少主色/文字/背景三个变量）</li>
+      <li>媒体查询：&lt;768px 时主体变单列、笔记卡片堆叠</li>
+      <li>一个"联系我"小表单（邮箱输入 + 留言 textarea + 提交按钮），控件有 label、name 和基本校验</li>
+      <li>键盘 Tab 能走完导航和表单，焦点轮廓清晰，文字与背景有足够对比度</li>
+      <li>全局 <code>box-sizing: border-box</code>，别忘了 <code>meta viewport</code></li>
+    </ul>
+
+    <h2 id="steps">分步提示</h2>
+    <ol>
+      <li><b>先骨架后皮肤</b>：只写 HTML 语义结构，浏览器里确认结构清晰，再开 style.css。</li>
+      <li><b>先桌面后手机</b>：桌面布局完成后，最后加媒体查询适配窄屏。</li>
+      <li><b>调试套路</b>：布局乱了 → F12 看盒模型图；样式没生效 → Styles 面板看哪条规则赢了（是不是优先级问题）；格子不对 → 给容器临时加 <code>outline: 2px solid red</code> 看边界。</li>
+      <li><b>头像占位</b>：优先用一个圆角 div 写名字缩写，保持项目离线可运行；如果使用图片，记得写有意义的 <code>alt</code>。</li>
+    </ol>
+
+    <h2 id="rubric">自评标准</h2>
+    <table class="doc">
+      <caption>个人主页项目验收等级</caption>
+      <tr><th scope="col">级别</th><th scope="col">标准</th></tr>
+      <tr><td>合格</td><td>需求清单全勾上，桌面端不崩</td></tr>
+      <tr><td>良好</td><td>窄屏自适应正常，hover 动画丝滑，配色统一用变量</td></tr>
+      <tr><td>优秀</td><td>代码有适当注释；语义、键盘操作和对比度过关；把页面发给朋友看，对方 3 秒内能说出"这是个研究者主页"</td></tr>
+    </table>
+
+    <h2 id="answer">参考答案</h2>
+    <p>先自己写，卡住 20 分钟以上再看。答案不是唯一解，只是"能过验收的一种写法"。</p>
+
+    <details class="answer">
+      <summary>展开：index.html</summary>
+<pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang=</span><span class="str">"zh-CN"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name=</span><span class="str">"viewport"</span> <span class="attr">content=</span><span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Jiqing · 统计学习者<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel=</span><span class="str">"stylesheet"</span> <span class="attr">href=</span><span class="str">"style.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;header</span> <span class="attr">class=</span><span class="str">"site-header"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"logo"</span><span class="tag">&gt;</span>Jiqing<span class="tag">&lt;/span&gt;</span>
+    <span class="tag">&lt;nav&gt;</span>
+      <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#research"</span><span class="tag">&gt;</span>研究<span class="tag">&lt;/a&gt;</span>
+      <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#notes"</span><span class="tag">&gt;</span>笔记<span class="tag">&lt;/a&gt;</span>
+      <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#contact"</span><span class="tag">&gt;</span>联系<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;/nav&gt;</span>
+  <span class="tag">&lt;/header&gt;</span>
+
+  <span class="tag">&lt;main</span> <span class="attr">class=</span><span class="str">"container"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;aside</span> <span class="attr">class=</span><span class="str">"profile"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"avatar"</span><span class="tag">&gt;</span>JQ<span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>Jiqing<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;p&gt;</span>统计学背景，正在转向前端与 AI 应用开发。<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"tags"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;span&gt;</span>Python<span class="tag">&lt;/span&gt;</span> <span class="tag">&lt;span&gt;</span>R<span class="tag">&lt;/span&gt;</span>
+        <span class="tag">&lt;span&gt;</span>C<span class="tag">&lt;/span&gt;</span> <span class="tag">&lt;span&gt;</span>MATLAB<span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;/aside&gt;</span>
+
+    <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"main-col"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;section</span> <span class="attr">id=</span><span class="str">"research"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h2&gt;</span>研究方向<span class="tag">&lt;/h2&gt;</span>
+        <span class="tag">&lt;ul&gt;</span>
+          <span class="tag">&lt;li&gt;</span>贝叶斯推断与 MCMC<span class="tag">&lt;/li&gt;</span>
+          <span class="tag">&lt;li&gt;</span>高维数据分析<span class="tag">&lt;/li&gt;</span>
+          <span class="tag">&lt;li&gt;</span>可解释的机器学习<span class="tag">&lt;/li&gt;</span>
+        <span class="tag">&lt;/ul&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+
+      <span class="tag">&lt;section</span> <span class="attr">id=</span><span class="str">"notes"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h2&gt;</span>最近笔记<span class="tag">&lt;/h2&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note-grid"</span><span class="tag">&gt;</span>
+          <span class="tag">&lt;article</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>
+            <span class="tag">&lt;h3&gt;</span>理解 p 值的三个误区<span class="tag">&lt;/h3&gt;</span>
+            <span class="tag">&lt;p&gt;</span>p 值不是效应大小，也不是"原假设为真的概率"……<span class="tag">&lt;/p&gt;</span>
+          <span class="tag">&lt;/article&gt;</span>
+          <span class="tag">&lt;article</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>
+            <span class="tag">&lt;h3&gt;</span>MLE 与 MAP 的统一视角<span class="tag">&lt;/h3&gt;</span>
+            <span class="tag">&lt;p&gt;</span>先验如何正则化点估计……<span class="tag">&lt;/p&gt;</span>
+          <span class="tag">&lt;/article&gt;</span>
+          <span class="tag">&lt;article</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>
+            <span class="tag">&lt;h3&gt;</span>bootstrap 重抽样入门<span class="tag">&lt;/h3&gt;</span>
+            <span class="tag">&lt;p&gt;</span>用计算换取分布自由的置信区间……<span class="tag">&lt;/p&gt;</span>
+          <span class="tag">&lt;/article&gt;</span>
+        <span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+
+      <span class="tag">&lt;section</span> <span class="attr">id=</span><span class="str">"contact"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h2&gt;</span>联系我<span class="tag">&lt;/h2&gt;</span>
+        <span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"#"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
+          <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"email"</span><span class="tag">&gt;</span>邮箱<span class="tag">&lt;/label&gt;</span>
+          <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"email"</span> <span class="attr">id=</span><span class="str">"email"</span> <span class="attr">name=</span><span class="str">"email"</span> <span class="attr">autocomplete=</span><span class="str">"email"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+          <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"msg"</span><span class="tag">&gt;</span>留言<span class="tag">&lt;/label&gt;</span>
+          <span class="tag">&lt;textarea</span> <span class="attr">id=</span><span class="str">"msg"</span> <span class="attr">name=</span><span class="str">"message"</span> <span class="attr">rows=</span><span class="str">"4"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+          <span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>发送<span class="tag">&lt;/button&gt;</span>
+        <span class="tag">&lt;/form&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+
+  <span class="tag">&lt;footer&gt;</span>&copy; 2026 Jiqing · Built with plain HTML &amp; CSS<span class="tag">&lt;/footer&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+    </details>
+
+    <details class="answer">
+      <summary>展开：style.css</summary>
+<pre><code><span class="attr">:root</span> {
+  <span class="tag">--brand</span>: #2563eb;
+  <span class="tag">--ink</span>: #1f2937;
+  <span class="tag">--bg</span>: #f8fafc;
+  <span class="tag">--line</span>: #e5e7eb;
+  <span class="tag">--radius</span>: 12px;
+}
+<span class="attr">*</span> { <span class="tag">box-sizing</span>: border-box; }
+<span class="attr">body</span> {
+  <span class="tag">margin</span>: 0;
+  <span class="tag">font-family</span>: "Segoe UI", "Microsoft YaHei", sans-serif;
+  <span class="tag">color</span>: var(--ink);
+  <span class="tag">background</span>: var(--bg);
+  <span class="tag">line-height</span>: 1.7;
+}
+
+<span class="attr">.site-header</span> {
+  <span class="tag">display</span>: flex;
+  <span class="tag">justify-content</span>: space-between;
+  <span class="tag">align-items</span>: center;
+  <span class="tag">padding</span>: 14px 24px;
+  <span class="tag">background</span>: #fff;
+  <span class="tag">border-bottom</span>: 1px solid var(--line);
+  <span class="tag">position</span>: sticky;
+  <span class="tag">top</span>: 0;
+}
+<span class="attr">.logo</span> { <span class="tag">font-weight</span>: 700; <span class="tag">color</span>: var(--brand); <span class="tag">font-size</span>: 1.2rem; }
+<span class="attr">nav a</span> {
+  <span class="tag">margin-left</span>: 16px;
+  <span class="tag">color</span>: var(--ink);
+  <span class="tag">text-decoration</span>: none;
+  <span class="tag">transition</span>: color 0.2s;
+}
+<span class="attr">nav a:hover</span> { <span class="tag">color</span>: var(--brand); }
+
+<span class="attr">.container</span> {
+  <span class="tag">display</span>: grid;
+  <span class="tag">grid-template-columns</span>: 280px 1fr;
+  <span class="tag">gap</span>: 24px;
+  <span class="tag">max-width</span>: 1000px;
+  <span class="tag">margin</span>: 24px auto;
+  <span class="tag">padding</span>: 0 16px;
+}
+<span class="attr">.profile</span> {
+  <span class="tag">background</span>: #fff;
+  <span class="tag">border</span>: 1px solid var(--line);
+  <span class="tag">border-radius</span>: var(--radius);
+  <span class="tag">padding</span>: 20px;
+  <span class="tag">align-self</span>: start;
+}
+<span class="attr">.avatar</span> {
+  <span class="tag">width</span>: 72px; <span class="tag">height</span>: 72px;
+  <span class="tag">border-radius</span>: 50%;
+  <span class="tag">background</span>: var(--brand);
+  <span class="tag">color</span>: #fff;
+  <span class="tag">display</span>: flex;
+  <span class="tag">align-items</span>: center;
+  <span class="tag">justify-content</span>: center;
+  <span class="tag">font-size</span>: 1.5rem;
+  <span class="tag">font-weight</span>: 700;
+}
+<span class="attr">.tags span</span> {
+  <span class="tag">display</span>: inline-block;
+  <span class="tag">background</span>: #eff6ff;
+  <span class="tag">color</span>: var(--brand);
+  <span class="tag">border-radius</span>: 999px;
+  <span class="tag">padding</span>: 2px 12px;
+  <span class="tag">font-size</span>: 0.85rem;
+  <span class="tag">margin</span>: 2px 4px 2px 0;
+}
+
+<span class="attr">.note-grid</span> {
+  <span class="tag">display</span>: grid;
+  <span class="tag">grid-template-columns</span>: repeat(auto-fill, minmax(200px, 1fr));
+  <span class="tag">gap</span>: 16px;
+}
+<span class="attr">.card</span> {
+  <span class="tag">background</span>: #fff;
+  <span class="tag">border</span>: 1px solid var(--line);
+  <span class="tag">border-radius</span>: var(--radius);
+  <span class="tag">padding</span>: 16px;
+  <span class="tag">box-shadow</span>: 0 2px 6px rgba(0,0,0,0.05);
+  <span class="tag">transition</span>: transform 0.3s, box-shadow 0.3s;
+}
+<span class="attr">.card:hover</span> {
+  <span class="tag">transform</span>: translateY(-4px);
+  <span class="tag">box-shadow</span>: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+<span class="attr">form</span> { <span class="tag">max-width</span>: 400px; }
+<span class="attr">label</span> { <span class="tag">display</span>: block; <span class="tag">margin</span>: 10px 0 4px; }
+<span class="attr">input, textarea</span> {
+  <span class="tag">font</span>: inherit;
+  <span class="tag">width</span>: 100%;
+  <span class="tag">padding</span>: 8px;
+  <span class="tag">border</span>: 1px solid #d1d5db;
+  <span class="tag">border-radius</span>: 6px;
+}
+<span class="attr">button</span> {
+  <span class="tag">margin-top</span>: 12px;
+  <span class="tag">padding</span>: 8px 24px;
+  <span class="tag">background</span>: var(--brand);
+  <span class="tag">color</span>: #fff;
+  <span class="tag">border</span>: none;
+  <span class="tag">border-radius</span>: 6px;
+  <span class="tag">cursor</span>: pointer;
+}
+
+<span class="attr">footer</span> {
+  <span class="tag">text-align</span>: center;
+  <span class="tag">color</span>: #64748b;
+  <span class="tag">font-size</span>: 0.85rem;
+  <span class="tag">padding</span>: 24px;
+}
+
+<span class="attr">@media</span> (max-width: 768px) {
+  <span class="attr">.container</span> { <span class="tag">grid-template-columns</span>: 1fr; }
+  <span class="attr">.note-grid</span> { <span class="tag">grid-template-columns</span>: 1fr; }
+}</code></pre>
+    </details>
+
+    <h2 id="next">下一步：进军 JavaScript</h2>
+    <div class="keypoint">
+      项目验收后，你的学习顺序建议：
+      <ol style="margin:6px 0;">
+        <li><b>JavaScript 核心</b>：变量/类型/函数/数组/对象（和 Python 对照着学，一周够了）</li>
+        <li><b>DOM 与事件</b>：querySelector、addEventListener——你在练习场页已经见过它们</li>
+        <li><b>异步</b>：Promise、async/await、fetch——AI 应用调 API 的基本功</li>
+        <li><b>TypeScript</b>：在 JS 上加类型注解，interface/type/泛型。你的 C 类型直觉会派上用场</li>
+        <li><b>工程化</b>：npm、ES 模块、（可选）React——进 AI 应用生态前的最后一关</li>
+      </ol>
+      到时候直接跟我说"开始 JavaScript 教程"，我会用同样的方式（对照 Python/C 讲）给你出 JS 篇。
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>综合小项目 · 验收之旅</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>前端之路 · 给有编程基础者的 HTML/CSS 教程</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本页目录</div>
+    <a href="#why">为什么先学 HTML/CSS</a>
+    <a href="#path">学习路径</a>
+    <a href="#map">已有知识映射</a>
+    <a href="#env">开发环境</a>
+    <a href="#howto">如何使用本教程</a>
+    <a href="#chapters-html">HTML 篇目录</a>
+    <a href="#chapters-css">CSS 篇目录</a>
+    <a href="#appendix">附录</a>
+  </aside>
+
+  <main class="content">
+    <h1>给有编程基础者的 HTML / CSS 教程</h1>
+    <p class="subtitle">你懂 Python、C（含指针）、MATLAB、R —— 这套教程不讲"什么是变量"，只讲前端独有的东西，慢慢讲、多动手。</p>
+
+    <div class="hero">
+      <p style="margin:0">你的终点目标是 <b>TypeScript</b> 与 AI 应用生态。前端三件套的学习顺序是
+      <b>HTML → CSS → JavaScript → TypeScript</b>。好消息：前两关对会代码的人来说非常友好，
+      因为它们不是以变量、循环和控制流为核心的通用编程语言——HTML 描述文档结构，CSS 声明样式规则。
+      真正需要系统学习变量、函数和事件的编程阶段从 JavaScript 开始，而那时你的 Python/C 功底会全面接管。</p>
+    </div>
+
+    <div class="keypoint">
+      <b>学完本教程，你应该能够：</b>
+      <ul>
+        <li>从零写出结构正确、语义清晰的 HTML 页面；</li>
+        <li>用 CSS 选择器、盒模型、Flexbox 和 Grid 完成常见布局；</li>
+        <li>让页面适配手机，具备基本的键盘可达性和可读性；</li>
+        <li>使用 DevTools 定位“样式没生效”和“布局溢出”等常见问题；</li>
+        <li>独立完成最后的个人主页项目，为 DOM 和 JavaScript 做准备。</li>
+      </ul>
+    </div>
+
+    <h2 id="why">为什么先学 HTML/CSS</h2>
+    <p>TypeScript 是 JavaScript 的超集，而浏览器里 JavaScript 的主要操作对象是 <b>DOM</b>（HTML 文档的树结构），
+    页面呈现则由 CSS 控制。不懂 DOM 和盒模型就写 TS，就像不懂数据框就学 dplyr——处处别扭。
+    而且 AI 应用（聊天界面、流式输出展示、Agent 仪表盘）最终都是网页：HTML 搭骨架、CSS 定颜值、TS 写逻辑。</p>
+
+    <h2 id="path">学习路径</h2>
+    <div class="path-grid">
+      <div class="path-card">
+        <span class="stage stage-now">现在</span>
+        <h3>HTML（5 章）</h3>
+        <p>骨架、文本、列表表格、语义化、表单、DOM 树。类比：LaTeX / Markdown 的渲染目标。</p>
+      </div>
+      <div class="path-card">
+        <span class="stage stage-now">现在</span>
+        <h3>CSS（6 章）</h3>
+        <p>选择器、层叠、盒模型、Flex/Grid、响应式、动画。前端特有的思维方式。</p>
+      </div>
+      <div class="path-card">
+        <span class="stage stage-next">下一步</span>
+        <h3>JavaScript</h3>
+        <p>真正的编程语言。你的 Python/C 经验直接迁移，重点学 DOM 操作、事件、异步、ES 模块。</p>
+      </div>
+      <div class="path-card">
+        <span class="stage stage-next">终点</span>
+        <h3>TypeScript</h3>
+        <p>= JavaScript + 静态类型系统。你懂 C 的类型声明，这一关是水到渠成。</p>
+      </div>
+    </div>
+
+    <h2 id="map">已有知识映射表</h2>
+    <p>前端没有全新的魔法，下面是你已有概念在前端的对应物：</p>
+    <table class="doc">
+      <tr><th>你已掌握的</th><th>前端对应物</th><th>说明</th></tr>
+      <tr>
+        <td>LaTeX / Markdown</td>
+        <td>HTML</td>
+        <td>同样是"标记"：用结构标记描述文档，由渲染引擎（浏览器）呈现。HTML 就是网页的源码，正如 .tex 是 PDF 的源码。</td>
+      </tr>
+      <tr>
+        <td>C 的结构体 / 树与指针</td>
+        <td>DOM 树</td>
+        <td>HTML 解析后是一棵节点树，节点有父子兄弟关系。JS 操作 DOM 就是在树上遍历和修改，和你写过的链表/树操作同构。</td>
+      </tr>
+      <tr>
+        <td>pandas 的布尔筛选 / R 的向量化</td>
+        <td>CSS 选择器</td>
+        <td>选择器 = 对 DOM 树做一次查询，命中的所有节点批量套用同一组样式规则。一个规则作用于一整批节点，天然"向量化"。</td>
+      </tr>
+      <tr>
+        <td>Python 的装饰器 / 配置文件</td>
+        <td>CSS 声明块</td>
+        <td>CSS 是<b>声明式</b>的：你只写"我要什么效果"（color: red），不写"怎么做"。像写 YAML 配置多过像写程序。</td>
+      </tr>
+      <tr>
+        <td>C 的作用域与符号覆盖</td>
+        <td>CSS 层叠与优先级</td>
+        <td>同一个节点可能被多条规则命中，谁生效由 specificity（优先级）+ 书写顺序决定——类似局部变量遮蔽全局变量，但有明确的打分规则。</td>
+      </tr>
+      <tr>
+        <td>Python 的 import</td>
+        <td><code>&lt;link&gt;</code> / <code>&lt;script&gt;</code></td>
+        <td>外部 CSS 用 <code>&lt;link rel="stylesheet"&gt;</code> 引入，外部 JS 用 <code>&lt;script src&gt;</code> 引入。</td>
+      </tr>
+    </table>
+
+    <h2 id="env">开发环境（5 分钟搞定）</h2>
+    <ol>
+      <li><b>编辑器</b>：<a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">VS Code</a>。装一个扩展 <b>Live Server</b>（保存后浏览器自动刷新，体验类似 Jupyter 的即时反馈）。</li>
+      <li><b>浏览器</b>：Chrome 或 Edge。按 <kbd>F12</kbd> 打开开发者工具（DevTools）——它是前端人的 pdb + gdb，
+      "Elements" 面板看 DOM 和 CSS，"Console" 是以后的 JS 控制台。</li>
+      <li><b>不需要任何编译器、解释器、环境配置</b>：双击 .html 文件，浏览器就能跑。这是前端对新手最友好的一点。</li>
+    </ol>
+
+    <div class="keypoint">
+      本教程网站本身就是范例：用 HTML 写结构、CSS 写样式、再加一点点 JavaScript（<code>nav.js</code> 负责注入顶部导航、练习场负责实时预览）。
+      在任何一页按 <kbd>Ctrl</kbd>+<kbd>U</kbd> 查看源码，或右键 → 检查，
+      你看到的每一行都是刚学过或马上要学的知识。
+    </div>
+
+    <h2 id="howto">如何使用本教程</h2>
+    <ul>
+      <li><b>节奏</b>：正文共 11 章，每章只聚焦 1~2 个核心概念，讲得慢、拆得细。建议每天 1~2 章，两周内从容学完；另有 3 个附录（调试 / 可访问性 / 速查表）随时回查。</li>
+      <li><b>讲练结合</b>：每讲完一个小节，立刻紧跟一道绿色练习框。题目做完后，展开
+      <b>📖 参考答案</b> 对代码，展开 <b>👀 完成效果</b> 看你做出来的页面应该长什么样。</li>
+      <li><b>练习在哪做</b>：直接在<a href="playground.html">练习场</a>页面里敲（左边写右边实时渲染），或在 VS Code 里新建文件用 Live Server 预览。</li>
+      <li>用 <a href="progress.html">学习进度</a> 给每一章打卡，进度存在浏览器里，刷新不丢。</li>
+      <li>蓝色框是<b>给程序员的对照</b>——把新概念挂到你已有的知识上；橙色框是<b>常见坑</b>；紫色框是<b>要点</b>。</li>
+      <li>全部学完后，去<a href="project.html">综合小项目</a>验收，然后进军 JavaScript。</li>
+    </ul>
+
+    <h2 id="chapters-html">HTML 篇（5 章）</h2>
+    <div class="chapter-list">
+      <a class="chapter-item" href="html1.html">
+        <span class="num">1</span>
+        <span class="meta"><b>认识 HTML 与文档骨架</b><span>标记语言思维 · 第一个网页 · 标签语法四规则</span></span>
+      </a>
+      <a class="chapter-item" href="html2.html">
+        <span class="num">2</span>
+        <span class="meta"><b>文本、链接与图片</b><span>标题段落 · 强调引用 · 超链接 · 图片</span></span>
+      </a>
+      <a class="chapter-item" href="html3.html">
+        <span class="num">3</span>
+        <span class="meta"><b>列表、表格与容器</b><span>三种列表 · 表格 · div/span · 块级 vs 行内</span></span>
+      </a>
+      <a class="chapter-item" href="html4.html">
+        <span class="num">4</span>
+        <span class="meta"><b>语义化与表单</b><span>页面结构标签 · 表单控件全家桶 · label</span></span>
+      </a>
+      <a class="chapter-item" href="html5.html">
+        <span class="num">5</span>
+        <span class="meta"><b>属性、DOM 树与关注点分离</b><span>id/class · DOM 树 · head 详解 · 为 JS 铺路</span></span>
+      </a>
+    </div>
+
+    <h2 id="chapters-css">CSS 篇（6 章）</h2>
+    <div class="chapter-list">
+      <a class="chapter-item" href="css1.html">
+        <span class="num">6</span>
+        <span class="meta"><b>认识 CSS 与基础选择器</b><span>规则结构 · 三种引入 · 元素/类/ID 选择器</span></span>
+      </a>
+      <a class="chapter-item" href="css2.html">
+        <span class="num">7</span>
+        <span class="meta"><b>选择器进阶、层叠与继承</b><span>组合选择器 · 伪类伪元素 · 优先级打分 · 继承</span></span>
+      </a>
+      <a class="chapter-item" href="css3.html">
+        <span class="num">8</span>
+        <span class="meta"><b>盒模型与 display</b><span>content/padding/border/margin · box-sizing · 三种 display</span></span>
+      </a>
+      <a class="chapter-item" href="css4.html">
+        <span class="num">9</span>
+        <span class="meta"><b>定位与 Flexbox</b><span>position 五值 · Flex 容器与子项 · 经典布局模式</span></span>
+      </a>
+      <a class="chapter-item" href="css5.html">
+        <span class="num">10</span>
+        <span class="meta"><b>Grid 与单位</b><span>网格轨道 · fr · 跨行跨列 · px/em/rem/vw</span></span>
+      </a>
+      <a class="chapter-item" href="css6.html">
+        <span class="num">11</span>
+        <span class="meta"><b>修饰、响应式与动效</b><span>颜色字体 · 阴影 · 媒体查询 · 过渡动画 · CSS 变量</span></span>
+      </a>
+    </div>
+
+    <div class="chapter-list">
+      <a class="chapter-item" href="playground.html">
+        <span class="num">★</span>
+        <span class="meta"><b>练习场</b><span>左边写代码，右边实时渲染，内置实验模板</span></span>
+      </a>
+      <a class="chapter-item" href="project.html">
+        <span class="num">★</span>
+        <span class="meta"><b>综合小项目</b><span>从零写一个个人主页，验收全部知识点</span></span>
+      </a>
+    </div>
+
+    <h2 id="appendix">附录（随时回查）</h2>
+    <div class="chapter-list">
+      <a class="chapter-item" href="devtools.html">
+        <span class="num">🔧</span>
+        <span class="meta"><b>DevTools 调试实战</b><span>Elements / Computed / Styles / Layout · 排错五步法</span></span>
+      </a>
+      <a class="chapter-item" href="a11y.html">
+        <span class="num">♿</span>
+        <span class="meta"><b>可访问性基础</b><span>alt · 语义化 · 键盘可达 · ARIA · 对比度</span></span>
+      </a>
+      <a class="chapter-item" href="cheatsheet.html">
+        <span class="num">📋</span>
+        <span class="meta"><b>CSS 属性与选择器速查表</b><span>选择器 / 盒模型 / Flex / Grid / 定位 / 单位 全收录</span></span>
+      </a>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>纯 HTML + CSS 手工打造 · 查看本页源码就是最好的复习</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 5 · 属性、DOM 树与关注点分离</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#global">5.1 全局属性</a>
+    <a href="#id-class">5.2 id vs class 深入</a>
+    <a href="#dom">5.3 DOM 树</a>
+    <a href="#devtools">5.4 DevTools 实操</a>
+    <a href="#head">5.5 head 详解</a>
+    <a href="#separation">5.6 关注点分离</a>
+  </aside>
+
+  <main class="content">
+    <h1>HTML 5 · 属性、DOM 树与关注点分离</h1>
+    <p class="subtitle">HTML 篇收官之作：给元素贴"身份证"，看清浏览器眼里的树，为 CSS 和 JS 铺路。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>合理使用 <code>id</code>、<code>class</code> 和 <code>data-*</code>；
+      从 DOM 树角度理解父子与兄弟节点；用 DevTools 检查运行时结构；读懂常见 <code>head</code> 元信息，
+      并把 HTML 与后续的 JavaScript 操作连接起来。
+    </div>
+
+    <h2 id="global">5.1 全局属性：所有元素都能用</h2>
+    <p>前几章见的属性（href、src、type）都是特定标签的"私有属性"。还有一批属性<b>任何元素都能挂</b>，叫全局属性：</p>
+
+    <table class="doc">
+      <tr><th>属性</th><th>作用</th><th>类比</th></tr>
+      <tr><td><code>id</code></td><td>全页唯一的标识符</td><td>主键 / 变量名（不允许重名）</td></tr>
+      <tr><td><code>class</code></td><td>分类标签，可多个、可复用</td><td>给元素打 tag，CSS/JS 按 tag 批量选中</td></tr>
+      <tr><td><code>title</code></td><td>鼠标悬停提示气泡</td><td>补充信息，不应替代可见标签或图片 alt</td></tr>
+      <tr><td><code>hidden</code></td><td>隐藏元素（写了就隐藏）</td><td>布尔开关</td></tr>
+      <tr><td><code>data-*</code></td><td>自定义数据，如 <code>data-pvalue="0.03"</code></td><td>给元素挂自定义字典字段，JS 可读写</td></tr>
+      <tr><td><code>style</code></td><td>内联 CSS</td><td>硬编码魔法数字——能跑但不优雅，少用</td></tr>
+      <tr><td><code>lang</code> / <code>dir</code></td><td>语言 / 文字方向</td><td>元信息</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;p</span> <span class="attr">id=</span><span class="str">"conclusion"</span>
+   <span class="attr">class=</span><span class="str">"result significant"</span>
+   <span class="attr">data-pvalue=</span><span class="str">"0.003"</span>
+   <span class="attr">title=</span><span class="str">"n=30, Welch 校正"</span><span class="tag">&gt;</span>
+  差异具有统计学意义。
+<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">解读</div>
+        <p style="font-size:14px;">这一段同时携带四种元信息：<br>
+        · <code>id="conclusion"</code>：全页唯一身份证<br>
+        · <code>class="result significant"</code>：两个类（空格分隔），它<b>既是</b> result <b>又是</b> significant<br>
+        · <code>data-pvalue</code>：藏了一个数值，等 JS 来取<br>
+        · <code>title</code>：悬停提示备注</p>
+      </div>
+    </div>
+
+    <h2 id="id-class">5.2 id vs class：必须想清楚的两个属性</h2>
+    <table class="doc">
+      <tr><th></th><th>id</th><th>class</th></tr>
+      <tr><td>唯一性</td><td>全页只能有一个元素用它</td><td>可以赋给任意多个元素</td></tr>
+      <tr><td>一个元素能挂几个</td><td>一个</td><td>多个（空格分隔）</td></tr>
+      <tr><td>CSS 选择器写法</td><td><code>#conclusion</code></td><td><code>.result</code></td></tr>
+      <tr><td>典型用途</td><td>锚点跳转、JS 定位唯一元素</td><td>批量样式（所有卡片、所有按钮）</td></tr>
+    </table>
+    <div class="analogy">
+      class 是<b>类型/类别</b>（很多对象属于同一类，一个对象也可多重分类——类似多继承的 mixin），
+      id 是<b>页面内唯一的引用</b>（更像数据库主键或唯一索引，不要把它理解成内存地址）。
+      写样式时 95% 用 class（可复用），id 留给"全页就这一个"的东西和锚点。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 属性实操</div>
+      <p>写三个 div：都挂 <code>class="card"</code>；其中第二个额外挂 <code>class="card highlight"</code>（两个类）；第三个挂 <code>id="final-card"</code> 和 <code>data-status="done"</code>。内容随意。然后回答：CSS 里想选中"所有卡片"写什么选择器？想只选中 highlight 那张呢？想选中 final-card 呢？（下一章正式学，现在先直觉猜猜）</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>卡片一<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card highlight"</span><span class="tag">&gt;</span>卡片二（高亮）<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span> <span class="attr">id=</span><span class="str">"final-card"</span>
+     <span class="attr">data-status=</span><span class="str">"done"</span><span class="tag">&gt;</span>卡片三<span class="tag">&lt;/div&gt;</span>
+
+<span class="c">选择器答案（CSS 章验证）：
+  所有卡片       →  .card
+  只选中 highlight 那张 →  .highlight（或 .card.highlight）
+  final-card    →  #final-card</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="border:1px solid #e5e7eb; border-radius:6px; padding:8px 12px; margin:4px 0;">卡片一</div>
+          <div style="border:2px solid #2563eb; background:#eff6ff; border-radius:6px; padding:8px 12px; margin:4px 0;">卡片二（高亮）</div>
+          <div style="border:1px solid #e5e7eb; border-radius:6px; padding:8px 12px; margin:4px 0;">卡片三（带 id 和 data-status）</div>
+          <p class="ans-note">class 可叠加是 CSS 组合复用的基础：.card 给基础样式，.highlight 只加差异部分——和 OOP 里"基类 + 特化"的思路一致。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="dom">5.3 DOM 树：浏览器眼里的页面</h2>
+    <p>浏览器读 HTML 源码后，在内存里建一棵 <b>DOM 树</b>（Document Object Model）。
+    元素、文字和文档本身都会成为不同类型的<b>节点</b>（node），嵌套关系变成父子关系；文字节点通常位于树的末端：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">HTML 源码</div>
+<pre><code><span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>笔记<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;ul&gt;</span>
+    <span class="tag">&lt;li&gt;</span>要点 <span class="tag">&lt;em&gt;</span>A<span class="tag">&lt;/em&gt;</span><span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;</span>要点 B<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;/ul&gt;</span>
+<span class="tag">&lt;/body&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">对应的 DOM 树</div>
+<pre style="background:#f8fafc; color:#334155; padding:12px; margin:0; font-size:13px;">body
+├── h1
+│   └── "笔记"
+└── ul
+    ├── li
+    │   ├── "要点 "
+    │   └── em
+    │       └── "A"
+    └── li
+        └── "要点 B"</pre>
+      </div>
+    </div>
+
+    <p>术语对照（和你写过的树结构完全一致）：</p>
+    <ul>
+      <li><b>父节点 / 子节点</b>：ul 是 li 的父，li 是 ul 的子</li>
+      <li><b>祖先 / 后代</b>：body 是 em 的祖先（隔代也算），em 是 body 的后代</li>
+      <li><b>兄弟节点</b>：两个 li 互为兄弟</li>
+      <li><b>根</b>：整棵树的根是 document，往下是 html</li>
+    </ul>
+
+    <div class="analogy">
+      你写过 N 叉树/链表，DOM 就是一棵巨大的 N 叉树：每个节点存着
+      <code>parent</code>、<code>children</code>、<code>nextSibling</code> 这些指针。
+      这件事为什么重要？因为<b>将来 JavaScript 的全部工作就是在这棵树上做三种操作</b>：
+      ① 查找节点（querySelector，用 CSS 选择器查）；② 读/改节点的内容与属性；③ 增删节点（appendChild、remove）。
+      CSS 选择器也是在这棵树上做模式匹配（后代选择器就是树路径匹配）。现在把"树"的直觉建立起来，后面全是应用。
+    </div>
+
+    <div class="keypoint">
+      <b>DOM → JavaScript 的最小桥：</b>JS 先找到节点，再读取或修改它。例如：
+<pre><code>const title = document.querySelector("h1");
+title.textContent = "标题已由 JS 修改";</code></pre>
+      这里 <code>querySelector</code> 使用 CSS 选择器找节点，<code>textContent</code> 修改文字；
+      事件监听、增删节点都是同一套思路的延伸。
+    </div>
+
+    <div class="warn">
+      <b>HTML 源码 ≠ DOM。</b>浏览器解析时会纠错：补缺失的闭合标签、给 table 自动补 <code>&lt;tbody&gt;</code>，
+      对未知或不符合预期的元素按 HTML 解析规则处理。所以你写的源码和内存里的树可能有出入。
+      调试永远以 DevTools 里看到的 DOM 为准——那是"运行时对象"，源码只是"源代码"。
+    </div>
+
+    <h2 id="devtools">5.4 DevTools 实操：看一眼 DOM 真容</h2>
+    <p>现在就把理论变成手感。在当前页面（本教程页）做这三步：</p>
+    <ol>
+      <li>按 <kbd>F12</kbd> 打开 DevTools，切到 <b>Elements</b> 面板——左边就是本页的 DOM 树，可以逐层展开折叠。</li>
+      <li>把鼠标悬停在某个节点上（比如一个 <code>&lt;div class="quiz"&gt;</code>），页面对应区域会高亮——这就是"节点 ↔ 渲染区域"的映射。</li>
+      <li>右键页面上任意文字 → <b>检查</b>，DevTools 会直接定位到对应节点。双击节点里的文字可以<b>临时改内容</b>（刷新即还原）——改改这句话试试。</li>
+    </ol>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · DevTools 探险</div>
+      <ol>
+        <li>在本页按 F12，展开 body → main → 找到本练习的 div.quiz 节点，确认树形结构和源码一致。</li>
+        <li>用"检查"定位到本页大标题（h1），在 Elements 里双击它的文字，改成"我改了标题"，看页面变化（刷新还原）。</li>
+        <li>找到 HTML 3 章做过的表格（或本页任一 table），展开它——看浏览器是不是自动补了 <code>&lt;tbody&gt;</code>。</li>
+      </ol>
+      <details class="ans"><summary>参考答案 / 预期发现</summary>
+<pre><code><span class="c">1. 你会看到 body 下是 header.topnav、div.layout、footer
+   等节点——就是本页源码的结构。
+2. 改文字后页面立即更新：JS 改页面用的正是
+   同一套机制（改 DOM，浏览器自动重绘）。
+3. 即使源码没写 &lt;tbody&gt;，DOM 里 table 下也有 tbody
+   ——这是浏览器自动修复的铁证，亲眼看一次胜过背十遍。</span></code></pre>
+      </details>
+    </div>
+
+    <h2 id="head">5.5 head 详解：页面看不见的部分</h2>
+    <p>head 里放"关于文档的文档"。除了已学的 charset 和 title，常用还有：</p>
+<pre><code><span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="c">&lt;!-- 手机端必备：让页面宽度=设备宽度，否则手机会把
+       桌面页缩小显示，媒体查询也会失效 --&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name=</span><span class="str">"viewport"</span>
+        <span class="attr">content=</span><span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="c">&lt;!-- 给搜索引擎等工具提供页面摘要线索（不保证原样显示） --&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name=</span><span class="str">"description"</span> <span class="attr">content=</span><span class="str">"统计学习笔记"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>页面标题<span class="tag">&lt;/title&gt;</span>
+  <span class="c">&lt;!-- 引入外部 CSS ≈ import 样式表 --&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel=</span><span class="str">"stylesheet"</span> <span class="attr">href=</span><span class="str">"style.css"</span><span class="tag">&gt;</span>
+  <span class="c">&lt;!-- 引入外部经典 JS；defer = HTML 解析完成后再执行 --&gt;</span>
+  <span class="tag">&lt;script</span> <span class="attr">src=</span><span class="str">"app.js"</span> <span class="attr">defer</span><span class="tag">&gt;&lt;/script&gt;</span>
+<span class="tag">&lt;/head&gt;</span></code></pre>
+    <div class="keypoint">
+      现在只需记住三件：charset（防乱码）、viewport（手机适配）、link（引 CSS）。
+      script 标签留个印象即可——JS 阶段你会和它朝夕相处。
+    </div>
+
+    <h2 id="separation">5.6 关注点分离：HTML 篇的总纲</h2>
+    <p>回头看这五章，有一条暗线：<b>HTML 从头到尾只回答"这是什么"，从不回答"长什么样"。</b></p>
+    <ul>
+      <li>h1~h6 是层级，不是字号；strong 是重要，不是加粗；table 是数据关系，不是边框</li>
+      <li>想改颜色、字号、间距、布局？那全是 CSS 的管辖范围</li>
+      <li>老一代的 <code>&lt;font color="red"&gt;</code>、<code>&lt;center&gt;</code> 标签早已废弃，见到请绕行</li>
+    </ul>
+
+    <div class="keypoint">
+      现代前端铁律：<b>HTML 负责结构与语义，CSS 负责外观，JS 负责行为</b>——三层分离，各司其职。
+      这不是绝对禁止内联样式或脚本，而是优先让每一层承担清晰、可维护的职责。
+      这个分层和你在科研代码里"数据 / 绘图 / 分析"分离是同一哲学。
+      从下一章开始，正式进入 CSS 的世界。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · HTML 篇结业练习：完整页面</div>
+      <p>从零写一个完整 HTML 文件（含骨架），做"我的研究方法工具箱"页面：header（站名 + nav 两个链接）；main 里两个 section——"软件"（ul：R、Python、MATLAB，每项用 span 圈出版本号）和"一篇笔记"（article：h2 + 段落 + pre 代码块，给 article 加 class="note"，给标题加 id="note-title"）；footer 版权。head 里写全 charset、viewport、title。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang=</span><span class="str">"zh-CN"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name=</span><span class="str">"viewport"</span>
+          <span class="attr">content=</span><span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>研究方法工具箱<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;header&gt;</span>
+      <span class="tag">&lt;span&gt;</span>工具箱<span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;nav&gt;</span>
+        <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#software"</span><span class="tag">&gt;</span>软件<span class="tag">&lt;/a&gt;</span>
+        <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#note-title"</span><span class="tag">&gt;</span>笔记<span class="tag">&lt;/a&gt;</span>
+      <span class="tag">&lt;/nav&gt;</span>
+    <span class="tag">&lt;/header&gt;</span>
+    <span class="tag">&lt;main&gt;</span>
+      <span class="tag">&lt;section</span> <span class="attr">id=</span><span class="str">"software"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h2&gt;</span>软件<span class="tag">&lt;/h2&gt;</span>
+        <span class="tag">&lt;ul&gt;</span>
+          <span class="tag">&lt;li&gt;</span>R <span class="tag">&lt;span&gt;</span>4.4<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/li&gt;</span>
+          <span class="tag">&lt;li&gt;</span>Python <span class="tag">&lt;span&gt;</span>3.13<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/li&gt;</span>
+          <span class="tag">&lt;li&gt;</span>MATLAB <span class="tag">&lt;span&gt;</span>R2024b<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/li&gt;</span>
+        <span class="tag">&lt;/ul&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+      <span class="tag">&lt;section&gt;</span>
+        <span class="tag">&lt;article</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>
+          <span class="tag">&lt;h2</span> <span class="attr">id=</span><span class="str">"note-title"</span><span class="tag">&gt;</span>bootstrap 速记<span class="tag">&lt;/h2&gt;</span>
+          <span class="tag">&lt;p&gt;</span>有放回重抽样，B 次取分位数。<span class="tag">&lt;/p&gt;</span>
+          <span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>x = np.random.choice(data, n)
+theta = np.mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</span>
+        <span class="tag">&lt;/article&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+    <span class="tag">&lt;/main&gt;</span>
+    <span class="tag">&lt;footer&gt;</span>© 2026 工具箱<span class="tag">&lt;/footer&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="border-bottom:1px solid #e5e7eb; padding-bottom:6px; margin-bottom:8px;">
+            <b>工具箱</b>　<a href="#">软件</a> <a href="#">笔记</a>
+          </div>
+          <h2 style="margin:6px 0 2px; padding:0; font-size:17px;">软件</h2>
+          <ul style="margin:4px 0;">
+            <li>R <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">4.4</span></li>
+            <li>Python <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">3.13</span></li>
+            <li>MATLAB <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">R2024b</span></li>
+          </ul>
+          <h2 style="margin:10px 0 2px; padding:0; font-size:17px;">bootstrap 速记</h2>
+          <p style="margin:4px 0;">有放回重抽样，B 次取分位数。</p>
+          <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:6px 0;">x = np.random.choice(data, n)
+theta = np.mean(x)</pre>
+          <div style="border-top:1px solid #e5e7eb; margin-top:8px; padding-top:6px; font-size:13px; color:#64748b;">© 2026 工具箱</div>
+          <p class="ans-note">自评：骨架齐全吗？语义标签用对了吗？id/class 挂对了吗？都✓就可以进 CSS 篇了。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>HTML 5 · 属性、DOM 树与关注点分离</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 1 · 认识 CSS 与基础选择器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#what">1.1 CSS 是什么</a>
+    <a href="#rule">1.2 一条规则的解剖</a>
+    <a href="#include">1.3 三种引入方式</a>
+    <a href="#basic-sel">1.4 四个基础选择器</a>
+    <a href="#multi">1.5 多类与分组</a>
+  </aside>
+
+  <main class="content">
+    <h1>CSS 1 · 认识 CSS 与基础选择器</h1>
+    <p class="subtitle">CSS（Cascading Style Sheets，层叠样式表）——给 DOM 树"批量套规则"的声明式语言。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够</b>
+      <ul>
+        <li>读懂 CSS 规则中的选择器、声明块、属性和值；</li>
+        <li>在元素、类、ID 和通配选择器之间做出基本选择；</li>
+        <li>区分内联、内部和外部样式表，并知道各自的边界；</li>
+        <li>用选择器完成一张可验收的术语卡片。</li>
+      </ul>
+    </div>
+
+    <h2 id="what">1.1 CSS 是什么</h2>
+    <p>HTML 搭好了骨架，但裸 HTML 页面很朴素：默认颜色、字体、间距和布局都由浏览器决定。CSS 负责<b>呈现</b>：颜色、字体、间距、布局、动画。
+    更准确地说，CSS 是一种<b>声明式样式语言</b>，与 Python、C 这类通用编程语言不同：你主要描述“最终应该长什么样”，而不是编写逐步执行的算法。
+    CSS 也并非“什么都没有”：它支持自定义属性（CSS 变量）、计算函数、媒体查询和动画等能力，只是控制模型与 JavaScript 不同。</p>
+
+    <div class="analogy">
+      写 CSS 的心智模型 ≈ 一次 pandas 批量赋值：
+      <code>df.loc[df.tag == "p", "color"] = "red"</code>。
+      先<b>查询</b>（选中哪些元素），再<b>赋值</b>（设什么样式）。一条规则同时作用于所有命中的元素，
+      天然"向量化"，没有 for 循环。
+      它还是<b>声明式</b>的：你只描述终态（"段落要是红色"），不写执行步骤——像写 YAML 配置多过写程序。
+    </div>
+
+    <h2 id="rule">1.2 一条规则的解剖</h2>
+    <pre><code><span class="attr">p</span> {                      <span class="c">/* ← 选择器：选中谁 */</span>
+  <span class="tag">color</span>: #dc2626;        <span class="c">/* ← 声明：属性: 值; */</span>
+  <span class="tag">font-size</span>: 18px;       <span class="c">/* ← 声明可以有多条 */</span>
+}</code></pre>
+    <p>三部分：<b>选择器</b>（selector）+ 花括号 + <b>声明块</b>（每条声明是 <code>属性: 值;</code>，分号结尾）。
+    这条规则读作："所有 <code>&lt;p&gt;</code> 元素，文字设为红色 #dc2626、字号 18px"。</p>
+
+    <div class="warn">
+      三个最高频的语法错误：
+      ① 声明末尾忘写分号（多条声明之间全靠分号分隔，最后一条的分号可省但建议写）；
+      ② 属性名拼错（<code>colour</code>、<code>font-sizee</code>）——CSS 和 HTML 一样<b>不报错</b>，拼错的声明被静默忽略；
+      ③ 花括号不配对。
+      样式"没生效"时，先怀疑这三件事，再用 DevTools 排查（CSS 2 章讲）。
+    </div>
+
+    <h2 id="include">1.3 三种引入方式</h2>
+    <table class="doc">
+      <tr><th>方式</th><th>写法</th><th>适用场景</th></tr>
+      <tr>
+        <td>内联样式</td>
+        <td><code>&lt;p style="color: red"&gt;</code></td>
+        <td>只影响这一个元素。不可复用，仅临时调试用</td>
+      </tr>
+      <tr>
+        <td>内部样式表</td>
+        <td>head 里写 <code>&lt;style&gt;...&lt;/style&gt;</code></td>
+        <td>单文件小页面、写 demo（练习场模板就用它）</td>
+      </tr>
+      <tr>
+        <td>外部样式表</td>
+        <td><code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td>
+        <td><b>多页面项目的常见选择</b>：共享一份样式、浏览器可缓存、HTML/CSS 各司其职。本教程站就是</td>
+      </tr>
+    </table>
+
+    <div class="analogy">
+      三种方式 ≈ Python 里：直接在表达式里写死数字（内联）→ 在脚本开头定义常量（内部）→ 单独的配置文件 import 进来（外部）。
+      多页面项目通常优先选第三种；单文件 demo 或练习时，第二种更方便。内联样式并非绝对错误，但复用、维护和覆盖都更困难。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 第一条 CSS 规则</div>
+      <p>在练习场选"空白"模板，写两个段落，然后用内部样式表（<code>&lt;style&gt;</code> 块）让所有段落文字变成深蓝色（<code>#1e40af</code>）、字号 18px。</p>
+      <p class="ans-note"><b>验收：</b>两个段落都变色且字号一致；标题或其他元素没有被这条规则意外改动。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">p</span> {
+    <span class="tag">color</span>: #1e40af;
+    <span class="tag">font-size</span>: 18px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;p&gt;</span>第一段：正态分布的性质。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;p&gt;</span>第二段：t 分布的性质。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <p style="color:#1e40af; font-size:18px; margin:6px 0;">第一段：正态分布的性质。</p>
+          <p style="color:#1e40af; font-size:18px; margin:6px 0;">第二段：t 分布的性质。</p>
+          <p class="ans-note">两个段落同时变色——一条规则命中所有 p，体会"向量化"的批量感。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="basic-sel">1.4 四个基础选择器</h2>
+    <p>选择器是 CSS 的灵魂——它就是<b>对 DOM 树的查询语言</b>。先学最基础的四个：</p>
+
+    <h3>① 元素选择器：选中所有某类标签</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">h2</span> { <span class="tag">color</span>: #2563eb; }</code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">命中</div>
+        <p style="font-size:14px;">页面里<b>所有</b> <code>&lt;h2&gt;</code>。一条规则，全站标题统一变色。</p>
+      </div>
+    </div>
+
+    <h3>② 类选择器 .class：选中所有贴了该标签的元素（最常用）</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">/* CSS：点开头 + class 名 */</span>
+<span class="attr">.highlight</span> { <span class="tag">background</span>: #fef9c3; }
+
+<span class="c">/* HTML：任何元素都能挂这个 class */</span>
+<span class="tag">&lt;p&gt;</span>这段 <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"highlight"</span><span class="tag">&gt;</span>划重点<span class="tag">&lt;/span&gt;</span> 了<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"highlight"</span><span class="tag">&gt;</span>整块也划重点<span class="tag">&lt;/div&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p>这段 <span style="background:#fef9c3;">划重点</span> 了</p>
+        <div style="background:#fef9c3;">整块也划重点</div>
+      </div>
+    </div>
+    <p>类选择器是日常开发的绝对主力：<b>HTML 里贴 class 标签，CSS 里按 class 上样式</b>。
+    命名惯例：小写字母 + 连字符（<code>.note-card</code>、<code>.main-nav</code>）。</p>
+
+    <h3>③ ID 选择器 #id：选中唯一的那一个</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">#conclusion</span> { <span class="tag">font-weight</span>: 700; }
+
+<span class="tag">&lt;p</span> <span class="attr">id=</span><span class="str">"conclusion"</span><span class="tag">&gt;</span>结论：拒绝原假设。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p style="font-weight:700;">结论：拒绝原假设。</p>
+      </div>
+    </div>
+    <p>id 全页唯一，选择器命中率 = 1。因为不可复用，写样式时用得少——留给"全页就这一个"的元素和锚点。</p>
+
+    <h3>④ 通配选择器 *：选中所有元素</h3>
+    <pre><code><span class="attr">*</span> { <span class="tag">box-sizing</span>: border-box; }  <span class="c">/* 全站统一盒模型，CSS 3 章详解 */</span>
+<span class="attr">*</span> { <span class="tag">margin</span>: 0; }               <span class="c">/* 清零默认边距（老一辈 reset 写法） */</span></code></pre>
+    <p>它的匹配范围很广，因此更适合少量全局规则（例如统一 <code>box-sizing</code>），不适合承载复杂组件样式。现代浏览器通常能高效处理简单的 <code>*</code> 规则；真正需要担心的通常是规则过宽导致的误命中和维护成本，而不是“全表扫描”本身。</p>
+
+    <div class="keypoint">
+      <b>选择器的取舍：</b>优先用可复用的 class 表达组件或状态；元素选择器适合全局基础样式；ID 选择器保留给真正唯一的节点或页面锚点。
+      选择器越具体，后续覆盖越困难——本章先记住这个方向，下一章会正式学习优先级。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 三个选择器各用一次</div>
+      <p>写三个 div：内容分别为"描述统计""推断统计""贝叶斯方法"。要求：① 所有 div 统一浅灰背景（元素选择器）；② 给"贝叶斯方法"挂 class="fav"，用类选择器加黄色背景；③ 给"推断统计"挂 id="core"，用 ID 选择器加粗文字。</p>
+      <p class="ans-note"><b>验收：</b>三种选择器各出现一次；“贝叶斯方法”同时保留通用的内边距；“推断统计”只额外加粗，不依赖重复写一条元素规则。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">div</span>        { <span class="tag">background</span>: #f1f5f9; <span class="tag">padding</span>: 8px; <span class="tag">margin</span>: 6px 0; }
+  <span class="attr">.fav</span>       { <span class="tag">background</span>: #fef9c3; }
+  <span class="attr">#core</span>      { <span class="tag">font-weight</span>: 700; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div&gt;</span>描述统计<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">id=</span><span class="str">"core"</span><span class="tag">&gt;</span>推断统计<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"fav"</span><span class="tag">&gt;</span>贝叶斯方法<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="background:#f1f5f9; padding:8px; margin:6px 0;">描述统计</div>
+          <div style="background:#f1f5f9; padding:8px; margin:6px 0; font-weight:700;">推断统计</div>
+          <div style="background:#fef9c3; padding:8px; margin:6px 0;">贝叶斯方法</div>
+          <p class="ans-note">思考：第二个 div 为什么背景还是灰的？因为它先被 div 选择器命中加了灰底，#core 只额外加了加粗——多条规则可以叠加作用，冲突时才需要仲裁（下一章）。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="multi">1.5 多类叠加与分组选择器</h2>
+    <p><b>多类选择器</b>（<code>.a.b</code>，中间无空格）：选中<b>同时</b>挂了 a 和 b 两个类的元素——条件"与"。</p>
+    <p><b>分组选择器</b>（<code>h1, h2</code>，逗号分隔）：同一份声明作用于多组选择器——条件"或"，避免复制粘贴。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">/* 同时有 result 和 significant 才命中 */</span>
+<span class="attr">.result.significant</span> { <span class="tag">color</span>: #dc2626; }
+
+<span class="c">/* 三个选择器共享一份声明 */</span>
+<span class="attr">h1, h2, h3</span> { <span class="tag">font-family</span>: sans-serif; }
+
+<span class="tag">&lt;p</span> <span class="attr">class=</span><span class="str">"result"</span><span class="tag">&gt;</span>普通结果<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class=</span><span class="str">"result significant"</span><span class="tag">&gt;</span>显著结果<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class=</span><span class="str">"significant"</span><span class="tag">&gt;</span>只显著但不是 result<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p style="margin:4px 0;">普通结果（不变红）</p>
+        <p style="margin:4px 0; color:#dc2626;">显著结果（变红 ✓）</p>
+        <p style="margin:4px 0;">只显著但不是 result（不变红）</p>
+      </div>
+    </div>
+
+    <div class="analogy">
+      用集合论读选择器：<code>.a.b</code> = A ∩ B（交集，无空格）；<code>.a, .b</code> = A ∪ B（并集，逗号）。
+      千万注意<b>有没有空格</b>：<code>.a.b</code> 是交集，<code>.a .b</code>（有空格）是另一个意思——后代选择器，下一章讲。一个空格改变整个语义。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 多类与分组</div>
+      <p>有四个元素：两个 p（class 分别为 "note" 和 "note urgent"）、一个 div（class="note"）、一个 h3（"备注"）。要求：① 用分组选择器让 h3 和所有 .note 元素都变成深灰色（#374151）；② 用多类选择器让 .note.urgent 额外获得红色左边框（<code>border-left: 4px solid #dc2626</code>）和浅红背景（#fef2f2）。</p>
+      <p class="ans-note"><b>验收：</b>普通 note 只有统一文字色；只有 note urgent 同时出现红边框和浅红背景；分组选择器没有重复三份颜色声明。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">h3, .note</span> { <span class="tag">color</span>: #374151; }
+  <span class="attr">.note.urgent</span> {
+    <span class="tag">border-left</span>: 4px solid #dc2626;
+    <span class="tag">background</span>: #fef2f2;
+    <span class="tag">padding</span>: 8px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;h3&gt;</span>备注<span class="tag">&lt;/h3&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>普通笔记段落。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;p</span> <span class="attr">class=</span><span class="str">"note urgent"</span><span class="tag">&gt;</span>紧急：多重比较必须校正！<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>笔记容器。<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="color:#374151; margin:4px 0;">备注</h3>
+          <p style="color:#374151; margin:6px 0;">普通笔记段落。</p>
+          <p style="color:#374151; border-left:4px solid #dc2626; background:#fef2f2; padding:8px; margin:6px 0;">紧急：多重比较必须校正！</p>
+          <div style="color:#374151;">笔记容器。</div>
+          <p class="ans-note">检查：.note.urgent 命中了"同时有两个类"的段落；分组选择器让 h3 和两个 .note 共享颜色，没有重复代码。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 本章综合：术语卡片</div>
+      <p>给 HTML 3 章做过的 dl 术语列表上妆：外层 div class="glossary" 包一个 h3"术语表"和一个 dl（两个术语）。样式要求：h3 用元素选择器加下边框（<code>border-bottom: 2px solid #2563eb</code>）；dt 用元素选择器加粗 + 深蓝色（#1e40af）；dd 用元素选择器设灰色（#6b7280）；给 dl 挂 class="glossary-list" 并设浅灰背景 + 12px 内边距（padding）。</p>
+      <p class="ans-note"><b>验收：</b>标题、术语、解释和列表容器分别体现要求；最后说明为什么在真实项目里会把 <code>dt</code>/<code>dd</code> 限定为 <code>.glossary-list dt</code>。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">h3</span> { <span class="tag">border-bottom</span>: 2px solid #2563eb; <span class="tag">padding-bottom</span>: 4px; }
+  <span class="attr">dt</span> { <span class="tag">font-weight</span>: 700; <span class="tag">color</span>: #1e40af; <span class="tag">margin-top</span>: 8px; }
+  <span class="attr">dd</span> { <span class="tag">color</span>: #6b7280; <span class="tag">margin-left</span>: 0; }
+  <span class="attr">.glossary-list</span> { <span class="tag">background</span>: #f8fafc; <span class="tag">padding</span>: 12px; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"glossary"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h3&gt;</span>术语表<span class="tag">&lt;/h3&gt;</span>
+  <span class="tag">&lt;dl</span> <span class="attr">class=</span><span class="str">"glossary-list"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;dt&gt;</span>先验<span class="tag">&lt;/dt&gt;</span>
+    <span class="tag">&lt;dd&gt;</span>看到数据之前对参数的信念<span class="tag">&lt;/dd&gt;</span>
+    <span class="tag">&lt;dt&gt;</span>后验<span class="tag">&lt;/dt&gt;</span>
+    <span class="tag">&lt;dd&gt;</span>结合数据之后更新的信念<span class="tag">&lt;/dd&gt;</span>
+  <span class="tag">&lt;/dl&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="border-bottom:2px solid #2563eb; padding-bottom:4px; margin:4px 0;">术语表</h3>
+          <dl style="background:#f8fafc; padding:12px; margin:6px 0;">
+            <dt style="font-weight:700; color:#1e40af; margin-top:8px;">先验</dt>
+            <dd style="color:#6b7280; margin-left:0;">看到数据之前对参数的信念</dd>
+            <dt style="font-weight:700; color:#1e40af; margin-top:8px;">后验</dt>
+            <dd style="color:#6b7280; margin-left:0;">结合数据之后更新的信念</dd>
+          </dl>
+          <p class="ans-note">注意 dt/dd 用元素选择器会命中页面里<b>所有</b> dt/dd——真实项目里更稳妥的写法是 <code>.glossary-list dt</code>（后代选择器，下一章就学）。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>CSS 1 · 认识 CSS 与基础选择器</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

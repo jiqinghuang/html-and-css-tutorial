@@ -1,0 +1,189 @@
+/* ============================================================
+   nav.js — 全站导航注入（一处维护，处处生效）
+   ------------------------------------------------------------
+   本文件负责三件事：
+   1) 顶部导航：各页面只留 <header class="topnav" id="topnav"></header>
+      空壳，导航链接由这里统一生成，并按当前网址高亮所在页。
+   2) 页底翻页：各页面只留 <div class="pager" id="pager"></div> 占位，
+      "上一章 / 下一章"按 pageOrder 的顺序自动生成。
+   3) 复制按钮：给页面里所有代码块（<pre>）注入"一键复制"。
+
+   新增一个页面的三步：
+   ① 在 navItems 里加一行（导航里出现它，翻页链自动跟着有它）
+   ② 如需定制"上一章/下一章"的悬停提示，给该行加 full 字段（缺省用 title）
+   ③ 新页面里放 topnav/pager 两个空壳 + 引用本脚本
+
+   提前看一眼 JavaScript：下面的代码和 Python 思路几乎一样——
+   用数组存数据、用 for 循环遍历、用 if 判断分支、用 . 调方法。
+   你的第 3 阶段会系统学这些，现在应该能猜个七八成。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- 导航数据：label 短名，href 页面，title 悬停完整章名 ----------
+     full（可选）：翻页链接的悬停提示，缺省时回退到 title。
+     check（可选）：是否作为学习项出现在 progress.html 的进度清单里。
+     数据只维护这一份：pageOrder 由它派生，progress.html 也从它读取。 */
+  var navItems = [
+    { label: "前端之路",   href: "index.html",       title: "首页",                    logo: true },
+    { label: "首页",       href: "index.html",       title: "首页",                    full: "学习路径总览" },
+    { label: "骨架",       href: "html1.html",       title: "HTML 1 · 认识 HTML 与文档骨架", check: true },
+    { label: "文本媒体",   href: "html2.html",       title: "HTML 2 · 文本、链接与图片",       check: true },
+    { label: "列表表格",   href: "html3.html",       title: "HTML 3 · 列表、表格与容器",       check: true },
+    { label: "语义化表单", href: "html4.html",       title: "HTML 4 · 语义化与表单",           check: true },
+    { label: "DOM 树",     href: "html5.html",       title: "HTML 5 · 属性、DOM 树与关注点分离", check: true },
+    { label: "选择器",     href: "css1.html",        title: "CSS 1 · 认识 CSS 与基础选择器",    check: true },
+    { label: "层叠继承",   href: "css2.html",        title: "CSS 2 · 选择器进阶、层叠与继承",   check: true },
+    { label: "盒模型",     href: "css3.html",        title: "CSS 3 · 盒模型与 display",         check: true },
+    { label: "Flexbox",    href: "css4.html",        title: "CSS 4 · 定位与 Flexbox",          check: true },
+    { label: "Grid",       href: "css5.html",        title: "CSS 5 · Grid 与单位",             check: true },
+    { label: "修饰动效",   href: "css6.html",        title: "CSS 6 · 修饰、响应式与动效",       check: true },
+    { label: "练习场",     href: "playground.html",  title: "实时练习场" },
+    { label: "小项目",     href: "project.html",     title: "综合小项目",               full: "综合小项目：个人主页", check: true },
+    { label: "进度",       href: "progress.html",    title: "学习进度打卡" },
+    { label: "调试",       href: "devtools.html",    title: "附录 · DevTools 调试实战",          check: true },
+    { label: "可访问性",   href: "a11y.html",        title: "附录 · 可访问性基础",              check: true },
+    { label: "速查表",     href: "cheatsheet.html",  title: "附录 · CSS 属性与选择器速查表",     check: true }
+  ];
+
+  /* progress.html 从这里读取同一份数据（单一数据源） */
+  window.__tutorialNavItems = navItems;
+
+  /* ---------- 翻页链：上一章/下一章的顺序，由 navItems 派生（单一数据源） ----------
+     short = 导航短名（显示在按钮上），full = 悬停完整章名 */
+  var pageOrder = navItems
+    .filter(function (item) { return !item.logo; })
+    .map(function (item) {
+      return { href: item.href, short: item.label, full: item.full || item.title };
+    });
+
+  /* 当前页文件名（URL 末段），用于高亮和翻页定位 */
+  var path = location.pathname.split("/").pop() || "index.html";
+
+  /* ==================== 0) favicon：内联数据 URI，无需额外文件、离线可用 ==================== */
+  var icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.href = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%232563eb'/%3E%3Ctext%20x='16'%20y='22'%20font-size='17'%20text-anchor='middle'%20fill='%23fff'%20font-family='sans-serif'%3E%E5%89%8D%3C/text%3E%3C/svg%3E";
+  document.head.appendChild(icon);
+
+  /* ==================== 0.5) 无障碍：跳到正文 ====================
+     键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过 19 个导航链接。
+     给 main 补 id（一页一个 main，加 id 不会与任何现有 id 冲突）。 */
+  var main = document.querySelector("main.content");
+  if (main && !main.id) main.id = "content";
+  var skip = document.createElement("a");
+  skip.className = "skip-link";
+  skip.href = "#content";
+  skip.textContent = "跳到正文";
+  document.body.insertBefore(skip, document.body.firstChild);
+
+  /* ==================== 1) 顶部导航 ==================== */
+  var topnav = document.getElementById("topnav");
+  if (topnav) {
+    // 用 <nav> 包裹链接：读屏器和搜索引擎靠它识别"这是导航区"（见 a11y 附录）
+    var nav = document.createElement("nav");
+    nav.setAttribute("aria-label", "主导航");
+    for (var i = 0; i < navItems.length; i++) {
+      var item = navItems[i];
+      var a = document.createElement("a");
+      a.href = item.href;
+      a.textContent = item.label;
+      if (item.title) a.title = item.title;
+      a.className = item.logo ? "logo" : "nav-link";
+      if (item.href === path) {
+        a.classList.add("active");
+        a.setAttribute("aria-current", "page");
+      }
+      nav.appendChild(a);
+    }
+    topnav.appendChild(nav);
+  }
+
+  /* ==================== 2) 页底翻页（上一章 / 下一章） ==================== */
+  var pager = document.getElementById("pager");
+  if (pager) {
+    var idx = -1;
+    for (var j = 0; j < pageOrder.length; j++) {
+      if (pageOrder[j].href === path) { idx = j; break; }
+    }
+    if (idx >= 0) {
+      // 上一章：第一页没有，放空 span 占位（保持两端布局）
+      if (idx > 0) {
+        var prev = pageOrder[idx - 1];
+        var pa = document.createElement("a");
+        pa.href = prev.href;
+        pa.title = prev.full;
+        pa.textContent = "← " + prev.short;
+        pager.appendChild(pa);
+      } else {
+        pager.appendChild(document.createElement("span"));
+      }
+      // 下一章：末页闭环回首页
+      var next = pageOrder[(idx + 1) % pageOrder.length];
+      var na = document.createElement("a");
+      na.href = next.href;
+      na.title = next.full;
+      na.textContent = next.short + " →";
+      pager.appendChild(na);
+    }
+  }
+
+  /* ==================== 3) 代码块的一键复制（所有 pre，不只是答案块） ==================== */
+  function fallbackCopy(text) {
+    // file:// 等场景没有 clipboard API 时的降级方案：隐藏 textarea + execCommand
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { /* 忽略失败 */ }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var pres = document.querySelectorAll("pre");
+  for (var k = 0; k < pres.length; k++) {
+    (function (pre) {
+      var code = pre.querySelector("code");
+      if (!code) return;  // 没有 code 的纯文字块不加按钮
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "复制";
+      btn.title = "复制代码";
+      btn.setAttribute("aria-label", "复制这段代码");
+      btn.addEventListener("click", function () {
+        var text = code.textContent;  // 只取 code 内容，不含按钮自身文字
+        var reset = function () {
+          setTimeout(function () {
+            btn.textContent = "复制";
+            btn.classList.remove("copied");
+            btn.classList.remove("copy-failed");
+          }, 1600);
+        };
+        var done = function () {
+          btn.textContent = "已复制 ✓";
+          btn.classList.add("copied");
+          btn.classList.remove("copy-failed");
+          reset();
+        };
+        var failed = function () {
+          btn.textContent = "复制失败";
+          btn.classList.add("copy-failed");
+          btn.classList.remove("copied");
+          reset();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            fallbackCopy(text) ? done() : failed();
+          });
+        } else {
+          fallbackCopy(text) ? done() : failed();
+        }
+      });
+      pre.appendChild(btn);
+    })(pres[k]);
+  }
+})();

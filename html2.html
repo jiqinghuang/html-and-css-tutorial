@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 2 · 文本、链接与图片</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#headings">2.1 标题 h1~h6</a>
+    <a href="#para">2.2 段落与空白折叠</a>
+    <a href="#emphasis">2.3 强调与引用</a>
+    <a href="#code">2.4 代码展示</a>
+    <a href="#links">2.5 超链接完全讲解</a>
+    <a href="#images">2.6 图片</a>
+  </aside>
+
+  <main class="content">
+    <h1 id="top">HTML 2 · 文本、链接与图片</h1>
+    <p class="subtitle">网页 90% 是文字。本章把文字类标签逐个讲透，加上 Web 的灵魂：链接与图片。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>用标题和段落组织可读的文档；正确表达强调、引用和代码；
+      写出外部、站内和页内链接；为图片提供合适的 <code>alt</code>，并知道何时该用段落、何时才用 <code>br</code>。
+    </div>
+
+    <h2 id="headings">2.1 标题：h1 到 h6</h2>
+    <p>HTML 提供六级标题，<code>h1</code> 到 <code>h6</code> 表示从高到低的<b>标题层级</b>，不是字号大小排名。
+    它们表达的是文档大纲——就像论文的"第 1 章 → 1.1 节 → 1.1.1 小节"；具体字号交给 CSS。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;h1&gt;</span>第一章 绪论<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;h2&gt;</span>1.1 研究背景<span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;h3&gt;</span>1.1.1 国内现状<span class="tag">&lt;/h3&gt;</span>
+<span class="tag">&lt;h4&gt;</span>更小的标题<span class="tag">&lt;/h4&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="font-weight:700; margin:4px 0; font-size:24px;">第一章 绪论</div>
+        <h2 style="margin:4px 0; font-size:20px; padding:0;">1.1 研究背景</h2>
+        <h3 style="margin:4px 0;">1.1.1 国内现状</h3>
+        <h4 style="margin:4px 0;">更小的标题</h4>
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>不要用标题来调字号。</b>"这段字想大一点就用 h1、想小一点换 h4"是新手典型误用。
+      标题级别表达的是<b>逻辑层级</b>（搜索引擎和屏幕阅读器靠它理解你的文档结构），
+      字号大小是 CSS 的事——想大想小，以后用 <code>font-size</code> 改。
+      本教程采用一页一个 h1（页面主题）；更重要的是保持层级清晰，不要为了调字号乱用标题，
+      也不要无理由跳级。
+    </div>
+
+    <h2 id="para">2.2 段落与"空白折叠"规则</h2>
+    <p>正文用 <code>&lt;p&gt;</code>（paragraph）分段。这里有一条新手必踩的规则——<b>空白折叠</b>：
+    在默认的空白处理规则下，浏览器会把源码中的<b>换行、多个空格、Tab 全部折叠成一个空格</b>；
+    CSS 的 <code>white-space</code> 可以改变这一行为。</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码（注意换行和空格）</div>
+<pre><code><span class="tag">&lt;p&gt;</span>
+  正态分布       是
+  统计学中
+  最重要的分布。
+<span class="tag">&lt;/p&gt;</span>
+
+<span class="tag">&lt;p&gt;</span>想真正换行，要用 br：&lt;br&gt;看，断了。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p>正态分布 是 统计学中 最重要的分布。 <span style="color:#64748b; font-size:13px;">（换行和多个空格都被折叠）</span></p>
+        <p>想真正换行，要用 br：<br>看，断了。</p>
+      </div>
+    </div>
+
+    <div class="analogy">
+      这和 Python 字符串正好相反：Python 里 <code>"a\nb"</code> 的换行是真实数据；
+      HTML 源码里的换行通常只是"给人看的排版"，不是渲染结果中的换行。常见做法是：
+      用 <code>&lt;br&gt;</code> 表示同一段中的强制换行，或拆成两个 <code>&lt;p&gt;</code>（两个段落）。
+      选择标准：<b>语义上是不是新段落？</b>是就开新 p，不是才用 br（比如地址、诗句）；更复杂的排版也可以交给 CSS。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 标题与段落</div>
+      <p>写一段"中心极限定理简介"：一个 h2 标题（"2.1 中心极限定理"），下面两个段落（第一段讲定理说了什么，第二段讲它为什么重要）。然后在第二段中间用 br 做一次强制换行，对比它和开新段落的视觉差别。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h2&gt;</span>2.1 中心极限定理<span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;p&gt;</span>大量独立同分布随机变量的均值，
+在样本量趋于无穷时近似服从正态分布，
+无论原始分布是什么形状。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;p&gt;</span>它解释了为什么正态分布在自然界
+无处不在，&lt;br&gt;也是假设检验和
+置信区间的理论地基。<span class="tag">&lt;/p&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h2 style="margin:4px 0; padding:0; font-size:20px;">2.1 中心极限定理</h2>
+          <p style="margin:8px 0;">大量独立同分布随机变量的均值，在样本量趋于无穷时近似服从正态分布，无论原始分布是什么形状。</p>
+          <p style="margin:8px 0;">它解释了为什么正态分布在自然界无处不在，<br>也是假设检验和置信区间的理论地基。</p>
+          <p class="ans-note">注意：br 换行后两行挨得很近（仍是同一段落），而两个 p 之间有明显间距。这就是"换行"与"分段"的区别。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="emphasis">2.3 强调与引用</h2>
+    <p>四个常用小标签，两两一组：</p>
+    <table class="doc">
+      <tr><th>标签</th><th>默认外观</th><th>语义</th><th>场景</th></tr>
+      <tr><td><code>&lt;strong&gt;</code></td><td>加粗</td><td><b>内容重要</b>（警告、关键结论）</td><td>"p 值必须小于 0.05"</td></tr>
+      <tr><td><code>&lt;em&gt;</code></td><td>斜体</td><td><b>语气强调</b>（重读的词）</td><td>"这不是效应大小"</td></tr>
+      <tr><td><code>&lt;b&gt;</code></td><td>加粗</td><td>无语义，纯粹视觉加粗</td><td>关键词、产品名</td></tr>
+      <tr><td><code>&lt;i&gt;</code></td><td>斜体</td><td>无语义，纯粹视觉斜体</td><td>外文术语、船名</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;p&gt;</span><span class="tag">&lt;strong&gt;</span>注意：<span class="tag">&lt;/strong&gt;</span>显著性
+<span class="tag">&lt;em&gt;</span>不等于<span class="tag">&lt;/em&gt;</span>效应量大。<span class="tag">&lt;/p&gt;</span>
+
+<span class="tag">&lt;blockquote&gt;</span>
+  统计模型都是错的，但有些是有用的。
+  —— George Box
+<span class="tag">&lt;/blockquote&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p><strong>注意：</strong>显著性 <em>不等于</em> 效应量大。</p>
+        <blockquote style="margin:8px 0; color:#4b5563;">统计模型都是错的，但有些是有用的。 —— George Box</blockquote>
+      </div>
+    </div>
+    <p><code>&lt;blockquote&gt;</code> 是块级引用（整段引文，默认缩进）；引用短句可用行内的 <code>&lt;q&gt;</code>（自动加引号）。</p>
+
+    <h2 id="code">2.4 展示代码：code 与 pre</h2>
+    <p>作为会写代码的人，这两个标签你会天天用：</p>
+    <ul>
+      <li><code>&lt;code&gt;</code>：行内代码片段，等宽字体显示，如 <code>print(x)</code></li>
+      <li><code>&lt;pre&gt;</code>：预格式文本块，<b>保留源码中的空格和换行</b>（豁免空白折叠规则）——2.2 节规则的唯一例外</li>
+    </ul>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;p&gt;</span>用 <span class="tag">&lt;code&gt;</span>mean(x)<span class="tag">&lt;/code&gt;</span> 计算均值。<span class="tag">&lt;/p&gt;</span>
+
+<span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>def bootstrap_ci(data, n=1000):
+    means = [np.mean(resample(data))
+             for _ in range(n)]
+    return np.percentile(means, [2.5, 97.5])<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p>用 <code>mean(x)</code> 计算均值。</p>
+        <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:10px 14px; font-size:12.5px; margin:8px 0;">def bootstrap_ci(data, n=1000):
+    means = [np.mean(resample(data))
+             for _ in range(n)]
+    return np.percentile(means, [2.5, 97.5])</pre>
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>在 pre 里展示 HTML 代码本身时要转义：</b>想让页面上显示出 <code>&lt;h1&gt;</code> 这几个字符，
+      源码里必须写成 <code>&amp;lt;h1&amp;gt;</code>——否则浏览器会把它当真标签解析掉。
+      <code>&amp;lt;</code> 就是 <code>&lt;</code>、<code>&amp;gt;</code> 就是 <code>&gt;</code>，这种写法叫 HTML 实体。
+      本教程所有代码块里的 <code>&amp;lt;</code> 都是这么来的（Ctrl+U 看本页源码验证）。
+      类似的还有 <code>&amp;amp;</code>（&amp;）、<code>&amp;nbsp;</code>（不换行空格）。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 混合文本</div>
+      <p>写一段学习笔记：一个 h3 标题"bootstrap 笔记"；一个段落，里面有一句用 strong 强调"重抽样是有放回的"；一段 blockquote 引用你喜欢的一句统计名言；最后一个 pre+code 块展示两行 R 代码（比如 <code>x &lt;- rnorm(100)</code> 和 <code>mean(x)</code>）。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h3&gt;</span>bootstrap 笔记<span class="tag">&lt;/h3&gt;</span>
+<span class="tag">&lt;p&gt;</span>核心思想是用样本逼近总体。
+<span class="tag">&lt;strong&gt;</span>重抽样是有放回的<span class="tag">&lt;/strong&gt;</span>，
+每次抽 n 个，重复 B 次。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;blockquote&gt;</span>
+  用数据欺骗自己之前，
+  先确认抽样机制。—— 某位老师
+<span class="tag">&lt;/blockquote&gt;</span>
+<span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>x &lt;- rnorm(100)
+mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="margin:4px 0;">bootstrap 笔记</h3>
+          <p style="margin:8px 0;">核心思想是用样本逼近总体。<strong>重抽样是有放回的</strong>，每次抽 n 个，重复 B 次。</p>
+          <blockquote style="margin:8px 0; color:#4b5563;">用数据欺骗自己之前，先确认抽样机制。—— 某位老师</blockquote>
+          <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">x &lt;- rnorm(100)
+mean(x)</pre>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="links">2.5 超链接完全讲解</h2>
+    <p>链接（<code>&lt;a&gt;</code>，anchor）是"超文本"的本体。四种用法逐个看：</p>
+
+    <table class="doc">
+      <tr><th>用法</th><th>href 写法</th><th>例子</th></tr>
+      <tr><td>外部网站</td><td>完整 URL（必须带 https://）</td><td><code>href="https://developer.mozilla.org"</code></td></tr>
+      <tr><td>站内页面</td><td>相对路径</td><td><code>href="html3.html"</code>、<code>href="../index.html"</code></td></tr>
+      <tr><td>页内锚点</td><td><code>#</code> + 目标元素的 id</td><td><code>href="#images"</code> 跳到本页 id="images" 处</td></tr>
+      <tr><td>其他协议</td><td>mailto: / tel:</td><td><code>href="mailto:a@b.com"</code> 唤起邮件客户端</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- target="_blank"：新标签页打开；rel="noopener noreferrer"：限制新页面与原页面的关系 --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://developer.mozilla.org"</span>
+   <span class="attr">target=</span><span class="str">"_blank"</span>
+   <span class="attr">rel=</span><span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>MDN（新窗口）<span class="tag">&lt;/a&gt;</span>
+
+<span class="c">&lt;!-- 站内相对路径 --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"html3.html"</span><span class="tag">&gt;</span>去第 3 章<span class="tag">&lt;/a&gt;</span>
+
+<span class="c">&lt;!-- 页内跳转：本教程侧边目录全是锚点链接 --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#images"</span><span class="tag">&gt;</span>跳到 2.6 图片<span class="tag">&lt;/a&gt;</span>
+
+<span class="c">&lt;!-- 链接里可以包任何内容，比如包一个按钮样式的 div --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"playground.html"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;strong&gt;</span>去练习场<span class="tag">&lt;/strong&gt;</span>
+<span class="tag">&lt;/a&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（都可点击）</div>
+        <p><a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">MDN（新窗口）</a></p>
+        <p><a href="html3.html">去第 3 章</a></p>
+        <p><a href="#images">跳到 2.6 图片</a>（点它会滚到本页下方）</p>
+        <p><a href="playground.html"><strong>去练习场</strong></a></p>
+      </div>
+    </div>
+
+    <div class="keypoint">
+      <b>新窗口链接的最佳实践：</b>通常把 <code>target="_blank"</code> 和
+      <code>rel="noopener noreferrer"</code> 一起写。前者改变打开位置，后者避免新页面通过
+      <code>window.opener</code> 反向影响原页面；站内相对链接一般不需要这两个属性。
+    </div>
+
+    <div class="analogy">
+      相对路径的规则和 Python 的 <code>open()</code>、Linux 的 cd 完全一致：
+      <code>html3.html</code>（同目录）、<code>pages/html3.html</code>（子目录）、<code>../index.html</code>（上一级）。
+      以 <code>/</code> 开头的是"站点根目录绝对路径"，本地双击打开时不适用，部署到服务器才有意义——前期用相对路径就好。
+    </div>
+
+    <h2 id="images">2.6 图片 img</h2>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- src 图源；alt 替代文字；width 控制显示宽度 --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"normal_curve.png"</span>
+     <span class="attr">alt=</span><span class="str">"标准正态分布密度曲线"</span>
+     <span class="attr">width=</span><span class="str">"300"</span><span class="tag">&gt;</span>
+
+<span class="c">&lt;!-- 离线优先：使用同目录的本地图片 --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"figure1.png"</span>
+     <span class="attr">alt=</span><span class="str">"占位图"</span><span class="tag">&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p><span style="display:inline-block; width:300px; padding:30px 10px; background:#f1f5f9; border:1px dashed #94a3b8; color:#64748b; font-size:13px; text-align:center;">[ 图片加载失败时<br>显示 alt：标准正态分布密度曲线 ]</span></p>
+        <p style="font-size:13.5px; color:#64748b;">（本地没有 normal_curve.png，所以浏览器展示了 alt 文字——这正是 alt 的作用）</p>
+      </div>
+    </div>
+
+    <table class="doc">
+      <tr><th>属性</th><th>作用</th><th>备注</th></tr>
+      <tr><td><code>src</code></td><td>图片地址（相对路径或 URL）</td><td>路径规则和链接 href 一样</td></tr>
+      <tr><td><code>alt</code></td><td>替代文字</td><td>图挂了显示它；屏幕阅读器读它。<b>永远要写</b></td></tr>
+      <tr><td><code>width</code> / <code>height</code></td><td>显示尺寸</td><td>只写一个会等比缩放；两个都写可能拉伸变形</td></tr>
+    </table>
+    <p>常见格式：照片用 <b>JPG</b>，图标/截图要透明底用 <b>PNG</b>，矢量图用 <b>SVG</b>（无限放大不糊，前端最爱），动图用 <b>GIF/WebP</b>。</p>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 链接与图片</div>
+      <p>写一个小节"h4 参考资料"：
+      ① 一个段落，含两个链接——R 官网（<code>https://www.r-project.org</code>，当前页打开）和 pandas 文档（<code>https://pandas.pydata.org</code>，新标签页打开）；
+      ② 段落下方放一张图片，src 指向同目录的 <code>figure1.png</code>（也可以换成你自己的本地图片），
+      alt 写"图 1：占位示意图"，宽度 200。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h4&gt;</span>参考资料<span class="tag">&lt;/h4&gt;</span>
+<span class="tag">&lt;p&gt;</span>
+  数据处理我用
+  <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://pandas.pydata.org"</span>
+     <span class="attr">target=</span><span class="str">"_blank"</span>
+     <span class="attr">rel=</span><span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>pandas<span class="tag">&lt;/a&gt;</span>，
+  统计分析回
+  <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://www.r-project.org"</span><span class="tag">&gt;</span>R 官网<span class="tag">&lt;/a&gt;</span>
+  查包文档。
+<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"figure1.png"</span>
+     <span class="attr">alt=</span><span class="str">"图 1：占位示意图"</span> <span class="attr">width=</span><span class="str">"200"</span><span class="tag">&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h4 style="margin:4px 0;">参考资料</h4>
+          <p style="margin:8px 0;">数据处理我用 <a href="https://pandas.pydata.org" target="_blank" rel="noopener noreferrer">pandas</a>，统计分析回 <a href="https://www.r-project.org">R 官网</a> 查包文档。</p>
+          <span style="display:inline-block; width:200px; height:80px; line-height:80px; background:#e2e8f0; color:#64748b; text-align:center; font-size:13px; border-radius:4px;">figure1</span>
+          <p class="ans-note">检查点：外链一个开新窗口一个不开；img 是空标签没有 &lt;/img&gt;；alt 已写。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 本章综合：一页"定理卡片"</div>
+      <p>综合运用本章全部内容，写一页"贝叶斯定理"笔记，要求包含：h1 页面标题、h2 小节标题、正文段落（含 strong 和 em）、一段 blockquote、一个 pre+code 代码块（两行 Python）、一个指向 Wikipedia 贝叶斯定理词条的外链（新窗口）、一个跳回页面顶部的锚点链接（提示：给 h1 加 <code>id="top"</code>）。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h1</span> <span class="attr">id=</span><span class="str">"top"</span><span class="tag">&gt;</span>贝叶斯定理<span class="tag">&lt;/h1&gt;</span>
+
+<span class="tag">&lt;h2&gt;</span>定理陈述<span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;p&gt;</span>后验概率正比于 <span class="tag">&lt;strong&gt;</span>似然 × 先验<span class="tag">&lt;/strong&gt;</span>。
+归一化常数是 <span class="tag">&lt;em&gt;</span>证据（evidence）<span class="tag">&lt;/em&gt;</span>，
+通常难以解析计算。<span class="tag">&lt;/p&gt;</span>
+
+<span class="tag">&lt;blockquote&gt;</span>
+  概率并不存在。—— Bruno de Finetti
+<span class="tag">&lt;/blockquote&gt;</span>
+
+<span class="tag">&lt;h2&gt;</span>代码示例<span class="tag">&lt;/h2&gt;</span>
+<span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>posterior = likelihood * prior
+posterior /= posterior.sum()  # 归一化<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</span>
+
+<span class="tag">&lt;p&gt;</span>
+  <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://en.wikipedia.org/wiki/Bayes%27_theorem"</span>
+     <span class="attr">target=</span><span class="str">"_blank"</span>
+     <span class="attr">rel=</span><span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>Wikipedia 词条<span class="tag">&lt;/a&gt;</span>
+  ｜
+  <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#top"</span><span class="tag">&gt;</span>回到顶部<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;/p&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="font-weight:700; margin:0 0 6px; font-size:22px;">贝叶斯定理</div>
+          <h2 style="margin:8px 0 4px; padding:0; font-size:18px;">定理陈述</h2>
+          <p style="margin:6px 0;">后验概率正比于 <strong>似然 × 先验</strong>。归一化常数是 <em>证据（evidence）</em>，通常难以解析计算。</p>
+          <blockquote style="margin:8px 0; color:#4b5563;">概率并不存在。—— Bruno de Finetti</blockquote>
+          <h2 style="margin:8px 0 4px; padding:0; font-size:18px;">代码示例</h2>
+          <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">posterior = likelihood * prior
+posterior /= posterior.sum()  # 归一化</pre>
+          <p style="margin:6px 0;"><a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" rel="noopener noreferrer">Wikipedia 词条</a> ｜ <a href="#top">回到顶部</a></p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>HTML 2 · 文本、链接与图片</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>附录 · DevTools 调试实战</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本页目录</div>
+    <a href="#open">1 打开 DevTools</a>
+    <a href="#elements">2 Elements：实时改</a>
+    <a href="#computed">3 Computed：盒模型 X 光</a>
+    <a href="#styles">4 Styles：谁赢了</a>
+    <a href="#layout">5 Layout：Flex/Grid 叠加层</a>
+    <a href="#console">6 Console：JS 的 REPL</a>
+    <a href="#workflow">7 排错完整流程</a>
+  </aside>
+
+  <main class="content">
+    <h1>附录 · DevTools 调试实战</h1>
+    <p class="subtitle">会写只是入门，会调才是生产力。浏览器自带一套可视化调试器，是你排查布局问题的主武器。</p>
+
+    <div class="keypoint">
+      <b>学完本附录，你应该能够：</b>
+      <ul>
+        <li>用 Elements 定位节点，临时修改 HTML 和 CSS；</li>
+        <li>用 Computed 读懂真实盒模型，用 Styles 找出被覆盖的规则；</li>
+        <li>用 Layout 观察 Flex/Grid，用 Console 做最小化实验；</li>
+        <li>按“定位 → 读数 → 假设 → 临时验证 → 回写源码”的顺序排查布局问题。</li>
+      </ul>
+    </div>
+
+    <div class="analogy">
+      DevTools 之于前端，就像 <code>pdb</code>/<code>ipdb</code> 之于 Python、断点调试器之于 MATLAB。
+      区别在于：它不仅看变量，还能<b>实时改 HTML/CSS 并立刻看到渲染结果</b>——边调边看，不用重启、不用重跑。
+      写 Python 时改一行要重跑脚本；写前端时在 DevTools 里改，页面即时变，改对了再把值抄回源码。
+    </div>
+
+    <h2 id="open">1 · 打开 DevTools</h2>
+    <p>任意网页上，用下面任一方式唤出：</p>
+    <table class="doc">
+      <tr><th>操作</th><th>快捷键</th></tr>
+      <tr><td>Windows / Linux</td><td><kbd>F12</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></td></tr>
+      <tr><td>Mac</td><td><kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd></td></tr>
+      <tr><td>右键元素 →「检查 / Inspect」</td><td>直接定位到该元素的标签</td></tr>
+    </table>
+    <p>打开后默认看到一排面板标签：<b>Elements / Console / Sources / Network / …</b>。调试 HTML/CSS 主要用 <b>Elements</b>，调试 JS 用 <b>Console</b> 和 <b>Sources</b>。</p>
+    <div class="keypoint">现在就打开本页的 DevTools，对着下面的内容边看边操作——光读不练等于没学。</div>
+
+    <h2 id="elements">2 · Elements 面板：实时改 DOM 和样式</h2>
+    <p>左侧是<b>DOM 树</b>（就是 HTML 5 章讲的那棵树的可视化），可展开折叠；选中节点后，右侧显示它的 <b>Styles</b>（生效的 CSS 规则）。你可以：</p>
+    <ul>
+      <li>双击标签文字 → 改标签名 / 文本内容；双击属性 → 改属性值</li>
+      <li>在 Styles 里点属性值 → 直接改数字、颜色，<b>页面实时变化</b></li>
+      <li>勾掉某条规则前的复选框 → 临时禁用它，看页面会如何</li>
+    </ul>
+    <div class="analogy">这就像在 Jupyter 里改一个变量立即重跑那个 cell——所见即所得。改到满意，把最终值复制回 <code>.html</code>/<code>.css</code> 源文件即可。<b>DevTools 里的改动是临时的</b>，刷新就还原，不会动你的源码。</div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 · 改改本页</div>
+      <p>右键「检查」选中本页任意一个标题，在 Styles 里把它的 <code>color</code> 改成红色、<code>font-size</code> 改成 <code>40px</code>，观察页面变化。再刷新页面，确认改动消失——这就是"临时调试"的含义。</p>
+    </div>
+
+    <h2 id="computed">3 · Computed 面板：盒模型的 X 光图</h2>
+    <p>选中元素后切到 <b>Computed</b> 标签页，顶部是一张<b>盒模型示意图</b>：从外到内依次显示 margin / border / padding / 内容区 的数值，四向（上右下左）都标得清清楚楚。</p>
+    <div class="demo">
+      <div class="demo-label">Computed 盒模型图（示意）</div>
+      <div style="font-family:var(--mono); font-size:12.5px; line-height:1.5; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:16px; text-align:center;">
+        <div style="color:#2563eb;">margin &nbsp; 24 ↑ &nbsp; 32 ← → 32 &nbsp; 24 ↓</div>
+        <div style="border:1px dashed #94a3b8; padding:8px; margin:6px auto; max-width:300px;">
+          <div style="color:#ea580c;">border &nbsp; 1 ↑ &nbsp; 1 ← → 1 &nbsp; 1 ↓</div>
+          <div style="border:2px solid #94a3b8; padding:8px; margin:6px auto;">
+            <div style="color:#16a34a;">padding &nbsp; 16 ↑ &nbsp; 20 ← → 20 &nbsp; 16 ↓</div>
+            <div style="border:1px solid #16a34a; padding:8px; margin:6px auto;">
+              <b>360 × 28</b><br><span style="color:#64748b;">内容区 width × height</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p>这张图是排查"为什么元素比预期大/小"的第一站，点图上任何数字都能直接改。下方还有该元素<b>所有最终计算出的属性</b>——想知道真实的 <code>display</code>、<code>position</code>、<code>font-size</code>，看这里最准（层叠、继承、默认值都已算完）。</p>
+    <div class="warn">Computed 里显示的 width 含不含 padding/border，取决于 <code>box-sizing</code>（CSS 3 章讲过）。数值对不上时，先确认这个。</div>
+
+    <h2 id="styles">4 · Styles 面板：看"谁赢了"</h2>
+    <p>Styles 面板按<b>优先级从高到低</b>列出所有命中当前元素的规则，被覆盖的属性会被<b>划上删除线</b>。这正是 CSS 2 章"层叠仲裁"的可视化现场。</p>
+    <div class="demo">
+      <div class="demo-label">Styles 面板里你大概会看到</div>
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:12px; font-family:var(--mono); font-size:12.5px; line-height:1.7;">
+        <div style="color:#64748b;">element.style &nbsp;<span style="color:#94a3b8;">（行内样式，最高优先级之一）</span></div>
+        <div style="background:#eff6ff; border-left:3px solid #2563eb; padding:4px 10px; margin:4px 0;">.card.highlight &nbsp; <span style="color:#64748b;">(specificity 0,2,0)</span><br><span>color: <span style="color:#be185d;">#dc2626</span>;</span></div>
+        <div style="background:#fff7ed; border-left:3px solid #ea580c; padding:4px 10px; margin:4px 0;">.card &nbsp; <span style="color:#64748b;">(specificity 0,1,0)</span><br><span style="color:#94a3b8; text-decoration:line-through;">color: #2563eb;</span> <span style="color:#94a3b8;">← 被上面覆盖</span></div>
+        <div style="color:#64748b; padding-left:10px;">user agent stylesheet &nbsp;<span style="color:#94a3b8;">（浏览器默认样式，最低）</span></div>
+      </div>
+    </div>
+    <p>排查"我明明写了 <code>color:red</code> 怎么没生效"的万能套路：选中元素 → 看 Styles → 找有没有更高优先级的规则把它划掉 → 要么提高自己规则的优先级，要么改掉冲突规则。</p>
+
+    <h2 id="layout">5 · Layout 面板：Flex / Grid 的叠加层</h2>
+    <p>选中一个 <code>display:flex</code> 或 <code>display:grid</code> 的容器，DevTools 会在页面上叠加一层<b>可视化标记</b>：</p>
+    <ul>
+      <li>Flex：标出主轴方向、flex 项的 <code>flex-basis</code>、对齐线</li>
+      <li>Grid：画出网格线、标出轨道编号和间距</li>
+    </ul>
+    <div class="analogy">这就像 matplotlib 给 <code>plt.subplot(2,3,i)</code> 画的网格框线——本来抽象的"2 行 3 列"，叠加层把它具象成能看见的格子。布局对不齐时打开它，一眼就知道哪一格歪了。</div>
+    <p>在 Styles 里 <code>display:grid</code> 那一行旁有个 <b>grid</b> 小徽标，点一下即可开关叠加层。</p>
+
+    <h2 id="console">6 · Console 面板：JavaScript 的 REPL</h2>
+    <p>Console 是浏览器内置的 JS 交互环境——输入一行 JS，回车立即执行并打印结果。</p>
+    <div class="analogy">它就是 JavaScript 的 <code>python -i</code> / R 的交互终端 / MATLAB 命令窗口。在这里可直接读写页面：<code>document.title</code> 查标题，<code>document.querySelector('h1').textContent</code> 读某个标题文字。你的 JS 阶段会天天和它打交道，现在先混个脸熟。</div>
+    <p>试一试：打开 Console，输入 <code>document.body.style.background = 'lightyellow'</code> 回车——整页底色变了。再 <code>document.body.style.background = ''</code> 还原。</p>
+
+    <h2 id="workflow">7 · 一个布局 bug 的完整排错流程</h2>
+    <p>把前面的工具串起来。场景：你写了一张卡片，但它比预期宽了很多、还溢出了容器。</p>
+    <div class="exercise">
+      <ol>
+        <li>右键卡片 →「检查」，定位到 <code>.card</code> 元素</li>
+        <li>切 <b>Computed</b> 看盒模型图：发现 width=300 但 padding=40、border=2，实际占 300+80+4=<b>384px</b></li>
+        <li>原因浮现：忘了 <code>box-sizing:border-box</code>，宽度不含 padding/border</li>
+        <li>在 Styles 里临时加一条 <code>box-sizing: border-box</code>，确认宽度变回 300px</li>
+        <li>把这条规则抄回源码 <code>.card { box-sizing: border-box; ... }</code>，刷新验证</li>
+      </ol>
+    </div>
+    <div class="keypoint">排错心法：<b>先定位元素 → 看 Computed 数值找异常 → 看 Styles 找原因 → 临时改验证 → 抄回源码</b>。这五步几乎能解决所有 HTML/CSS 布局问题。</div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 · 找出这些卡片的 bug</div>
+      <p>把下面代码复制到<a href="playground.html">练习场</a>或本地新文件，用 DevTools 查：三张卡片之间你想要 40px 间距（每张 <code>margin:20px 0</code>，上下相加 40），但实际看起来只有 20px，为什么？</p>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.card</span> { <span class="tag">margin</span>: 20px 0; <span class="tag">background</span>: #fff;
+           <span class="tag">border</span>: 1px solid #ccc; <span class="tag">padding</span>: 16px; }
+<span class="tag">&lt;/style&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>第一张<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>第二张<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>第三张<span class="tag">&lt;/div&gt;</span></code></pre>
+      <details class="ans"><summary>参考答案</summary>
+        <p>选中相邻两张卡片看 Computed 的 margin：每张上下都是 20px，但相邻块级元素的<b>垂直外边距会折叠</b>（CSS 3 章讲过：取较大值而非相加），所以 20+20 变成 20。</p>
+        <p>修法（任选其一）：① 给卡片包一层容器并设 <code>display:flex; flex-direction:column; gap:40px;</code>，用 <code>gap</code> 替代 margin，既不折叠又简洁；② 给卡片加 <code>overflow:hidden</code> 建立 BFC（块级格式化上下文）阻止折叠；③ 改用 <code>padding</code> 撑间距（padding 不折叠）。</p>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>附录 · DevTools 调试实战</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

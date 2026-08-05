@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>附录 · 可访问性基础</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本页目录</div>
+    <a href="#why">1 为什么要做 a11y</a>
+    <a href="#alt">2 alt 文本：图片的文字替身</a>
+    <a href="#semantic">3 语义化即无障碍</a>
+    <a href="#keyboard">4 键盘可达与 focus</a>
+    <a href="#aria">5 ARIA：补语义的标签</a>
+    <a href="#contrast">6 对比度与可读性</a>
+    <a href="#checklist">7 自检清单</a>
+  </aside>
+
+  <main class="content">
+    <h1>附录 · 可访问性基础（a11y）</h1>
+    <p class="subtitle">让所有人都能用你的页面——包括用屏幕阅读器和只用键盘的人。a11y 是 accessibility 的缩写（a + 中间 11 个字母 + y）。</p>
+
+    <div class="keypoint">
+      <b>学完本附录，你应该能够：</b>
+      <ul>
+        <li>为信息图片写出有用的 <code>alt</code>，为装饰图片使用空 <code>alt</code>；</li>
+        <li>优先使用原生语义元素，让键盘和屏幕阅读器自然获得正确行为；</li>
+        <li>检查 Tab 顺序、焦点轮廓、表单标签和颜色对比度；</li>
+        <li>知道 ARIA 是补充，不是把所有 <code>div</code> 强行变成按钮的替代品。</li>
+      </ul>
+    </div>
+
+    <div class="analogy">
+      a11y 之于网页，就像给数据可视化配文字说明、给教学楼配无障碍坡道：主体功能没变，但让更多人能进来用。
+      你做科研图表时会给坐标轴加单位、给图加 caption——那是给"看图的人"的无障碍。网页 a11y 是给"看不见或操作不便的人"的同等照顾。
+    </div>
+
+    <h2 id="why">1 · 为什么要做 a11y</h2>
+    <p>四个很现实的理由，按"利他 → 利己"排列：</p>
+    <table class="doc">
+      <tr><th>理由</th><th>说明</th></tr>
+      <tr><td>① 让残障用户能用</td><td>视障用户靠屏幕阅读器把页面"读"出来；运动障碍用户可能只用键盘、无法用鼠标。</td></tr>
+      <tr><td>② 搜索引擎也需要文本线索</td><td>搜索引擎无法像人一样直接理解图片内容，<code>alt</code>、周围文字和页面结构都会提供线索。做好 a11y 通常有助于 SEO，但不保证排名提升。</td></tr>
+      <tr><td>③ 键盘党与移动端</td><td>高级用户爱用 <kbd>Tab</kbd> 跳转；手机上没有 hover，得靠 tap/focus。</td></tr>
+      <tr><td>④ 法律与合规</td><td>公共服务和商业网站可能受到当地可访问性法规或标准约束，具体要求要以所在地区的最新规定为准。</td></tr>
+    </table>
+    <div class="keypoint">a11y 不是"额外的善事"，而是<b>默认该做的基础质量</b>。好消息：80% 的 a11y 只要用对语义标签、写好 <code>alt</code>、保证键盘可达就做到了，不需要额外框架。</div>
+
+    <h2 id="alt">2 · alt 文本：图片的文字替身</h2>
+    <p>每张 <code>&lt;img&gt;</code> 都该有 <code>alt</code> 属性。屏幕阅读器会朗读它，图片加载失败时也会显示它。</p>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- 信息图：描述内容 --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"chart.png"</span>
+     <span class="attr">alt=</span><span class="str">"2024 年各季度营收柱状图，Q4 达 120 万"</span><span class="tag">&gt;</span>
+
+<span class="c">&lt;!-- 纯装饰图：留空 alt --&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"divider.png"</span> <span class="attr">alt=</span><span class="str">""</span><span class="tag">&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">要点</div>
+        <p style="margin:6px 0;">✅ <b>有信息量</b>的图：alt 写清楚图传达了什么（不是"一张图"，而是图里的关键数据/含义）。</p>
+        <p style="margin:6px 0;">✅ <b>纯装饰</b>的图：<code>alt=""</code>（空字符串），让读屏器跳过它。</p>
+        <p style="margin:6px 0;">❌ <b>最差</b>：省略 alt 属性。读屏器会朗读文件名（<code>chart.png</code>），毫无信息。</p>
+      </div>
+    </div>
+    <div class="warn">别把 alt 当 SEO 关键词堆砌地——它是给"看不见图"的人听的，要像给朋友口述这张图一样自然。</div>
+
+    <h2 id="semantic">3 · 语义化即无障碍</h2>
+    <p>HTML 4 章讲过语义化。对 a11y 来说，语义标签有个超能力：<b>屏幕阅读器认识它们，能据此生成导航快捷方式</b>（按 H 跳标题、按 B 跳按钮、按 L 跳列表）。</p>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">❌ 全是 div（读屏器啥也读不出）</div>
+<pre><code><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"nav"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"btn"</span> <span class="attr">onclick=</span><span class="str">"submit()"</span><span class="tag">&gt;</span>
+  提交
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </div>
+      <div class="demo-code">
+        <div class="demo-label">✅ 用语义标签</div>
+<pre><code><span class="tag">&lt;nav&gt;</span>...<span class="tag">&lt;/nav&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>
+  提交
+<span class="tag">&lt;/button&gt;</span></code></pre>
+      </div>
+    </div>
+    <p>右边不仅读屏器认得，<code>&lt;button&gt;</code> 还<b>天生键盘可达</b>：按 <kbd>Tab</kbd> 能聚焦、按 <kbd>Enter</kbd>/<kbd>Space</kbd> 能触发，不用你写一行 JS。而左边的 <code>div</code> 按键根本聚焦不上。能用 <code>&lt;button&gt;</code> 就别用 <code>&lt;div onclick&gt;</code>。</p>
+
+    <h2 id="keyboard">4 · 键盘可达与 :focus-visible</h2>
+    <p>键盘用户靠 <kbd>Tab</kbd> 在可聚焦元素（链接、按钮、输入框）之间依次跳转，跳转顺序就是 <b>DOM 顺序</b>。所以写 HTML 时让逻辑顺序和 DOM 顺序一致，键盘体验就自然顺。</p>
+    <p>聚焦时浏览器默认会给一个焦点轮廓。很多新手为了"好看"用 <code>outline:none</code> 去掉它——这等于拆掉键盘用户的路标。<b>正确的做法</b>是用 <code>:focus-visible</code> 区分：</p>
+<pre><code><span class="c">/* 只在键盘聚焦时显示醒目轮廓，鼠标点击时不显示 */</span>
+<span class="attr">a:focus-visible</span>, <span class="attr">button:focus-visible</span> {
+  <span class="tag">outline</span>: 3px solid var(--brand);
+  <span class="tag">outline-offset</span>: 2px;
+}
+<span class="c">/* 永远不要无差别地 outline:none */</span></code></pre>
+    <div class="analogy"><code>:focus-visible</code> ≈ "只有键盘来的焦点才高亮"。鼠标点击按钮时焦点也在，但鼠标用户看得见鼠标，不需要轮廓；键盘用户看不见光标，必须靠轮廓定位。这个伪类精准区分了两种来源。</div>
+    <p>需要让非聚焦元素（如 <code>div</code>）也能 Tab 到时，加 <code>tabindex="0"</code>；要把它移出 Tab 链，加 <code>tabindex="-1"</code>。但优先用原生可聚焦标签，少用 <code>tabindex</code>。</p>
+
+    <h2 id="aria">5 · ARIA：补语义的标签</h2>
+    <p>当原生语义标签不足以表达时，用 ARIA 属性补充。最常用的几个：</p>
+    <table class="doc">
+      <tr><th>属性</th><th>作用</th><th>典型场景</th></tr>
+      <tr><td><code>aria-label</code></td><td>给元素一个读屏器朗读的名字</td><td>图标按钮无文字：<code>&lt;button aria-label="关闭"&gt;✕&lt;/button&gt;</code></td></tr>
+      <tr><td><code>aria-describedby</code></td><td>指向一段说明文字的 id</td><td>输入框旁有提示时，关联给读屏器</td></tr>
+      <tr><td><code>role</code></td><td>声明元素的角色</td><td>不得已用 div 模拟控件时（尽量少用）</td></tr>
+    </table>
+    <div class="warn">ARIA 的第一定律：<b>能 用原生语义标签解决的，就别用 ARIA</b>。一个 <code>&lt;button&gt;</code> 自带 role、键盘、焦点；用 <code>&lt;div role="button"&gt;</code> 你得手动补全这一切。ARIA 是补丁，不是替代品。</div>
+
+    <h2 id="contrast">6 · 对比度与可读性</h2>
+    <p>文字与背景的颜色对比度不够，弱视用户、强光下的手机用户就看不清。WCAG AA 标准要求：</p>
+    <ul>
+      <li>正文（小字）对比度 ≥ <b>4.5:1</b></li>
+      <li>大字（18px+ 或 14px+ 粗体）≥ <b>3:1</b></li>
+    </ul>
+    <div class="demo-pair">
+      <div class="demo-view">
+        <div class="demo-label">❌ 对比度 2.3:1（不达标）</div>
+        <p style="color:#9ca3af; background:#fff; margin:8px 0; padding:8px;">浅灰字配白底——看着费劲</p>
+        <p style="color:#fca5a5; background:#fff; margin:8px 0; padding:8px;">浅红字配白底——更费劲</p>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">✅ 对比度 7+:1（达标）</div>
+        <p style="color:#1f2937; background:#fff; margin:8px 0; padding:8px;">深灰字配白底——清晰</p>
+        <p style="color:#fff; background:#2563eb; margin:8px 0; padding:8px;">白字配蓝底——清晰</p>
+      </div>
+    </div>
+    <p>DevTools 里点颜色小方块会弹出取色器，上面直接显示 <b>Contrast ratio</b> 和达标打勾——排查对比度非常方便。</p>
+
+    <h2 id="checklist">7 · a11y 自检清单</h2>
+    <div class="keypoint">
+      每次写完页面，过一遍这 6 条：<br>
+      □ 所有 <code>&lt;img&gt;</code> 都有 <code>alt</code>（信息图写描述、装饰图写空）<br>
+      □ 用 <code>&lt;button&gt;</code>/<code>&lt;a&gt;</code> 而非 <code>&lt;div onclick&gt;</code> 做交互<br>
+      □ 表单控件都有关联的 <code>&lt;label&gt;</code><br>
+      □ 只用 <code>:focus-visible</code> 调轮廓，不无差别 <code>outline:none</code><br>
+      □ 标题用 <code>h1→h6</code> 层级递进，不跳级<br>
+      □ 正文对比度 ≥ 4.5:1（用 DevTools 取色器验）
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 · 给这段表单做 a11y 体检</div>
+      <p>下面这段登录表单有至少 4 个 a11y 问题，全找出来并说修法：</p>
+<pre><code><span class="tag">&lt;form&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"text"</span> <span class="attr">placeholder=</span><span class="str">"用户名"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">placeholder=</span><span class="str">"密码"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"login-btn"</span> <span class="attr">onclick=</span><span class="str">"login()"</span><span class="tag">&gt;</span>登录<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"captcha.png"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/form&gt;</span></code></pre>
+      <details class="ans"><summary>参考答案（4+ 处问题）</summary>
+        <p>① <b>输入框无 <code>label</code></b>：只用 <code>placeholder</code>，读屏器读不出字段名，且输入后 placeholder 消失用户易忘。修：加 <code>&lt;label for="user"&gt;用户名&lt;/label&gt;</code> 并给 input 配 <code>id="user"</code>。</p>
+        <p>② <b>按钮用 <code>div onclick</code></b>：键盘 Tab 聚焦不上、Enter 不触发。修：改成 <code>&lt;button type="submit"&gt;登录&lt;/button&gt;</code>。</p>
+        <p>③ <b>验证码图片无 <code>alt</code></b>：读屏器会朗读文件名。修：加 <code>alt="图形验证码，请输入图中字符"</code>。</p>
+        <p>④ <b><code>form</code> 无提交方式</b>：改用 button 后配合 <code>type="submit"</code>，让回车也能提交。</p>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>附录 · 可访问性基础</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>练习场 · 实时预览</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pg-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: calc(100vh - 190px); min-height: 480px; }
+    .pg-editor { display: flex; flex-direction: column; }
+    .pg-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .pg-toolbar button {
+      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+      border-radius: 6px; padding: 4px 12px; font-size: 13px; cursor: pointer;
+    }
+    .pg-toolbar button:hover { border-color: var(--brand); color: var(--brand); }
+    #pg-code {
+      flex: 1; width: 100%; resize: none;
+      font-family: var(--mono); font-size: 13px; line-height: 1.6;
+      border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+      background: #0f172a; color: #e2e8f0; outline: none; tab-size: 2;
+    }
+    #pg-frame { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .pg-tip { font-size: 13px; color: var(--ink-soft); margin: 6px 0 10px; }
+    .pg-status { margin-top: 8px; font-size: 12.5px; font-family: var(--mono); min-height: 18px; }
+    .pg-status.ok { color: #16a34a; }
+    .pg-status.warn { color: #d97706; }
+    .pg-status.err { color: #dc2626; }
+    @media (max-width: 900px) { .pg-wrap { grid-template-columns: 1fr; height: auto; } #pg-code { min-height: 320px; } #pg-frame { min-height: 320px; } }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout" style="max-width:1400px;">
+  <main class="content" style="padding:20px 24px;">
+    <h1 style="font-size:22px; margin-bottom:2px;">练习场</h1>
+    <noscript><div class="warn">练习场需要启用 JavaScript 才能实时预览和保存代码；教程正文仍可直接阅读。</div></noscript>
+    <p class="pg-tip" id="pg-tip">左边写 HTML 片段（可含 <code>&lt;style&gt;</code>），右边实时渲染。改任何一个字符立即生效——这就是前端开发的即时反馈循环。支持 <kbd>Tab</kbd> 缩进，代码自动保存（刷新不丢）。各章练习都可以在这里做。</p>
+
+    <div class="pg-toolbar" role="group" aria-label="练习模板">
+      <span style="font-size:13px; color:var(--ink-soft); line-height:28px;">载入模板：</span>
+      <button type="button" data-tpl="blank">空白</button>
+      <button type="button" data-tpl="box">盒模型实验</button>
+      <button type="button" data-tpl="flex">Flexbox 实验</button>
+      <button type="button" data-tpl="grid">Grid 实验</button>
+      <button type="button" data-tpl="card">卡片+悬停动画</button>
+      <button type="button" data-tpl="form">表单</button>
+    </div>
+
+    <div class="pg-wrap">
+      <div class="pg-editor">
+        <label class="sr-only" for="pg-code">HTML/CSS 练习代码编辑器</label>
+        <textarea id="pg-code" spellcheck="false" aria-describedby="pg-tip"></textarea>
+        <div id="pg-status" class="pg-status" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <iframe id="pg-frame" title="练习代码预览" sandbox="allow-scripts"></iframe>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =====================================================
+   下面就是 JavaScript —— 你第 3 阶段的主角。
+   提前看一眼：它和 Python 一样是句法简单的脚本语言。
+   核心动作就两个：找到节点（querySelector）→ 读写它。
+   ===================================================== */
+var templates = {
+  blank: '<style>\n  /* 在这里写 CSS */\n\n</style>\n\n<!-- 在这里写 HTML -->\n<h1>Hello</h1>\n',
+
+  box: '<style>\n  * { box-sizing: border-box; }\n  .outer {\n    width: 300px;          /* 改改这个值 */\n    padding: 24px;\n    border: 4px solid #2563eb;\n    margin: 20px;\n    background: #eff6ff;\n  }\n  .inner { background: #93c5fd; padding: 12px; }\n</style>\n\n<div class="outer">\n  <div class="inner">内容区</div>\n</div>\n<p>实验：改 width / padding / border，观察总宽度怎么变。\n再试试把 box-sizing 那行删掉（回到 content-box）。</p>\n',
+
+  flex: '<style>\n  .container {\n    display: flex;\n    justify-content: space-between; /* 试 center / space-around */\n    align-items: center;\n    gap: 10px;\n    height: 120px;\n    background: #f1f5f9;\n    padding: 10px;\n  }\n  .item {\n    background: #2563eb; color: #fff;\n    padding: 12px 20px; border-radius: 6px;\n  }\n</style>\n\n<div class="container">\n  <div class="item">1</div>\n  <div class="item">2</div>\n  <div class="item">3</div>\n</div>\n<p>实验：改 justify-content 和 align-items 的值，\n或加 flex-direction: column。</p>\n',
+
+  grid: '<style>\n  .container {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr); /* 试 200px 1fr 2fr */\n    gap: 10px;\n  }\n  .item {\n    background: #16a34a; color: #fff;\n    padding: 16px; border-radius: 6px; text-align: center;\n  }\n  .wide { grid-column: span 2; background: #9333ea; }\n</style>\n\n<div class="container">\n  <div class="item wide">跨 2 列</div>\n  <div class="item">2</div>\n  <div class="item">3</div>\n  <div class="item">4</div>\n  <div class="item">5</div>\n</div>\n',
+
+  card: '<style>\n  body { background: #f8fafc; font-family: sans-serif; }\n  .card {\n    width: 280px; margin: 40px auto; padding: 24px;\n    background: #fff; border-radius: 12px;\n    border: 1px solid #e5e7eb;\n    box-shadow: 0 2px 6px rgba(0,0,0,0.06);\n    transition: transform 0.3s ease, box-shadow 0.3s ease;\n                                 /* 只过渡真正会变化的属性 */\n  }\n  .card:hover {\n    transform: translateY(-6px);\n    box-shadow: 0 12px 24px rgba(0,0,0,0.12);\n  }\n</style>\n\n<div class="card">\n  <h3 style="margin-top:0">悬停我</h3>\n  <p>卡片上浮 6px、阴影加深。删掉 transition 那行再试，\n  体会"生硬跳变"和"丝滑过渡"的区别。</p>\n</div>\n',
+
+  form: '<style>\n  form { width: 320px; font-family: sans-serif; }\n  label { display: block; margin: 12px 0 4px; font-size: 14px; }\n  input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; }\n  input:focus { outline: 2px solid #2563eb; border-color: transparent; }\n  button { margin-top: 16px; width: 100%; padding: 10px;\n    background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }\n  button:hover { background: #1e40af; }\n</style>\n\n<form action="#" method="post" onsubmit="return false">\n  <label for="mu">均值 mu</label>\n  <input type="number" id="mu" name="mu" value="0">\n  <label for="sigma">标准差 sigma</label>\n  <input type="number" id="sigma" name="sigma" value="1">\n  <label for="dist">分布</label>\n  <select id="dist" name="distribution">\n    <option value="normal">正态分布</option>\n    <option value="t">t 分布</option>\n  </select>\n  <button type="submit">生成样本</button>\n</form>\n'
+};
+
+var codeEl = document.getElementById('pg-code');
+var frameEl = document.getElementById('pg-frame');
+var pgStatus = document.getElementById('pg-status');
+
+function setStatus(msg, type) {
+  pgStatus.textContent = msg;
+  pgStatus.className = 'pg-status ' + (type || '');
+}
+
+/* 在用户代码里注入一个错误监听器，把运行时错误报回本页。
+   注意字符串里的 <\/script> 是转义写法，防止提前结束本页的 script。 */
+function injectWatcher(html) {
+  var watcher = '<script>window.addEventListener("error",function(e){' +
+    'try{window.parent.postMessage({__pgErr:String(e.message||e.error)},"*")}catch(_){}});' +
+    'window.addEventListener("unhandledrejection",function(e){' +
+    'try{window.parent.postMessage({__pgErr:String(e.reason||"rejection")},"*")}catch(_){}});' +
+    '<\/script>';
+  // 有 <!DOCTYPE> 时插在它后面（保持 doctype 在首位），否则插在最前面——必须最先注册监听器
+  var m = html.match(/^\s*<!(DOCTYPE|doctype)[^>]*>/);
+  if (m) return html.slice(0, m.index + m[0].length) + watcher + html.slice(m.index + m[0].length);
+  return watcher + html;
+}
+
+function render() {
+  // srcdoc：把字符串当作 iframe 的整个文档
+  frameEl.srcdoc = injectWatcher(codeEl.value);
+  setStatus('✓ 已实时渲染', 'ok');
+}
+
+/* 简单的标签配对检查（只提示、不阻断）：
+   能抓出"没闭合、交叉嵌套"这类浏览器会默默修复的情况 */
+function checkTags(html) {
+  var cleaned = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<![^>]*>/g, '');
+  var tags = cleaned.match(/<\/?[a-z][a-z0-9-]*(?:\s[^>]*)?>/gi) || [];
+  var VOID = ['br','hr','img','input','meta','link','area','base','col','embed','source','track','wbr'];
+  var stack = [];
+  for (var i = 0; i < tags.length; i++) {
+    var t = tags[i];
+    var closing = t.charAt(1) === '/';
+    var selfClose = /\/\s*>$/.test(t);
+    var name = t.replace(/^<\/?/, '').replace(/[\s/].*$/, '');
+    if (selfClose || VOID.indexOf(name.toLowerCase()) >= 0) continue;
+    if (closing) {
+      var top = stack.pop();
+      if (top !== name) {
+        return { ok: false, msg: top
+          ? '「<' + name + '>」与「<' + top + '>」交叉嵌套，应先关掉 <' + top + '>'
+          : '「</' + name + '>」没有对应的开始标签' };
+      }
+    } else {
+      stack.push(name);
+    }
+  }
+  if (stack.length) return { ok: false, msg: '有没闭合的标签：「<' + stack.join('>、<') + '>」（img/br 等空标签除外）' };
+  return { ok: true };
+}
+
+// ---- 持久化：把你的代码存进浏览器，刷新不丢 ----
+// localStorage 会在浏览器中持久保存，通常不会因关闭页面而删除；\n// 用户清理站点数据、隐私策略或存储空间异常时仍可能丢失。
+var STORAGE_KEY = 'pg-code-v1';
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, codeEl.value); } catch (e) {}
+}
+
+// input 事件：textarea 内容一变就重新渲染（实时预览）+ 存盘
+// 结构检查做 800ms 防抖，避免你打字打到一半时误报"没闭合"
+var structTimer;
+codeEl.addEventListener('input', function () {
+  render();
+  save();
+  clearTimeout(structTimer);
+  structTimer = setTimeout(function () {
+    var r = checkTags(codeEl.value);
+    if (r.ok) setStatus('✓ 启发式检查通过，已实时渲染', 'ok');
+    else setStatus('⚠ 启发式结构提示：' + r.msg, 'warn');
+  }, 800);
+});
+
+// 接收 iframe 里报回来的运行时错误
+window.addEventListener('message', function (e) {
+  if (e.source !== frameEl.contentWindow) return;
+  if (e.data && e.data.__pgErr) setStatus('⚠ 运行时报错：' + e.data.__pgErr, 'err');
+});
+
+// Tab 键缩进：在编辑框里按 Tab 插入两个空格，而不是让焦点跳走
+codeEl.addEventListener('keydown', function (e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();                       // 阻止默认的"跳到下一个控件"
+    var s = codeEl.selectionStart, en = codeEl.selectionEnd;
+    codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en);
+    codeEl.selectionStart = codeEl.selectionEnd = s + 2;  // 光标移到缩进后
+    render();
+    save();
+  }
+});
+
+// 模板按钮
+var buttons = document.querySelectorAll('.pg-toolbar button');
+buttons.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    codeEl.value = templates[btn.dataset.tpl] || '';
+    render();
+    save();                                    // 选模板也存盘
+  });
+});
+
+// 初始载入：优先恢复你上次写到一半的代码，没有才用盒模型模板
+var saved = '';
+try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
+codeEl.value = saved || templates.box;
+render();
+</script>
+
+
+<script src="nav.js"></script>
+</body>
+</html>

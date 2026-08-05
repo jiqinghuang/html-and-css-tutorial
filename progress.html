@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习进度打卡</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .prog-card { border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; background: var(--bg-card); }
+    .prog-bar { height: 12px; background: var(--code-bg); border-radius: 999px; overflow: hidden; margin: 14px 0 6px; }
+    .prog-fill { height: 100%; width: 0%; background: var(--brand); border-radius: 999px; transition: width .3s; }
+    .prog-label { font-size: 13.5px; color: var(--ink-soft); margin: 6px 0 4px; }
+    .prog-done-msg { font-size: 14px; color: var(--ex-line); font-weight: 700; margin-top: 10px; display: none; }
+    .prog-list { margin-top: 18px; }
+    .prog-item { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--bg-card); margin-bottom: 8px; }
+    .prog-item:hover { border-color: var(--brand); }
+    .prog-item input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; flex: 0 0 auto; }
+    .prog-item .pt { text-decoration: none; color: var(--ink); font-weight: 600; }
+    .prog-item .pt:hover { color: var(--brand); }
+    .prog-item.done .pt { color: var(--ink-soft); text-decoration: line-through; }
+    .prog-item .pd { font-size: 12px; color: var(--ink-soft); margin-left: auto; background: var(--code-bg); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+    #prog-reset { margin-top: 14px; padding: 6px 18px; border: 1px solid var(--line); background: var(--bg-card); color: var(--ink-soft); border-radius: 6px; cursor: pointer; font-size: 13px; }
+    #prog-reset:hover { border-color: var(--warn-line); color: var(--warn-line); }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本页目录</div>
+    <a href="#how">怎么用</a>
+    <a href="#chapters">章节清单</a>
+  </aside>
+
+  <main class="content">
+    <h1>学习进度打卡</h1>
+    <p class="subtitle">勾掉学完的一章，进度会保存在浏览器的 <code>localStorage</code> 中，通常刷新或关闭页面后仍会保留；清理站点数据、隐私策略或存储异常时可能丢失。不设强迫——勾不勾都行，权当给自己的反馈。</p>
+    <noscript><div class="warn">进度清单需要启用 JavaScript；如果暂时不能启用，仍可以按章节顺序学习，并手动记录完成情况。</div></noscript>
+
+    <div class="prog-card" id="how">
+      <div class="prog-bar" role="progressbar" aria-label="教程完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="prog-fill" id="prog-fill"></div>
+      </div>
+      <p class="prog-label" id="prog-label" aria-live="polite">已完成 0 / 15</p>
+      <p class="prog-done-msg" id="prog-done" role="status">🎉 全部勾完！去 <a href="project.html">综合小项目</a> 验收，然后进军 JavaScript 吧。</p>
+    </div>
+
+    <h2 id="chapters">章节清单</h2>
+    <div class="prog-list" id="prog-list"></div>
+
+    <p><button id="prog-reset" type="button" aria-label="清空全部学习进度">清空全部进度</button></p>
+  </main>
+</div>
+
+<footer>学习进度打卡 · 打勾即保存</footer>
+
+<!-- nav.js 必须先加载：进度清单读的是它暴露的 window.__tutorialNavItems -->
+<script src="nav.js"></script>
+<script>
+/* 学习项清单直接来自 nav.js 的同一份 navItems（单一数据源），
+   只取标了 check: true 的页面；新增章节只需改 nav.js 一处。 */
+var all = window.__tutorialNavItems;
+var chapters = all ? all.filter(function (item) { return item.check; }) : [];
+var KEY = "prog-v1";
+var list = document.getElementById("prog-list");
+var fill = document.getElementById("prog-fill");
+var label = document.getElementById("prog-label");
+var doneMsg = document.getElementById("prog-done");
+
+function load() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    if (!Array.isArray(saved)) return [];
+    // 只保留当前导航中仍存在的页面，避免旧版本留下的项目把总数算大。
+    var valid = saved.filter(function (href) {
+      return chapters.some(function (chapter) { return chapter.href === href; });
+    });
+    return valid.filter(function (href, index) {
+      return valid.indexOf(href) === index;
+    });
+  } catch (e) { return []; }
+}
+var done = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+function render() {
+  if (!all) {  // nav.js 未加载时的降级提示
+    list.textContent = "";
+    fill.style.width = "0%";
+    label.textContent = "⚠ 无法读取导航数据（nav.js 未加载）";
+    doneMsg.style.display = "none";
+    return;
+  }
+  list.textContent = "";
+  chapters.forEach(function (c, idx) {
+    var checked = done.indexOf(c.href) >= 0;
+
+    var row = document.createElement("div");
+    row.className = "prog-item" + (checked ? " done" : "");
+    var cid = "prog-c" + idx;
+
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.id = cid;
+    cb.checked = checked;
+    cb.setAttribute("aria-label", "标记完成：" + c.title);
+    cb.addEventListener("change", function () {
+      var i = done.indexOf(c.href);
+      if (cb.checked) { if (i < 0) done.push(c.href); }
+      else if (i >= 0) done.splice(i, 1);
+      save();
+      render();
+    });
+
+    var link = document.createElement("a");
+    link.href = c.href;
+    link.className = "pt";
+    link.textContent = c.title;
+
+    var d = document.createElement("span");
+    d.className = "pd";
+    d.textContent = c.label;  // 导航里的短名，如"骨架""Flexbox"
+
+    row.appendChild(cb);
+    row.appendChild(link);
+    row.appendChild(d);
+    list.appendChild(row);
+  });
+
+  var total = chapters.length;
+  var n = Math.min(done.length, total);
+  var pct = total ? Math.round(n / total * 100) : 0;
+  fill.style.width = pct + "%";
+  fill.parentElement.setAttribute("aria-valuenow", String(pct));
+  label.textContent = "已完成 " + n + " / " + total + "（" + pct + "%）";
+  doneMsg.style.display = total > 0 && n === total ? "block" : "none";
+}
+
+document.getElementById("prog-reset").addEventListener("click", function () {
+  if (!window.confirm("确定清空全部进度？")) return;
+  done = [];
+  save();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

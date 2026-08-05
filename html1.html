@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 1 · 认识 HTML 与文档骨架</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#what">1.1 HTML 到底是什么</a>
+    <a href="#first">1.2 创建第一个网页</a>
+    <a href="#skeleton">1.3 骨架逐行解剖</a>
+    <a href="#rules">1.4 标签语法四规则</a>
+  </aside>
+
+  <main class="content">
+    <h1>HTML 1 · 认识 HTML 与文档骨架</h1>
+    <p class="subtitle">本章只干一件事：搞清楚 HTML 是什么、网页文件长什么样、标签怎么写。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>说清 HTML 与 CSS/JavaScript 的分工；写出可直接打开的 HTML 文档骨架；
+      识别开始标签、结束标签、属性和空标签，并用正确的嵌套结构组织内容。
+    </div>
+
+    <h2 id="what">1.1 HTML 到底是什么</h2>
+    <p>HTML（HyperText Markup Language，超文本标记语言）描述<b>网页里有什么内容、每块内容扮演什么角色</b>。
+    先看一行最直观的：</p>
+
+<pre><code><span class="tag">&lt;h1&gt;</span>中心极限定理<span class="tag">&lt;/h1&gt;</span></code></pre>
+
+    <p>这行代码对浏览器说的是："「中心极限定理」这几个字是一个<b>一级标题</b>（heading 1）"。
+    <code>&lt;h1&gt;</code> 叫<b>开始标签</b>，<code>&lt;/h1&gt;</code> 叫<b>结束标签</b>（多一个斜杠），中间夹着的文字是被标记的内容。
+    浏览器读到它，就把这段文字渲染成大号加粗的标题样式。</p>
+
+    <div class="analogy">
+      这个机制你其实早就用过。写 LaTeX 时你写 <code>\section{中心极限定理}</code>，写 Markdown 时你写
+      <code># 中心极限定理</code>——三者的思路相近：都是<b>用标记声明"这段内容的角色"，再交给渲染器呈现</b>。
+      HTML 是 Web 世界的标记语言，浏览器负责解析并渲染它。
+      常见 Markdown 渲染器会把标题转换成 HTML 的 <code>&lt;h1&gt;</code> 等元素，但 Markdown、LaTeX 和 HTML 的语法并不是完全相同。
+    </div>
+
+    <div class="keypoint">
+      <b>HTML 本身不是通用编程语言。</b>它主要描述结构和语义，不负责变量、循环、条件分支或函数计算；
+      交互和计算通常交给 JavaScript，外观和布局交给 CSS。
+      它更像一份带结构标注的<b>文档</b>（和 XML、JSON、YAML 有相似的标记/数据描述思路），
+      所以学 HTML 的重点是掌握常用元素和正确的嵌套结构，而不是死记所有标签。
+    </div>
+
+    <p>浏览器拿到一个 .html 文件后做的事：</p>
+    <ol>
+      <li><b>读取源码</b>（纯文本，和你看到的一样）</li>
+      <li><b>解析成 DOM 树</b>——内存里的一棵节点树（HTML 第 5 章细讲）</li>
+      <li><b>渲染</b>——结合 CSS 样式，把树画到屏幕上</li>
+    </ol>
+
+    <h2 id="first">1.2 创建你的第一个网页（5 分钟）</h2>
+    <p>别光看，现在就做一个。流程比 Python 还简单——不需要安装任何东西：</p>
+    <ol>
+      <li>打开 VS Code，新建文件，保存为 <code>hello.html</code>（后缀必须是 .html）</li>
+      <li>敲入下面这段代码（先别管每行什么意思，下一节逐行讲）：</li>
+    </ol>
+
+<pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang=</span><span class="str">"zh-CN"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>我的第一页<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Hello, 前端<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>这是我的第一个网页。<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+
+    <ol start="3">
+      <li>保存（<kbd>Ctrl</kbd>+<kbd>S</kbd>），然后双击这个文件——它会在浏览器里打开。你会看到大号标题和一行正文。</li>
+      <li>回 VS Code 把 <code>Hello, 前端</code> 改成别的字，保存，回浏览器按 <kbd>F5</kbd> 刷新——内容变了。</li>
+    </ol>
+
+    <div class="keypoint">
+      刚才那个循环——<b>改源码 → 保存 → 刷新看效果</b>——就是前端开发的全部工作流。
+      没有编译、没有链接、没有部署。这门手艺的反馈回路之短，是它最好玩的地方。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 上手验证</div>
+      <p>按上面步骤真的做出 <code>hello.html</code>，然后把 <code>&lt;p&gt;</code> 段落的内容改成你的研究方向一句话介绍，再加一行 <code>&lt;p&gt;</code> 写第二句话。观察：两个段落之间浏览器自动留了间距。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>Hello, 前端<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;p&gt;</span>我研究贝叶斯统计与不确定性量化。<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;p&gt;</span>现在开始学前端，目标是 TypeScript 和 AI 应用。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/body&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果（大致长这样）</summary>
+        <div class="ans-view">
+          <div style="font-weight:700; margin:0 0 8px; font-size:26px;">Hello, 前端</div>
+          <p style="margin:8px 0;">我研究贝叶斯统计与不确定性量化。</p>
+          <p style="margin:8px 0;">现在开始学前端，目标是 TypeScript 和 AI 应用。</p>
+          <p class="ans-note">注意两个段落之间自动出现的空白间距——那是浏览器给 p 元素的默认上下 margin（CSS 章会讲怎么改）。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="skeleton">1.3 骨架逐行解剖</h2>
+    <p>回头看刚才那段代码。它叫"HTML5 文档骨架"，每个网页都从它开始。逐行拆解：</p>
+
+    <table class="doc">
+      <tr><th>代码</th><th>作用</th><th>说明</th></tr>
+      <tr>
+        <td><code>&lt;!DOCTYPE html&gt;</code></td>
+        <td>文档类型声明</td>
+        <td>告诉浏览器"按 HTML5 标准解析"。不是标签，是声明，永远放第一行。少了它浏览器会进入"怪异模式"（用 90 年代的规则渲染），各种怪异 bug</td>
+      </tr>
+      <tr>
+        <td><code>&lt;html lang="zh-CN"&gt;</code></td>
+        <td>根元素</td>
+        <td>整个文档都包在它里面。<code>lang="zh-CN"</code> 声明内容语言是简体中文，帮助搜索引擎和屏幕阅读器</td>
+      </tr>
+      <tr>
+        <td><code>&lt;head&gt;</code></td>
+        <td>头部（元信息区）</td>
+        <td>放"关于这个文档的信息"，里面的内容<b>不显示在页面上</b>。类比 LaTeX 的导言区、Python 文件的 import 区</td>
+      </tr>
+      <tr>
+        <td><code>&lt;meta charset="UTF-8"&gt;</code></td>
+        <td>字符编码声明</td>
+        <td>告诉浏览器用 UTF-8 解码。不写的话中文可能变成"ä½ å¥½"式乱码——和 Python 里 <code>open(f, encoding="utf-8")</code> 是同一个问题</td>
+      </tr>
+      <tr>
+        <td><code>&lt;title&gt;</code></td>
+        <td>文档标题</td>
+        <td>显示在<b>浏览器标签页</b>上（不是页面里），也是搜索结果里显示的标题</td>
+      </tr>
+      <tr>
+        <td><code>&lt;body&gt;</code></td>
+        <td>主体</td>
+        <td>页面上<b>看得见的一切</b>都放这里。你 99% 的时间在和 body 打交道</td>
+      </tr>
+    </table>
+
+    <div class="analogy">
+      这个骨架之于网页 ≈ C 程序的 <code>#include &lt;stdio.h&gt;</code> + <code>int main(void){ ... }</code> 模板：
+      每个文件都写一遍，但只需要理解一次。以后写新页面时，骨架直接复制粘贴（或 VS Code 里输 <code>!</code> 再按 <kbd>Tab</kbd> 自动生成——Emmet 插件，内置的）。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 骨架默写与改造</div>
+      <ol>
+        <li>不看上面的代码，凭记忆把骨架默写一遍（写错没关系，浏览器很宽容——但尽量写对）。</li>
+        <li>把 <code>&lt;title&gt;</code> 改成"统计笔记"，保存后看浏览器<b>标签页</b>上的文字变化。</li>
+        <li>实验：把 <code>&lt;meta charset="UTF-8"&gt;</code> 那一行删掉，保存刷新——如果你的文件是 UTF-8 编码保存的，中文多半会变乱码。看完乱码把 meta 加回去。</li>
+      </ol>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang=</span><span class="str">"zh-CN"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>统计笔记<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Hello, 前端<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>这是我的第一个网页。<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <span style="display:inline-block; border:1px solid #d1d5db; border-radius:6px 6px 0 0; background:#f1f5f9; padding:4px 16px; font-size:12px; color:#475569;">✕ &nbsp;统计笔记</span>
+          <div style="border:1px solid #d1d5db; border-top:none; border-radius:0 0 6px 6px; padding:10px 14px;">
+            <div style="font-weight:700; margin:0 0 6px; font-size:22px;">Hello, 前端</div>
+            <p style="margin:6px 0; font-size:14px;">这是我的第一个网页。</p>
+          </div>
+          <p class="ans-note">标签页标题变成了"统计笔记"。第 3 步删掉 meta 后乱码的样子因系统而异——重点是理解：<b>编码声明缺失时浏览器只能猜编码</b>，猜错就乱码。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="rules">1.4 标签语法四规则</h2>
+    <p>HTML 的全部"语法"只有四条规则。和任何编程语言比都简单得不像话，但每条都有细节。</p>
+
+    <h3>规则一：大多数标签成对出现</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;p&gt;</span>开始标签和结束标签之间是内容。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;strong&gt;</span>这对标签表示强调（加粗）<span class="tag">&lt;/strong&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p>开始标签和结束标签之间是内容。</p>
+        <p><strong>这对标签表示强调（加粗）</strong></p>
+      </div>
+    </div>
+
+    <h3>规则二：少数标签是"空标签"，不需要成对</h3>
+    <p>有些标签没有"内容"可包，比如换行、分割线、图片——它们是空标签（void element），只写开始标签：</p>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code>第一行<span class="tag">&lt;br&gt;</span>第二行（br 是换行）
+<span class="tag">&lt;hr&gt;</span>（hr 是水平分割线）
+<span class="c">&lt;!-- 写成 &lt;br /&gt; 或 &lt;br&gt; 都合法，效果相同 --&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p style="margin:4px 0;">第一行<br>第二行（br 是换行）</p>
+        <hr>
+        <p style="margin:4px 0; color:#64748b; font-size:13px;">（hr 是水平分割线）</p>
+      </div>
+    </div>
+    <p>常见空标签：<code>&lt;br&gt;</code>、<code>&lt;hr&gt;</code>、<code>&lt;img&gt;</code>、<code>&lt;input&gt;</code>、<code>&lt;meta&gt;</code>、<code>&lt;link&gt;</code>。就这么几个，见到就认识。</p>
+
+    <h3>规则三：属性写在开始标签里，格式是 名="值"</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- 一个标签可以有多个属性，空格分隔 --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://example.com"</span>
+     <span class="attr">target=</span><span class="str">"_blank"</span>
+     <span class="attr">rel=</span><span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>
+  链接文字
+<span class="tag">&lt;/a&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">解读</div>
+        <p style="font-size:14px;">标签名：<code>a</code>（链接）<br>
+        属性 1：<code>href</code> = 去哪<br>
+        属性 2：<code>target</code> = 怎么打开（_blank = 新标签页）<br>
+        内容：链接文字</p>
+      </div>
+    </div>
+    <div class="analogy">
+      属性 ≈ 函数的关键字参数：<code>tag(href="...", target="...")</code>。
+      不同标签有不同的可用属性集（就像不同函数有不同签名），常用属性边用边记即可，没人能全背下来——查 MDN 是日常。
+      如果链接使用 <code>target="_blank"</code>，同时写 <code>rel="noopener noreferrer"</code>，避免新页面获得不必要的原页面控制能力。
+    </div>
+
+    <h3>规则四：标签可以嵌套，但必须"后开的先关"</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- 正确：栈式闭合，和括号匹配一样 --&gt;</span>
+<span class="tag">&lt;p&gt;</span>这里有 <span class="tag">&lt;strong&gt;</span>加粗<span class="tag">&lt;/strong&gt;</span> 文字<span class="tag">&lt;/p&gt;</span>
+
+<span class="c">&lt;!-- 错误：交叉嵌套（浏览器会猜着修复，但别依赖） --&gt;</span>
+<span class="tag">&lt;p&gt;</span>这里有 <span class="tag">&lt;strong&gt;</span>加粗<span class="tag">&lt;/p&gt;</span><span class="tag">&lt;/strong&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p>这里有 <strong>加粗</strong> 文字</p>
+        <p style="font-size:13.5px; color:#64748b;">嵌套就像函数调用栈：后调用的先返回。缩进不是必须的（浏览器不在乎），但写代码时按层级缩进能让你一眼看出结构——这条习惯和 Python 的缩进文化无缝衔接。</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      HTML 没有编译器替你抓错。嵌套写错、标签拼错（<code>&lt;h1&gt;...&lt;/h2&gt;</code>），浏览器<b>不报错</b>，它会按自己的猜测修复并继续渲染——但猜的结果未必如你所愿。
+      排查手段：按 <kbd>F12</kbd> 打开 DevTools → Elements 面板，看浏览器<b>实际解析出的结构</b>，和你的源码对比。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 语法综合</div>
+      <p>写出下面这段描述对应的 HTML（在练习场里验证）：一个段落，内容是"我常用 <b>R 语言</b> 做分析，文档看 <b>MDN</b>"，其中"R 语言"用 strong 加粗，"MDN"是指向 <code>https://developer.mozilla.org</code> 的链接且新标签页打开；为新窗口链接补上 <code>rel="noopener noreferrer"</code>；段落下方跟一条水平分割线。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;p&gt;</span>我常用 <span class="tag">&lt;strong&gt;</span>R 语言<span class="tag">&lt;/strong&gt;</span> 做分析，
+文档看 <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"https://developer.mozilla.org"</span>
+        <span class="attr">target=</span><span class="str">"_blank"</span>
+         <span class="attr">rel=</span><span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>MDN<span class="tag">&lt;/a&gt;</span><span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;hr&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <p style="margin:4px 0;">我常用 <strong>R 语言</strong> 做分析，文档看 <a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">MDN</a></p>
+          <hr>
+          <p class="ans-note">检查点：strong 嵌套在 p 内部正确闭合；a 标签有两个属性；hr 是空标签不成对。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 找茬（纠错训练）</div>
+      <p>下面代码有 <b>4 处错误</b>，先肉眼找出来，再把代码贴进练习场，按 F12 看浏览器怎么"自动修复"它：</p>
+<pre><code><span class="tag">&lt;html&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;titel&gt;</span>我的页面<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>欢迎<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span>第一段
+    <span class="tag">&lt;p&gt;</span>第二段<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+      <details class="ans"><summary>参考答案（4 处错误）</summary>
+<pre><code><span class="c">错误 1：&lt;titel&gt; 拼写错误，应为 &lt;title&gt;
+       （浏览器不认识这个标签，会把它当普通
+        行内元素处理——"我的页面"几个字仍会渲染，
+        但页签上的标题没了）</span>
+<span class="c">错误 2：&lt;h1&gt;...&lt;/h2&gt; 开始结束标签不匹配，
+       应为 &lt;/h1&gt;（浏览器会尝试按 h1 修复）</span>
+<span class="c">错误 3：第一个 &lt;p&gt; 没有写 &lt;/p&gt;。
+       注意：这不算致命错误——浏览器遇到下一个
+       块级元素时会自动闭合上一个 p，所以视觉上
+       两个段落依然正常分行。但不写闭合是坏习惯。</span>
+<span class="c">错误 4：缺少 &lt;!DOCTYPE html&gt; 声明。
+       （浏览器会退回"怪异模式"，用 90 年代的
+        规则渲染。本例看不出差别，但它是骨架的
+        第一行——回看 1.3 节）</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果（浏览器实际解析出的样子）</summary>
+        <div class="ans-view">
+          <p style="margin:4px 0; font-size:14px;">DevTools 里你会看到大致是：</p>
+<pre style="margin:8px 0;"><code>html
+├── head
+│   └── titel ── "我的页面"   <span style="color:#94a3b8;">（孤儿标签，原样保留）</span>
+└── body
+    ├── h1 ── "欢迎"          <span style="color:#94a3b8;">（/h2 被忽略）</span>
+    ├── p ── "第一段"          <span style="color:#94a3b8;">（自动补了闭合）</span>
+    └── p ── "第二段"</code></pre>
+          <p class="ans-note">核心收获：<b>浏览器永远不报错，只会默默猜测。</b>源码和真实解析结果可能不一致，调试永远以 DevTools 里的树为准。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>HTML 1 · 认识 HTML 与文档骨架</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 5 · Grid 与单位</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gd { display: grid; gap: 8px; background: #f1f5f9; border-radius: 8px; padding: 10px; margin: 8px 0; }
+    .gd .cell { background: #16a34a; color: #fff; border-radius: 6px; padding: 10px; font-size: 13px; text-align: center; }
+    .gd .cell.light { background: #86efac; color: #14532d; }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#grid-intro">5.1 Grid 思维</a>
+    <a href="#tracks">5.2 定义轨道与 fr</a>
+    <a href="#repeat">5.3 repeat 与自适应</a>
+    <a href="#span">5.4 跨行跨列</a>
+    <a href="#units">5.5 CSS 单位</a>
+    <a href="#flex-vs-grid">5.6 Flex vs Grid</a>
+  </aside>
+
+  <main class="content">
+    <h1>CSS 5 · Grid 与单位</h1>
+    <p class="subtitle">Flex 管"一排"，Grid 管"整版"。再加一节课把 px/em/rem 说清楚。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够</b>
+      <ul>
+        <li>判断一个布局更适合用 Grid 还是 Flex；</li>
+        <li>用轨道、<code>fr</code>、<code>repeat()</code> 和 <code>minmax()</code> 搭建自适应网格；</li>
+        <li>用跨行跨列组织页面骨架，并理解网格子项的直接子元素边界；</li>
+        <li>根据可读性、缩放和视口变化选择 CSS 单位。</li>
+      </ul>
+    </div>
+
+    <h2 id="grid-intro">5.1 Grid 思维：先画格子再放内容</h2>
+    <p>Flexbox 是<b>一维</b>布局（一行或一列里怎么排）；Grid 是<b>二维</b>布局（行和列同时定义）。
+    给容器写 <code>display: grid</code>，然后像画表格一样定义"几行几列"，<b>直接子元素</b>会按顺序参与网格布局；孙子元素仍由自己的父元素负责。</p>
+
+    <div class="analogy">
+      思维差异一句话：Flex 是"内容驱动"——内容多少决定排列；Grid 是<b>"布局驱动"</b>——你先画好版面（像 Excel 先画格子），
+      内容往里填。这和你在 matplotlib 里用 <code>plt.subplot(2, 3, i)</code> 划分子图区域的思维完全一致。
+    </div>
+
+    <h2 id="tracks">5.2 定义轨道：grid-template-columns 与 fr 单位</h2>
+    <p>核心属性 <code>grid-template-columns</code> 用一组长度值描述每一列多宽。<code>fr</code>（fraction，份）是 Grid 专属单位：<b>按比例瓜分剩余空间</b>。</p>
+
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 1fr 1fr 1fr</code>（三等分）</p>
+    <div class="gd" style="grid-template-columns:1fr 1fr 1fr;">
+      <span class="cell">1fr</span><span class="cell">1fr</span><span class="cell">1fr</span>
+      <span class="cell light">放不下自动换行</span><span class="cell light">…</span><span class="cell light">…</span>
+    </div>
+
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 200px 1fr 2fr</code>（固定 + 弹性混排：经典侧栏布局，右栏是中间的两倍）</p>
+    <div class="gd" style="grid-template-columns:200px 1fr 2fr;">
+      <span class="cell">200px 侧栏</span><span class="cell">1fr</span><span class="cell">2fr</span>
+    </div>
+
+    <p style="font-size:13.5px; margin:8px 0 2px;">行高同理：<code>grid-template-rows: 60px auto</code>（第一行 60px，第二行自适应内容）；间距还是 <code>gap</code>。</p>
+
+    <div class="analogy">
+      fr 和 flex-grow 是同一个思想的两种写法：Grid 的 <code>1fr 1fr 2fr</code> 等价于 Flex 的
+      <code>flex:1 flex:1 flex:2</code>——前提是简写 <code>flex:1</code> 把 flex-basis 设为 0，
+      两者都是"把整条宽度按比例切"；若 basis 是内容宽（auto），flex-grow 只分剩余空间，就不等价了
+      （见 CSS 4 章练习 3 的备注）。
+      另一个区别是 Grid 在<b>容器上</b>一次定义所有轨道，Flex 要逐个写在子项上——二维场景下 Grid 的写法清爽得多。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 定义你的第一个网格</div>
+      <p>做一个 2 行 3 列的网格：六张"方法卡"（OLS、Ridge、LASSO、PCR、PLS、GLS），第一行三张、第二行三张自动换行。列宽三等分，gap 10px，卡片绿底白字圆角居中。缩窄窗口后记录：什么时候开始换行？</p>
+      <p class="ans-note"><b>验收：</b>网格容器使用 <code>display:grid</code> 和 <code>gap</code>；六张卡都是直接子元素；不能用六个手写的 margin 模拟列间距。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.methods</span> {
+    <span class="tag">display</span>: grid;
+    <span class="tag">grid-template-columns</span>: 1fr 1fr 1fr;
+    <span class="tag">gap</span>: 10px;
+  }
+  <span class="attr">.methods div</span> {
+    <span class="tag">background</span>: #16a34a; <span class="tag">color</span>: #fff;
+    <span class="tag">padding</span>: 14px; <span class="tag">border-radius</span>: 8px;
+    <span class="tag">text-align</span>: center;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"methods"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div&gt;</span>OLS<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div&gt;</span>Ridge<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div&gt;</span>LASSO<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div&gt;</span>PCR<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div&gt;</span>PLS<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div&gt;</span>GLS<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">OLS</div>
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">Ridge</div>
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">LASSO</div>
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">PCR</div>
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">PLS</div>
+            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">GLS</div>
+          </div>
+          <p class="ans-note">没写任何"换行"指令——六个子项按顺序自动填进 3 列网格，超出自动到第二行。这就是"布局驱动"。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="repeat">5.3 repeat 与一行代码的自适应卡片墙</h2>
+    <p><code>repeat(4, 1fr)</code> 是 <code>1fr 1fr 1fr 1fr</code> 的简写。真正的大杀器是这个组合：</p>
+
+<pre><code><span class="attr">.cards</span> {
+  <span class="tag">display</span>: grid;
+  <span class="c">/* 每列至少 160px；放得下就塞更多列，列宽自动均分 */</span>
+  <span class="tag">grid-template-columns</span>: repeat(auto-fill, minmax(160px, 1fr));
+  <span class="tag">gap</span>: 10px;
+}</code></pre>
+
+    <div class="gd" style="grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));">
+      <span class="cell">卡 1</span><span class="cell">卡 2</span><span class="cell">卡 3</span><span class="cell">卡 4</span><span class="cell">卡 5</span>
+    </div>
+    <p style="font-size:13.5px; color:#64748b;">把浏览器窗口拖窄试试——列数自动减少，卡片自动重排。<b>一行 CSS 实现了响应式，没写一条媒体查询。</b>但仍要检查最小宽度、长单词和内容可读性；自动换列不是所有响应式问题的万能解。</p>
+
+    <div class="analogy">
+      拆解这行的参数语义：<code>minmax(160px, 1fr)</code> = 列宽下限 160px、上限平分；<code>auto-fill</code> = 尽量多放列。
+      如果希望空轨道也被折叠、让已有卡片尽量拉宽，可以比较 <code>auto-fit</code>；初学阶段先掌握“最小宽度 + 自动换列”的组合即可。像 NumPy 的 <code>linspace</code> 反过来用：给定区间和最小步长，自动算点数。
+    </div>
+
+    <h2 id="span">5.4 跨行跨列：打破网格的格子</h2>
+    <p>子项默认占一格，用 <code>grid-column: span N</code> / <code>grid-row: span N</code> 让它横跨/纵跨多格——做"头图通栏""侧栏贯通"全靠它：</p>
+
+    <p style="font-size:13.5px; margin:8px 0 2px;">三列网格：头格跨 3 列、左格跨 2 行</p>
+    <div class="gd" style="grid-template-columns:repeat(3,1fr);">
+      <span class="cell light" style="grid-column: span 3;">header：grid-column: span 3</span>
+      <span class="cell" style="grid-row: span 2;">侧栏<br>span 2 行</span>
+      <span class="cell">内容 A</span>
+      <span class="cell">内容 B</span>
+      <span class="cell">内容 C</span>
+      <span class="cell">内容 D</span>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 圣杯布局</div>
+      <p>用 Grid 做经典页面骨架：header（跨整行，高 50px）、左侧栏（200px）+ 主内容（自适应）、footer（跨整行）。四个区域各用不同浅色区分，写上区域名。提示：grid-template-columns: 200px 1fr；header 和 footer 用 <code>grid-column: 1 / -1</code>（从第 1 条线到最后一条线）横跨。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.layout</span> {
+    <span class="tag">display</span>: grid;
+    <span class="tag">grid-template-columns</span>: 200px 1fr;
+    <span class="tag">gap</span>: 8px;
+  }
+  <span class="attr">.hd</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">background</span>: #dbeafe; <span class="tag">padding</span>: 14px; }
+  <span class="attr">.sd</span> { <span class="tag">background</span>: #dcfce7; <span class="tag">padding</span>: 14px; }
+  <span class="attr">.mn</span> { <span class="tag">background</span>: #fef9c3; <span class="tag">padding</span>: 14px; <span class="tag">min-height</span>: 80px; }
+  <span class="attr">.ft</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">background</span>: #fee2e2; <span class="tag">padding</span>: 14px; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"layout"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;header</span> <span class="attr">class=</span><span class="str">"hd"</span><span class="tag">&gt;</span>header<span class="tag">&lt;/header&gt;</span>
+  <span class="tag">&lt;aside</span>  <span class="attr">class=</span><span class="str">"sd"</span><span class="tag">&gt;</span>侧栏<span class="tag">&lt;/aside&gt;</span>
+  <span class="tag">&lt;main</span>   <span class="attr">class=</span><span class="str">"mn"</span><span class="tag">&gt;</span>主内容<span class="tag">&lt;/main&gt;</span>
+  <span class="tag">&lt;footer</span> <span class="attr">class=</span><span class="str">"ft"</span><span class="tag">&gt;</span>footer<span class="tag">&lt;/footer&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:grid; grid-template-columns:120px 1fr; gap:8px; font-size:13px;">
+            <div style="grid-column:1/-1; background:#dbeafe; padding:10px;">header</div>
+            <div style="background:#dcfce7; padding:10px;">侧栏</div>
+            <div style="background:#fef9c3; padding:10px; min-height:50px;">主内容</div>
+            <div style="grid-column:1/-1; background:#fee2e2; padding:10px;">footer</div>
+          </div>
+          <p class="ans-note">这套"头尾通栏 + 侧栏主区"的结构是所有后台页面的母体。1 / -1 表示从第一条网格线到最后一条，不用数列数。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="units">5.5 CSS 单位：px 之外的弹性世界</h2>
+    <table class="doc">
+      <tr><th>单位</th><th>基准</th><th>典型用途</th><th>例子</th></tr>
+      <tr><td><code>px</code></td><td>固定像素</td><td>边框、小间距、精确尺寸</td><td>border: 1px</td></tr>
+      <tr><td><code>%</code></td><td>父元素对应尺寸</td><td>宽度占父容器比例</td><td>width: 50%</td></tr>
+      <tr><td><code>em</code></td><td>当前元素的字号</td><td>想跟字号联动的间距</td><td>padding: 0.5em</td></tr>
+      <tr><td><code>rem</code></td><td><b>根元素</b>（html）字号，默认 16px</td><td><b>字号/间距的首选</b></td><td>font-size: 1.2rem</td></tr>
+      <tr><td><code>vw</code> / <code>vh</code></td><td>视口宽/高的 1%</td><td>视口相关尺寸</td><td>min-height: 100vh</td></tr>
+    </table>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">em vs rem 的嵌套差异</div>
+<pre><code><span class="c">/* html 默认字号 16px */</span>
+<span class="attr">.outer</span> { <span class="tag">font-size</span>: 20px; }
+<span class="attr">.a</span> { <span class="tag">font-size</span>: 1.5em; }  <span class="c">/* 20×1.5 = 30px */</span>
+<span class="attr">.b</span> { <span class="tag">font-size</span>: 1.5rem; } <span class="c">/* 16×1.5 = 24px，不管父级 */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="font-size:20px;">
+          父级 20px
+          <div style="font-size:1.5em;">1.5em → 30px（相对父级）</div>
+          <div style="font-size:1.5rem;">1.5rem → 24px（相对根）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn">
+      em 相对"当前元素计算后的字号"，<b>嵌套时会层层放大</b>（父 1.2em、子 1.2em → 孙辈 1.44 倍），容易失控。
+      rem 相对根字号；只要根字号策略稳定，它通常更容易预测。<b>新人建议：字号和间距优先考虑 rem，px 留给边框和小细节，% 和 fr 做宽度比例。</b>
+      rem 还有个隐藏福利：用户改了浏览器默认字号（无障碍需求），全站 rem 会跟着缩放，px 不会。移动端使用 <code>vh</code> 时要留意浏览器地址栏造成的可视区域变化，内容区通常用 <code>min-height</code> 比强行固定 <code>height</code> 更稳妥。
+    </div>
+
+    <h2 id="flex-vs-grid">5.6 Flex 还是 Grid？</h2>
+    <table class="doc">
+      <tr><th>场景</th><th>选谁</th></tr>
+      <tr><td>导航栏、工具条、一组按钮（一维排列）</td><td>Flex</td></tr>
+      <tr><td>整体页面骨架（头/侧栏/主区/脚，二维）</td><td>Grid</td></tr>
+      <tr><td>卡片列表本身（几行几列）</td><td>Grid</td></tr>
+      <tr><td>卡片<b>内部</b>的排布（图标+文字一行）</td><td>Flex</td></tr>
+      <tr><td>单个元素水平垂直居中</td><td>Flex 两行搞定</td></tr>
+    </table>
+    <p>真实项目是两者嵌套混用：<b>Grid 切大版面，Flex 排局部小组件</b>。本教程站就是：首页卡片矩阵用 grid，卡片内部的标题行用 flex。</p>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 本章综合：研究工具仪表盘</div>
+      <p>做一个"仪表盘"：Grid 容器用 <code>repeat(auto-fill, minmax(150px, 1fr))</code> 布局六张统计卡片，每张卡片显示一个大数字（1.5rem 加粗）和一个小标签（0.85rem 灰色）。其中第一张卡片跨 2 列（grid-column: span 2）作为"今日主推"。卡片样式：白底、1px 边框、圆角 8px、padding 14px。缩放窗口并检查跨列卡片在窄屏下仍然可读。</p>
+      <p class="ans-note"><b>验收：</b>至少出现一次 <code>minmax()</code>、<code>auto-fill</code> 和 <code>grid-column: span 2</code>；没有横向溢出；能说明第一张卡是“跨列”而不是“变宽后脱离网格”。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.dash</span> {
+    <span class="tag">display</span>: grid;
+    <span class="tag">grid-template-columns</span>: repeat(auto-fill, minmax(150px, 1fr));
+    <span class="tag">gap</span>: 10px;
+  }
+  <span class="attr">.stat</span> {
+    <span class="tag">background</span>: #fff; <span class="tag">border</span>: 1px solid #e5e7eb;
+    <span class="tag">border-radius</span>: 8px; <span class="tag">padding</span>: 14px;
+  }
+  <span class="attr">.stat.big</span> { <span class="tag">grid-column</span>: span 2; <span class="tag">background</span>: #eff6ff; }
+  <span class="attr">.stat .num</span> { <span class="tag">font-size</span>: 1.5rem; <span class="tag">font-weight</span>: 700; }
+  <span class="attr">.stat .lbl</span> { <span class="tag">font-size</span>: 0.85rem; <span class="tag">color</span>: #6b7280; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"dash"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat big"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>0.003<span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>今日 p 值（主推）<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat"</span><span class="tag">&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>30<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>样本量<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat"</span><span class="tag">&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>0.92<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>功效<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat"</span><span class="tag">&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>12.8<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>均值<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat"</span><span class="tag">&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>1.1<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>标准差<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"stat"</span><span class="tag">&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"num"</span><span class="tag">&gt;</span>95%<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"lbl"</span><span class="tag">&gt;</span>置信水平<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:10px;">
+            <div style="grid-column:span 2; background:#eff6ff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;">
+              <div style="font-size:1.5rem; font-weight:700;">0.003</div><div style="font-size:0.85rem; color:#6b7280;">今日 p 值（主推）</div>
+            </div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">30</div><div style="font-size:0.85rem; color:#6b7280;">样本量</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">0.92</div><div style="font-size:0.85rem; color:#6b7280;">功效</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">12.8</div><div style="font-size:0.85rem; color:#6b7280;">均值</div></div>
+          </div>
+          <p class="ans-note">这就是数据仪表盘的标准骨架——你以后做 Agent 监控页、实验看板，都是这个结构的变体。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>CSS 5 · Grid 与单位</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

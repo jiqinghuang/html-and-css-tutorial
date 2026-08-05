@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 3 · 盒模型与 display</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#box">3.1 万物皆盒子</a>
+    <a href="#padding">3.2 padding 内边距</a>
+    <a href="#border">3.3 border 边框</a>
+    <a href="#margin">3.4 margin 外边距</a>
+    <a href="#sizing">3.5 box-sizing</a>
+    <a href="#collapse">3.6 margin 折叠</a>
+    <a href="#display">3.7 display</a>
+  </aside>
+
+  <main class="content">
+    <h1>CSS 3 · 盒模型与 display</h1>
+    <p class="subtitle">CSS 的第一块基石。理解盒模型，就理解了页面上一半的"为什么间距不对"。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够</b>
+      <ul>
+        <li>从 content、padding、border、margin 四层解释元素的实际尺寸；</li>
+        <li>用 <code>box-sizing</code> 计算宽度，并知道 <code>border-box</code> 的取舍；</li>
+        <li>区分外边距、内边距、边框和 <code>gap</code> 的职责；</li>
+        <li>用 DevTools 的盒模型面板完成尺寸计算和布局验收。</li>
+      </ul>
+    </div>
+
+    <h2 id="box">3.1 万物皆盒子</h2>
+    <p><b>页面上每个元素都是一个矩形盒子。</b>这个盒子由四层组成，从内到外：</p>
+
+    <div class="demo" style="text-align:center;">
+      <div style="display:inline-block; background:#fde68a; padding:6px 34px; font-size:13px; text-align:center;">
+        <b>margin</b>（外边距：盒子与邻居的距离，透明）
+        <div style="background:#fca5a5; padding:6px 22px; margin:8px;">
+          <b>border</b>（边框：盒子的"墙"）
+          <div style="background:#a7f3d0; padding:6px 16px; margin:8px;">
+            <b>padding</b>（内边距：墙与内容之间的缓冲，会带上背景色）
+            <div style="background:#93c5fd; padding:12px 20px; margin:8px;"><b>content</b>（内容：文字/图片本身）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      寄快递的模型：content 是商品本身，padding 是缓冲泡沫，border 是纸箱壁，margin 是包裹之间留的空隙。
+      快递体积 = 商品 + 泡沫 + 纸箱；<b>包裹之间的空隙（margin）不算进包裹体积</b>——这句话记住，3.5 节要考。
+    </div>
+
+    <h2 id="padding">3.2 padding：内容与边框的呼吸空间</h2>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.card</span> {
+  <span class="tag">padding</span>: 20px;              <span class="c">/* 四边都是 20px */</span>
+  <span class="tag">padding</span>: 10px 20px;         <span class="c">/* 上下10 左右20 */</span>
+  <span class="tag">padding</span>: 10px 20px 30px 40px;<span class="c">/* 上右下左（顺时针） */</span>
+  <span class="tag">padding-left</span>: 8px;          <span class="c">/* 单边写法 */</span>
+}</code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">padding 0 vs padding 20px</div>
+        <div style="display:flex; gap:12px;">
+          <div style="background:#dbeafe; width:110px;"><div style="background:#2563eb; color:#fff; font-size:12px;">无 padding：内容贴边</div></div>
+          <div style="background:#dbeafe; width:110px; padding:20px;"><div style="background:#2563eb; color:#fff; font-size:12px;">有 padding：呼吸感</div></div>
+        </div>
+        <p style="font-size:13px; color:#64748b;">注意：浅蓝背景（盒子的背景色）会延伸到 padding 区域——padding 是"盒子内部"的空间。</p>
+      </div>
+    </div>
+    <div class="keypoint">简写顺序记口诀：<b>顺时针，从 12 点方向开始</b>（上→右→下→左）。给两个值时是"上下 左右"。</div>
+
+    <h2 id="border">3.3 border：盒子的墙</h2>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.a</span> { <span class="tag">border</span>: 1px solid #94a3b8; }        <span class="c">/* 宽度 样式 颜色 */</span>
+<span class="attr">.b</span> { <span class="tag">border</span>: 3px dashed #2563eb; }       <span class="c">/* 虚线 */</span>
+<span class="attr">.c</span> { <span class="tag">border-left</span>: 4px solid #dc2626; }    <span class="c">/* 只画一边 */</span>
+<span class="attr">.d</span> { <span class="tag">border</span>: 1px solid #ddd; <span class="tag">border-radius</span>: 8px; } <span class="c">/* 圆角 */</span>
+<span class="attr">.e</span> { <span class="tag">border-radius</span>: 50%; }                <span class="c">/* 圆形 */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px; text-align:center;">
+          <div style="border:1px solid #94a3b8; padding:10px;">solid 实线</div>
+          <div style="border:3px dashed #2563eb; padding:10px;">dashed 虚线</div>
+          <div style="border-left:4px solid #dc2626; padding:10px;">只画左边</div>
+          <div style="border:1px solid #ddd; border-radius:8px; padding:10px;">圆角 8px</div>
+          <div style="border:1px solid #ddd; border-radius:50%; width:56px; height:56px; line-height:56px; padding:0;">圆形</div>
+        </div>
+      </div>
+    </div>
+    <p><code>border</code> 是三个属性的简写：<code>border-width / border-style / border-color</code>。
+    <code>border-radius</code>（圆角）是独立属性；<code>50%</code> 是相对于对应盒子尺寸计算的，因此只有宽高相等时才是正圆，否则通常是椭圆。边框还会参与盒子尺寸计算（除非使用 <code>border-box</code>）。</p>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · padding 与 border</div>
+      <p>做一张"警告卡"：div class="alert"，内容是"⚠ 样本量不足（n&lt;30），t 检验结果谨慎解读"。样式：浅黄背景（#fefce8）、左侧 4px 黄色边框（#eab308）、padding 12px 16px、圆角 6px。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.alert</span> {
+    <span class="tag">background</span>: #fefce8;
+    <span class="tag">border-left</span>: 4px solid #eab308;
+    <span class="tag">padding</span>: 12px 16px;
+    <span class="tag">border-radius</span>: 6px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"alert"</span><span class="tag">&gt;</span>
+  ⚠ 样本量不足（n&lt;30），t 检验结果谨慎解读
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="background:#fefce8; border-left:4px solid #eab308; padding:12px 16px; border-radius:6px;">
+            ⚠ 样本量不足（n&lt;30），t 检验结果谨慎解读
+          </div>
+          <p class="ans-note">这个"色块 + 左粗边框 + 圆角"的组合就是各教程里提示框的经典做法——本教程的绿色练习框也是同一配方。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="margin">3.4 margin：盒子之间的距离</h2>
+    <p>margin 是盒子<b>外</b>的空间，永远透明，不算盒子自身体积。两个重点用法：</p>
+
+    <h3>用法一：推开邻居</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.card</span> { <span class="tag">margin-bottom</span>: 16px; }  <span class="c">/* 卡片间留 16px */</span>
+<span class="attr">section</span> { <span class="tag">margin</span>: 24px 0; }     <span class="c">/* 上下24 左右0 */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">无 margin vs 有 margin</div>
+        <div style="display:flex; gap:16px; font-size:12px;">
+          <div>
+            <div style="background:#dbeafe; padding:8px;">卡片 A</div>
+            <div style="background:#dbeafe; padding:8px;">卡片 B</div>
+            <p style="color:#64748b; margin:4px 0;">挤在一起</p>
+          </div>
+          <div>
+            <div style="background:#dbeafe; padding:8px; margin-bottom:16px;">卡片 A</div>
+            <div style="background:#dbeafe; padding:8px;">卡片 B</div>
+            <p style="color:#64748b; margin:4px 0;">margin-bottom:16px</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>用法二：margin: 0 auto 水平居中（块级元素的经典招式）</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.container</span> {
+  <span class="tag">width</span>: 300px;
+  <span class="tag">margin</span>: 0 auto;   <span class="c">/* 上下0，左右 auto=平分剩余空间 */</span>
+}</code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="background:#f1f5f9; padding:6px;">
+          <div style="width:60%; margin:0 auto; background:#2563eb; color:#fff; font-size:12px; padding:8px; text-align:center;">我在父容器里水平居中</div>
+        </div>
+        <p style="font-size:13px; color:#64748b;">原理：左右 margin 设为 auto，浏览器把剩余空间平分给两边。<b>前提：元素的实际宽度要小于包含块宽度</b>（常用 <code>width</code> 或 <code>max-width</code> 控制）；如果元素已经撑满，就没有可分配的剩余空间。</p>
+      </div>
+    </div>
+
+    <h2 id="sizing">3.5 box-sizing：width 到底算什么</h2>
+    <p>这是最反直觉、也最值得慢讲的一节。问题：<code>width: 300px</code> 的盒子，实际占多宽？</p>
+    <ul>
+      <li>默认模式 <code>content-box</code>：width 只管<b>内容区</b>。实际占宽 = 300 + 左右 padding + 左右 border</li>
+      <li>现代模式 <code>border-box</code>：width 是<b>含 padding 和 border 的总宽</b>（内容区被向内压缩）</li>
+    </ul>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">两个盒子都是 width:200px + padding:20px + border:4px</div>
+<pre><code><span class="attr">.a</span> { <span class="c">/* 默认 content-box */</span>
+  <span class="tag">width</span>: 200px; <span class="tag">padding</span>: 20px;
+  <span class="tag">border</span>: 4px solid #dc2626;
+}
+<span class="c">/* 实际占宽 = 200+40+8 = 248px */</span>
+
+<span class="attr">.b</span> { <span class="tag">box-sizing</span>: border-box;
+  <span class="tag">width</span>: 200px; <span class="tag">padding</span>: 20px;
+  <span class="tag">border</span>: 4px solid #2563eb;
+}
+<span class="c">/* 实际占宽 = 200px（内容只剩152px） */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（对比实际宽度）</div>
+        <div style="box-sizing:content-box; width:120px; padding:12px; border:4px solid #dc2626; font-size:12px; margin-bottom:8px;">content-box<br>实际比 width 宽</div>
+        <div style="box-sizing:border-box; width:120px; padding:12px; border:4px solid #2563eb; font-size:12px;">border-box<br>所见即所得</div>
+        <p style="font-size:13px; color:#64748b;">两个盒子 CSS 里的 width 相同，红框的却明显更宽——因为 padding 和 border 加在了外面。</p>
+      </div>
+    </div>
+
+    <div class="keypoint">
+      后果与对策：content-box 下，你算好的布局（比如两个 width:50% 的盒子并排）会被 padding 撑破换行。
+      所以几乎所有现代项目的第一行 CSS 都是：
+      <pre style="margin:8px 0;"><code><span class="attr">*</span> { <span class="tag">box-sizing</span>: border-box; }</code></pre>
+      本教程站 style.css 第一行就是它。没有编程里的对应概念，当作"行业公约"记住即可。
+    </div>
+
+    <h2 id="collapse">3.6 margin 折叠：垂直方向的"取大不相加"</h2>
+    <p>在常见情形下，上下相邻两个块级元素的 margin 相遇时会<b>合并（折叠）成较大的那个</b>，而不是相加：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.a</span> { <span class="tag">margin-bottom</span>: 30px; }
+<span class="attr">.b</span> { <span class="tag">margin-top</span>: 20px; }
+<span class="c">/* A 和 B 之间的实际间距是 30px，
+   不是 30+20=50px */</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">示意</div>
+        <div style="background:#dbeafe; padding:8px; font-size:12px;">A（margin-bottom: 30px）</div>
+        <div style="height:30px; border-left:2px dashed #dc2626; margin-left:20px; font-size:11px; color:#dc2626;">&nbsp;30px（取大）</div>
+        <div style="background:#dbeafe; padding:8px; font-size:12px;">B（margin-top: 20px）</div>
+      </div>
+    </div>
+    <div class="warn">
+      只有<b>垂直方向</b>的 margin 可能折叠，水平方向不会；父子块的首尾 margin、空块的上下 margin 也有折叠的特殊情形。
+      遇到"间距怎么对不上账"时先想这条。这也是现代布局更推荐用 flex/grid 的 <code>gap</code> 属性的原因之一（gap 不参与折叠，下一章学）。需要阻止折叠时，可使用边框/内边距、建立新的格式化上下文，或改用布局容器。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 盒模型计算题（先心算再验证）</div>
+      <p>盒子 A：默认 box-sizing，<code>width:100px; padding:10px; border:2px solid #000; margin:15px</code>。
+      ① 它的内容区多宽？② 它自己（含边框）占多宽？③ 它在页面上"霸占"的总宽度（含 margin）是多少？④ 改成 border-box 后，内容区变成多宽？在练习场里做出来，用 F12 的 Computed 面板核对。最后把计算式写在注释里，避免只凭视觉判断。</p>
+      <p class="ans-note"><b>验收：</b>四个答案都能写出计算式；能分别指出“元素自身宽度”和“与邻居拉开的空间”不是同一个概念。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="c">① 内容区 = 100px（content-box 下 width 就是内容区）
+② 自身占宽 = 100 + 10×2 + 2×2 = 124px
+③ 霸占总宽 = 124 + 15×2 = 154px
+④ border-box 后：总宽锁死 100px，
+   内容区 = 100 − 10×2 − 2×2 = 76px</span>
+
+<span class="tag">&lt;style&gt;</span>
+  <span class="attr">.a</span> {
+    <span class="tag">width</span>: 100px; <span class="tag">padding</span>: 10px;
+    <span class="tag">border</span>: 2px solid #000; <span class="tag">margin</span>: 15px;
+    <span class="tag">background</span>: #dbeafe;
+  }
+<span class="tag">&lt;/style&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"a"</span><span class="tag">&gt;</span>A<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果（Computed 面板的样子）</summary>
+        <div class="ans-view">
+          <p style="font-size:14px;">F12 → 选中 .a → Computed，你会看到四层同心矩形图：</p>
+<pre style="margin:8px 0;"><code>margin  15 15 15 15
+border   2  2  2  2
+padding 10 10 10 10
+content 100 × （高度）</code></pre>
+          <p class="ans-note">这个面板就是盒模型的"X 光片"，以后布局出问题先来这里对账。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="display">3.7 display：改写元素的排布性格</h2>
+    <p>HTML 3 章说过元素分"块级/行内"两种性格。display 就是改写性格的总开关：</p>
+    <table class="doc">
+      <tr><th>值</th><th>行为</th><th>典型用途</th></tr>
+      <tr><td><code>block</code></td><td>独占一行，可设宽高</td><td>把 a 变成整行可点的大按钮</td></tr>
+      <tr><td><code>inline</code></td><td>文字流中不换行，宽高无效</td><td>（较少主动使用）</td></tr>
+      <tr><td><code>inline-block</code></td><td>不换行，但<b>可设宽高</b>——"像文字一样排的盒子"</td><td>并排的按钮、导航项</td></tr>
+      <tr><td><code>none</code></td><td>彻底移除，不占位</td><td>JS 控制显隐（配合 hidden 属性）</td></tr>
+      <tr><td><code>flex</code> / <code>grid</code></td><td>把容器变成弹性/网格布局</td><td>下两章的主角</td></tr>
+    </table>
+
+    <div class="demo">
+      <span style="display:inline-block; width:100px; background:#dbeafe; padding:6px; text-align:center; font-size:13px;">inline-block 1</span>
+      <span style="display:inline-block; width:100px; background:#dbeafe; padding:6px; text-align:center; font-size:13px;">inline-block 2</span>
+      <span style="display:inline-block; width:100px; background:#dbeafe; padding:6px; text-align:center; font-size:13px;">inline-block 3</span>
+      <p style="font-size:13px; color:#64748b; margin-top:6px;">三个 span 不换行、却又都有固定宽度——inline-block 兼有两种性格。</p>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · display 实验</div>
+      <p>① 把一个 a 链接改成 <code>display:block</code> 并加背景色，观察它变成整行宽的大按钮；② 把三个 span 设成 inline-block、宽高 80×40、背景色不同，让它们排成一排；③ 给其中一个加 <code>display:none</code>，看它消失、后面的补位。再用 DevTools 的 Computed 面板记录三者的 display 值。</p>
+      <p class="ans-note"><b>验收：</b>用一句话解释 block、inline、inline-block 的排列和尺寸差异，而不是只背结论。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.big-link</span> {
+    <span class="tag">display</span>: block;
+    <span class="tag">background</span>: #2563eb; <span class="tag">color</span>: #fff;
+    <span class="tag">padding</span>: 12px; <span class="tag">text-align</span>: center;
+    <span class="tag">text-decoration</span>: none;
+  }
+  <span class="attr">.chip</span> {
+    <span class="tag">display</span>: inline-block;
+    <span class="tag">width</span>: 80px; <span class="tag">height</span>: 40px;
+    <span class="tag">color</span>: #fff; <span class="tag">text-align</span>: center;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;a</span> <span class="attr">class=</span><span class="str">"big-link"</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>整行大按钮<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;p&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"chip"</span> <span class="attr">style=</span><span class="str">"background:#2563eb"</span><span class="tag">&gt;</span>一<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"chip"</span> <span class="attr">style=</span><span class="str">"background:#16a34a; display:none"</span><span class="tag">&gt;</span>二<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"chip"</span> <span class="attr">style=</span><span class="str">"background:#ea580c"</span><span class="tag">&gt;</span>三<span class="tag">&lt;/span&gt;</span>
+<span class="tag">&lt;/p&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:block; background:#2563eb; color:#fff; padding:12px; text-align:center; font-size:14px;">整行大按钮（宽度撑满）</div>
+          <p style="margin:10px 0 4px;">
+            <span style="display:inline-block; width:80px; height:40px; background:#2563eb; color:#fff; text-align:center; line-height:40px; font-size:13px;">一</span>
+            <span style="display:inline-block; width:80px; height:40px; background:#ea580c; color:#fff; text-align:center; line-height:40px; font-size:13px;">三</span>
+          </p>
+          <p class="ans-note">"二"被 display:none 移除后不占位，"三"直接补到"一"旁边。这就是 JS 做 Tab 切换的原理。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 本章综合：三张笔记卡片</div>
+      <p>做三张"笔记卡片"（div class="note-card"），内容各一个 h4 标题和一段文字。要求：全局 <code>box-sizing: border-box</code>；卡片宽 240px、padding 16px、1px 浅灰边框、圆角 8px、浅黄标题色（h4 用后代选择器 .note-card h4 设颜色 #b45309）；卡片之间用 margin-bottom 16px 分开；最外层容器宽 300px 并水平居中。完成后检查三张卡片的外边缘是否都不超过容器。</p>
+      <p class="ans-note"><b>验收：</b>必须同时出现全局盒模型、后代选择器、水平居中和卡片间距；用 Computed 面板核对一张卡片的 width、padding、border 和 margin。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">*</span> { <span class="tag">box-sizing</span>: border-box; }
+  <span class="attr">.page</span> { <span class="tag">width</span>: 300px; <span class="tag">margin</span>: 0 auto; }
+  <span class="attr">.note-card</span> {
+    <span class="tag">width</span>: 240px;
+    <span class="tag">padding</span>: 16px;
+    <span class="tag">border</span>: 1px solid #e5e7eb;
+    <span class="tag">border-radius</span>: 8px;
+    <span class="tag">margin-bottom</span>: 16px;
+  }
+  <span class="attr">.note-card h4</span> { <span class="tag">color</span>: #b45309; <span class="tag">margin</span>: 0 0 8px; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"page"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note-card"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h4&gt;</span>似然函数<span class="tag">&lt;/h4&gt;</span>
+    <span class="tag">&lt;p&gt;</span>参数固定数据的概率，反转视角……<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note-card"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h4&gt;</span>充分统计量<span class="tag">&lt;/h4&gt;</span>
+    <span class="tag">&lt;p&gt;</span>不损失参数信息的压缩……<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note-card"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h4&gt;</span>Fisher 信息<span class="tag">&lt;/h4&gt;</span>
+    <span class="tag">&lt;p&gt;</span>对数似然曲率的期望……<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view" style="display:flex; justify-content:center;">
+          <div style="width:280px;">
+            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
+              <h4 style="color:#b45309; margin:0 0 8px;">似然函数</h4>
+              <p style="margin:0;">参数固定数据的概率，反转视角……</p>
+            </div>
+            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
+              <h4 style="color:#b45309; margin:0 0 8px;">充分统计量</h4>
+              <p style="margin:0;">不损失参数信息的压缩……</p>
+            </div>
+            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px;">
+              <h4 style="color:#b45309; margin:0 0 8px;">Fisher 信息</h4>
+              <p style="margin:0;">对数似然曲率的期望……</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>CSS 3 · 盒模型与 display</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

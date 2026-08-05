@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 4 · 语义化与表单</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#why-semantic">4.1 为什么语义化</a>
+    <a href="#layout-tags">4.2 页面结构标签</a>
+    <a href="#form-basic">4.3 表单与文本类控件</a>
+    <a href="#form-choice">4.4 选择类控件</a>
+    <a href="#label">4.5 label 与按钮</a>
+  </aside>
+
+  <main class="content">
+    <h1>HTML 4 · 语义化与表单</h1>
+    <p class="subtitle">让标签说出内容的"角色"；表单则是页面与用户对话的入口——也是将来 JavaScript 的主战场。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>用语义化元素表达页面结构；为表单控件配好 label、id 和 name；
+      理解 <code>action</code>、<code>method</code>、<code>required</code> 等属性，并写出键盘和辅助技术更容易使用的表单。
+    </div>
+
+    <h2 id="why-semantic">4.1 为什么语义化</h2>
+    <p>理论上，你可以只用 <code>&lt;div&gt;</code> 搭出任何页面——所有区域都叫 div，浏览器照样渲染。
+    但现代 HTML 提供了一批<b>自带角色说明</b>的标签：<code>&lt;header&gt;</code>、<code>&lt;nav&gt;</code>、<code>&lt;article&gt;</code>……
+    它们默认外观和 div 一模一样（都是普通块级盒子），区别在于<b>机器能读懂它们</b>：</p>
+    <ul>
+      <li><b>搜索引擎和工具</b>：语义结构提供内容线索，但不会自动保证排名；nav/main 等地标也方便工具识别页面区域</li>
+      <li><b>屏幕阅读器</b>：视障用户靠"跳到 main""跳到 nav"来导航页面</li>
+      <li><b>未来的你和同事</b>：读源码时一眼看出哪块是正文哪块是边栏</li>
+    </ul>
+
+    <div class="analogy">
+      语义化 ≈ Python 里起有意义的变量名。<code>mean_income</code> 和 <code>x2</code> 在解释器眼里没区别，
+      但人和工具读到的信息天差地别。写 HTML 时多问一句"这块内容<b>是什么角色</b>"，
+      有对应标签就用，没有（比如纯布局分组）才退回 div。
+    </div>
+
+    <h2 id="layout-tags">4.2 页面结构标签逐个讲</h2>
+    <table class="doc">
+      <tr><th>标签</th><th>角色</th><th>使用要点</th></tr>
+      <tr><td><code>&lt;header&gt;</code></td><td>页眉：logo、标题、导语</td><td>页面或 article 都可以有自己的 header，不是全页只能有一个</td></tr>
+      <tr><td><code>&lt;nav&gt;</code></td><td>导航：一组站内链接</td><td>只给主要导航用，不是所有链接堆</td></tr>
+      <tr><td><code>&lt;main&gt;</code></td><td>页面主体内容</td><td><b>一页只能有一个</b>，且不能放在 header/footer 里</td></tr>
+      <tr><td><code>&lt;article&gt;</code></td><td>一篇独立完整的内容</td><td>判断标准：把它单独摘出来（比如放进 RSS）是否依然成立</td></tr>
+      <tr><td><code>&lt;section&gt;</code></td><td>内容中的一个章节</td><td>通常带一个标题（h2~h6）</td></tr>
+      <tr><td><code>&lt;aside&gt;</code></td><td>与主内容相关的侧边信息</td><td>侧边栏、广告、相关阅读</td></tr>
+      <tr><td><code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code></td><td>自包含的图/表/代码 + 图注</td><td>科研页面放图表的完美搭档</td></tr>
+      <tr><td><code>&lt;footer&gt;</code></td><td>页脚：版权、联系方式</td><td>同 header，页面和 article 里都能有</td></tr>
+    </table>
+
+    <p>一个典型页面的骨架长这样：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码结构</div>
+<pre><code><span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;header&gt;</span>
+    <span class="tag">&lt;span&gt;</span>站点名<span class="tag">&lt;/span&gt;</span>
+    <span class="tag">&lt;nav&gt;</span>导航链接们<span class="tag">&lt;/nav&gt;</span>
+  <span class="tag">&lt;/header&gt;</span>
+
+  <span class="tag">&lt;main&gt;</span>
+    <span class="tag">&lt;article&gt;</span>
+      <span class="tag">&lt;h1&gt;</span>回归分析笔记<span class="tag">&lt;/h1&gt;</span>
+      <span class="tag">&lt;section&gt;</span>
+        <span class="tag">&lt;h2&gt;</span>最小二乘法<span class="tag">&lt;/h2&gt;</span>
+        <span class="tag">&lt;figure&gt;</span>
+          <span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"ols.png"</span> <span class="attr">alt=</span><span class="str">"拟合图"</span><span class="tag">&gt;</span>
+          <span class="tag">&lt;figcaption&gt;</span>图 1：OLS 拟合<span class="tag">&lt;/figcaption&gt;</span>
+        <span class="tag">&lt;/figure&gt;</span>
+      <span class="tag">&lt;/section&gt;</span>
+    <span class="tag">&lt;/article&gt;</span>
+    <span class="tag">&lt;aside&gt;</span>相关阅读<span class="tag">&lt;/aside&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+
+  <span class="tag">&lt;footer&gt;</span>© 2026<span class="tag">&lt;/footer&gt;</span>
+<span class="tag">&lt;/body&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">结构示意</div>
+        <div style="border:2px solid #2563eb; border-radius:6px; padding:6px; font-size:13px;">
+          header <span style="border:1px dashed #2563eb; padding:0 4px;">nav</span>
+          <div style="border:2px solid #16a34a; border-radius:6px; padding:6px; margin-top:6px;">
+            main
+            <div style="border:2px solid #ea580c; border-radius:6px; padding:6px; margin-top:4px;">
+              article
+              <div style="border:2px dashed #9333ea; border-radius:6px; padding:4px; margin-top:4px;">section（含 figure）</div>
+            </div>
+            <div style="border:2px dashed #64748b; border-radius:6px; padding:4px; margin-top:4px;">aside</div>
+          </div>
+          <div style="margin-top:6px;">footer</div>
+        </div>
+        <p style="font-size:13px; color:#64748b;">本教程每个页面都是这个结构：header（顶部导航）+ main（侧栏 aside + 内容）。</p>
+      </div>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 语义化改造</div>
+      <p>把下面这个"div 汤"改写成语义化版本——一个博客文章页：顶部站名+两个导航链接；主体是一篇文章（标题"变量选择方法"，含两节：LASSO、逐步回归）；底部版权。要求用到 header/nav/main/article/section/footer。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;header&gt;</span>
+  <span class="tag">&lt;span&gt;</span>统计笔记站<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;nav&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>首页<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>归档<span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/nav&gt;</span>
+<span class="tag">&lt;/header&gt;</span>
+
+<span class="tag">&lt;main&gt;</span>
+  <span class="tag">&lt;article&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>变量选择方法<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;section&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>LASSO<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;p&gt;</span>L1 正则化把不重要系数压到 0……<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/section&gt;</span>
+    <span class="tag">&lt;section&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>逐步回归<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;p&gt;</span>按 AIC 前向加入或后向剔除变量……<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/section&gt;</span>
+  <span class="tag">&lt;/article&gt;</span>
+<span class="tag">&lt;/main&gt;</span>
+
+<span class="tag">&lt;footer&gt;</span>© 2026 统计笔记站<span class="tag">&lt;/footer&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:8px;">
+            <b>统计笔记站</b>　<a href="#">首页</a> <a href="#">归档</a>
+          </div>
+          <div style="font-weight:700; margin:4px 0; font-size:20px;">变量选择方法</div>
+          <h2 style="margin:8px 0 2px; padding:0; font-size:16px;">LASSO</h2>
+          <p style="margin:4px 0;">L1 正则化把不重要系数压到 0……</p>
+          <h2 style="margin:8px 0 2px; padding:0; font-size:16px;">逐步回归</h2>
+          <p style="margin:4px 0;">按 AIC 前向加入或后向剔除变量……</p>
+          <div style="border-top:1px solid #e5e7eb; padding-top:6px; margin-top:8px; font-size:13px; color:#64748b;">© 2026 统计笔记站</div>
+          <p class="ans-note">视觉上和 div 版完全一样——语义化改变的是"机器读到的结构"，不是外观。按 F12 检查结构，层次一目了然。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="form-basic">4.3 表单与文本类控件</h2>
+    <p>表单（<code>&lt;form&gt;</code>）是用户向页面输入数据的容器。里面的主角是 <code>&lt;input&gt;</code>——一个空标签，
+    靠 <code>type</code> 属性变身成十几种控件。先看文本类：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"/profile"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"text"</span> <span class="attr">name=</span><span class="str">"display_name"</span> <span class="attr">placeholder=</span><span class="str">"单行文本"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">name=</span><span class="str">"password"</span> <span class="attr">placeholder=</span><span class="str">"密码（掩码）"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"number"</span> <span class="attr">name=</span><span class="str">"sample_size"</span> <span class="attr">value=</span><span class="str">"30"</span> <span class="attr">min=</span><span class="str">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"date"</span> <span class="attr">name=</span><span class="str">"study_date"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;textarea</span> <span class="attr">name=</span><span class="str">"notes"</span> <span class="attr">rows=</span><span class="str">"2"</span>
+            <span class="attr">placeholder=</span><span class="str">"多行文本..."</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+<span class="tag">&lt;/form&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（可直接输入）</div>
+        <form action="#" method="get" onsubmit="return false" style="display:grid; gap:8px; font-size:13px;">
+          <input type="text" name="display_name" placeholder="单行文本">
+          <input type="password" name="password" placeholder="密码（掩码）">
+          <input type="number" name="sample_size" value="30" min="1">
+          <input type="date" name="study_date">
+          <textarea name="notes" rows="2" placeholder="多行文本..."></textarea>
+        </form>
+      </div>
+    </div>
+
+    <p>关键属性：<code>placeholder</code>（灰色提示字）、<code>value</code>（初始值）、<code>required</code>（必填，提交时浏览器自动校验）、
+    <code>min/max</code>（数值范围）。<code>type="email"</code> 和 <code>type="url"</code> 还会自带格式校验——浏览器免费送的，不写一行代码。</p>
+
+    <div class="keypoint">
+      <b>真实提交的三个关键属性：</b><code>action</code> 是提交地址，<code>method</code> 常用 <code>get</code> 或 <code>post</code>，
+      <code>name</code> 是后端接收字段名。没有 <code>name</code> 的控件通常不会作为表单字段提交；
+      <code>id</code> 主要用于 label 关联、锚点和脚本定位。本页可交互示例用 <code>action="#"</code> 加
+      <code>onsubmit="return false"</code> 防止跳页，真实项目应替换成后端地址并移除这段演示用代码。
+    </div>
+
+    <div class="analogy">
+      把 input 想成 <code>input()</code> 的 GUI 全家桶：<code>type</code> 决定"输入什么类型的数据"并附带校验，
+      类似你在 Python 里写 <code>int(input())</code> 再加 try/except 验证——浏览器把这套都内置了。
+      每个控件有 <code>name</code>（提交时的字段名）和 <code>value</code>（当前值）——将来 JS 读值就是读这个 value。
+    </div>
+
+    <h2 id="form-choice">4.4 选择类控件：单选、多选、下拉</h2>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- 单选：name 相同才互斥 --&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">id=</span><span class="str">"t1"</span><span class="tag">&gt;</span>单侧
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">id=</span><span class="str">"t2"</span><span class="tag">&gt;</span>双侧
+
+<span class="c">&lt;!-- 多选：每个独立 --&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"c1"</span><span class="tag">&gt;</span>输出 CI
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"c2"</span><span class="tag">&gt;</span>校正
+
+<span class="c">&lt;!-- 下拉：select + option --&gt;</span>
+<span class="tag">&lt;select&gt;</span>
+  <span class="tag">&lt;option&gt;</span>正态分布<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;option&gt;</span>t 分布<span class="tag">&lt;/option&gt;</span>
+<span class="tag">&lt;/select&gt;</span>
+
+<span class="c">&lt;!-- 滑块 --&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"range"</span> <span class="attr">min=</span><span class="str">"0"</span> <span class="attr">max=</span><span class="str">"100"</span><span class="tag">&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果（都可交互）</div>
+        <form action="#" method="get" onsubmit="return false" style="font-size:13.5px; display:grid; gap:8px;">
+          <div><input type="radio" name="dtail" id="dt1"><label for="dt1">单侧</label>
+          <input type="radio" name="dtail" id="dt2" style="margin-left:12px;"><label for="dt2">双侧</label></div>
+          <div><input type="checkbox" name="ci" id="dc1"><label for="dc1">输出 CI</label>
+          <input type="checkbox" name="correction" id="dc2" style="margin-left:12px;"><label for="dc2">校正</label></div>
+          <select name="distribution"><option>正态分布</option><option>t 分布</option></select>
+          <input type="range" name="confidence" min="0" max="100">
+        </form>
+      </div>
+    </div>
+
+    <div class="warn">
+      <b>radio 的 name 是分组依据：</b>同一组单选必须 name 相同，否则浏览器不知道它们互斥，就能同时选中多个。
+      而不同组之间 name 必须不同。checkbox 之间互不干涉，name 通常各自独立。
+      这是表单最高频的 bug 来源，没有之一。
+    </div>
+
+    <h2 id="label">4.5 label 与按钮</h2>
+    <p><code>&lt;label&gt;</code> 给控件配上文字说明。正确姿势是把 label 的 <code>for</code> 属性指向控件的 <code>id</code>——
+    这样<b>点击文字等于点击控件</b>（点"单侧"两个字就能选中单选框），触屏体验天差地别：</p>
+
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="c">&lt;!-- label 的 for = input 的 id，二者配对 --&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"agree"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"agree"</span><span class="tag">&gt;</span>我同意条款（点这行字也行）<span class="tag">&lt;/label&gt;</span>
+
+<span class="c">&lt;!-- 按钮三种 type --&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>提交表单<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"reset"</span><span class="tag">&gt;</span>清空重来<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"button"</span><span class="tag">&gt;</span>普通按钮<span class="tag">&lt;/button&gt;</span></code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <p style="font-size:13.5px;"><input type="checkbox" id="dagree"><label for="dagree">我同意条款（点这行字也能勾选，试试）</label></p>
+        <button type="button" style="padding:4px 12px;">提交表单</button>
+        <button type="button" style="padding:4px 12px;">清空重来</button>
+        <button type="button" style="padding:4px 12px;">普通按钮</button>
+      </div>
+    </div>
+    <p><code>type="button"</code> 的普通按钮本身不做事，留给 JS 挂事件——你以后写得最多的就是它。</p>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · 参数设置表单</div>
+      <p>做一个"检验参数设置"表单，包含：h3 标题；number 输入"样本量 n"（初始值 30、最小 2，带 label）；一组 radio"检验方法"（t 检验 / 秩和检验，互斥，各有 label）；checkbox"Bonferroni 校正"（带 label）；下拉"显著性水平"（0.05 / 0.01）；一个"开始检验"提交按钮。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;h3&gt;</span>检验参数设置<span class="tag">&lt;/h3&gt;</span>
+<span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"/analyze"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"n"</span><span class="tag">&gt;</span>样本量 n<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"number"</span> <span class="attr">id=</span><span class="str">"n"</span> <span class="attr">name=</span><span class="str">"sample_size"</span> <span class="attr">value=</span><span class="str">"30"</span> <span class="attr">min=</span><span class="str">"2"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span>检验方法：<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"t"</span> <span class="attr">id=</span><span class="str">"m1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m1"</span><span class="tag">&gt;</span>t 检验<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"wilcoxon"</span> <span class="attr">id=</span><span class="str">"m2"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m2"</span><span class="tag">&gt;</span>秩和检验<span class="tag">&lt;/label&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"bonferroni"</span> <span class="attr">id=</span><span class="str">"bonf"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"bonf"</span><span class="tag">&gt;</span>Bonferroni 校正<span class="tag">&lt;/label&gt;</span><span class="tag">&lt;/p&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"alpha"</span><span class="tag">&gt;</span>显著性水平<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;select</span> <span class="attr">id=</span><span class="str">"alpha"</span> <span class="attr">name=</span><span class="str">"alpha"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;option&gt;</span>0.05<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;option&gt;</span>0.01<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;/select&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span><span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>开始检验<span class="tag">&lt;/button&gt;</span><span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/form&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h3 style="margin:4px 0;">检验参数设置</h3>
+          <form action="#" method="post" onsubmit="return false" style="font-size:13.5px;">
+            <p style="margin:6px 0;"><label for="qn">样本量 n</label>
+            <input type="number" id="qn" name="sample_size" value="30" min="2" style="width:70px;"></p>
+            <p style="margin:6px 0;">检验方法：
+              <input type="radio" name="qm" value="t" id="qm1"><label for="qm1">t 检验</label>
+              <input type="radio" name="qm" value="wilcoxon" id="qm2"><label for="qm2">秩和检验</label>
+            </p>
+            <p style="margin:6px 0;"><input type="checkbox" name="bonferroni" id="qbonf"><label for="qbonf">Bonferroni 校正</label></p>
+            <p style="margin:6px 0;"><label for="qalpha">显著性水平</label>
+            <select id="qalpha" name="alpha"><option>0.05</option><option>0.01</option></select></p>
+            <button type="submit" style="padding:4px 16px;">开始检验</button>
+          </form>
+          <p class="ans-note">验证点：两个 radio 只能选中一个（name 相同）；点 label 文字可以选中对应控件。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 本章综合：注册页</div>
+      <p>做一个语义化的"账号注册"页面片段：main 里放一个 section（h2"注册"），表单内含：邮箱（type=email，required）、密码（type=password）、一组 radio"身份"（学生/研究者）、一个 checkbox"订阅周报"、注册按钮。所有控件配 label、id 和 name；form 写出示例性的 action 与 method。main 外面加 footer 版权行。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;main&gt;</span>
+  <span class="tag">&lt;section&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>注册<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"/register"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"email"</span><span class="tag">&gt;</span>邮箱<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"email"</span> <span class="attr">id=</span><span class="str">"email"</span> <span class="attr">name=</span><span class="str">"email"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"pwd"</span><span class="tag">&gt;</span>密码<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">id=</span><span class="str">"pwd"</span> <span class="attr">name=</span><span class="str">"password"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;p&gt;</span>身份：<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"student"</span> <span class="attr">id=</span><span class="str">"r1"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r1"</span><span class="tag">&gt;</span>学生<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"researcher"</span> <span class="attr">id=</span><span class="str">"r2"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r2"</span><span class="tag">&gt;</span>研究者<span class="tag">&lt;/label&gt;</span>
+
+      <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"newsletter"</span> <span class="attr">id=</span><span class="str">"sub"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"sub"</span><span class="tag">&gt;</span>订阅周报<span class="tag">&lt;/label&gt;</span><span class="tag">&lt;/p&gt;</span>
+
+      <span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>注册<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/form&gt;</span>
+  <span class="tag">&lt;/section&gt;</span>
+<span class="tag">&lt;/main&gt;</span>
+<span class="tag">&lt;footer&gt;</span>© 2026 统计笔记站<span class="tag">&lt;/footer&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <h2 style="margin:4px 0; padding:0; font-size:18px;">注册</h2>
+          <form action="#" method="post" onsubmit="return false" style="font-size:13.5px; display:grid; gap:6px; max-width:280px;">
+            <label for="remail">邮箱</label>
+            <input type="email" id="remail" name="email" required>
+            <label for="rpwd">密码</label>
+            <input type="password" id="rpwd" name="password" required>
+            <div>身份：
+              <input type="radio" name="rrole" value="student" id="rr1"><label for="rr1">学生</label>
+              <input type="radio" name="rrole" value="researcher" id="rr2"><label for="rr2">研究者</label>
+            </div>
+            <div><input type="checkbox" name="newsletter" id="rsub"><label for="rsub">订阅周报</label></div>
+            <button type="submit" style="padding:4px 0;">注册</button>
+          </form>
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:6px; font-size:13px; color:#64748b;">© 2026 统计笔记站</div>
+          <p class="ans-note">试着空着邮箱点"注册"——浏览器会弹出"请填写此字段"，这是 required + type=email 自带的校验。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>HTML 4 · 语义化与表单</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>

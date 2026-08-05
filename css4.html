@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 4 · 定位与 Flexbox</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .fx { display: flex; gap: 8px; background: #f1f5f9; border-radius: 8px; padding: 10px; margin: 8px 0; }
+    .fx .cell { background: #2563eb; color: #fff; border-radius: 6px; padding: 10px 14px; font-size: 13px; }
+    .fx .cell.light { background: #93c5fd; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#flow">4.1 文档流</a>
+    <a href="#position">4.2 position 五值</a>
+    <a href="#flex-intro">4.3 Flex 容器五属性</a>
+    <a href="#flex-items">4.4 Flex 子项三剑客</a>
+    <a href="#patterns">4.5 三个经典模式</a>
+  </aside>
+
+  <main class="content">
+    <h1>CSS 4 · 定位与 Flexbox</h1>
+    <p class="subtitle">布局 = 控制盒子们怎么排列。学完这章，导航栏、居中、卡片排列都是三行代码的事。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够</b>
+      <ul>
+        <li>判断元素仍在文档流中，还是已经脱离文档流；</li>
+        <li>用 <code>relative</code> + <code>absolute</code> 为局部装饰建立可靠锚点；</li>
+        <li>根据主轴和交叉轴配置 Flex 容器与子项；</li>
+        <li>完成导航栏、比例栏和居中卡片，并检查窄屏下是否溢出。</li>
+      </ul>
+    </div>
+
+    <h2 id="flow">4.1 文档流：默认的排列规则</h2>
+    <p>不加任何布局 CSS 时，浏览器按<b>文档流</b>（normal flow）排列元素：块级元素从上到下依次占一行，行内元素在一行内从左到右排，排满换行。
+    你前五章写的所有页面都长这样——够用，但死板。想让盒子横着排、叠着放、粘在屏幕角落，就要打破文档流。本章的两个武器：position 和 Flexbox。</p>
+
+    <h2 id="position">4.2 position：五种定位方式</h2>
+    <table class="doc">
+      <tr><th>值</th><th>参照物</th><th>还占原来的位置吗</th><th>典型用途</th></tr>
+      <tr><td><code>static</code>（默认）</td><td>—</td><td>占</td><td>正常流</td></tr>
+      <tr><td><code>relative</code></td><td>自己原来的位置</td><td>占</td><td>微调；<b>给 absolute 后代当锚点</b></td></tr>
+      <tr><td><code>absolute</code></td><td>最近的非 static 祖先</td><td><b>不占</b>（脱离文档流）</td><td>卡片角标、弹层、悬浮提示</td></tr>
+      <tr><td><code>fixed</code></td><td>通常是视口</td><td>不占</td><td>回到顶部按钮、悬浮工具；特殊祖先可能改变参照物</td></tr>
+      <tr><td><code>sticky</code></td><td>滚动到阈值后粘住</td><td>占</td><td>本教程的顶部导航、侧边目录</td></tr>
+    </table>
+
+    <h3>最常用组合拳：父 relative + 子 absolute</h3>
+    <div class="demo-pair">
+      <div class="demo-code">
+        <div class="demo-label">源码</div>
+<pre><code><span class="attr">.card</span> {
+  <span class="tag">position</span>: relative; <span class="c">/* ① 父：成为定位锚点 */</span>
+}
+<span class="attr">.badge</span> {
+  <span class="tag">position</span>: absolute; <span class="c">/* ② 子：相对锚点定位 */</span>
+  <span class="tag">top</span>: 8px; <span class="tag">right</span>: 8px;
+}</code></pre>
+      </div>
+      <div class="demo-view">
+        <div class="demo-label">渲染结果</div>
+        <div style="position:relative; height:90px; background:#f1f5f9; border-radius:8px; padding:10px; font-size:13px;">
+          卡片内容（position: relative）
+          <div style="position:absolute; top:8px; right:8px; background:#dc2626; color:#fff; font-size:12px; padding:2px 10px; border-radius:999px;">NEW</div>
+        </div>
+        <p style="font-size:13px; color:#64748b;">徽标用 top/right 精确钉在卡片右上角，且不影响其他内容的位置。</p>
+      </div>
+    </div>
+
+    <div class="warn">
+      <code>absolute</code> 找锚点的规则：<b>沿 DOM 树向上找最近一个 position 非 static 的祖先</b>；一路找到 body 都没有，就相对整个页面。
+      新手最常踩的坑就是忘了给父元素设 relative——徽标直接飞到页面角落。
+      另外：<code>z-index</code> 控制重叠时的上下层，但最终还会受到 stacking context（层叠上下文）影响；不要只靠不断增大数字解决所有覆盖问题。
+    </div>
+
+    <div class="demo">
+      <b>fixed 和 sticky 的现场演示：</b>本页顶部导航 <code>position: sticky; top: 0</code>——往下滚动页面，它一直粘在顶部。
+      若换成 fixed，它会一直悬浮且不再占据原来的空间。两种都是"跟着滚动走"，区别在是否保留原位。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 卡片角标</div>
+      <p>做一张 280px 宽的卡片（白底、边框、圆角、padding 20px），内容是" Bootstrap 置信区间 "和一段说明，右上角放一个红色圆形小徽标"★"。要求用父 relative + 子 absolute 实现，徽标位置 top:10px right:10px。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.card</span> {
+    <span class="tag">position</span>: relative;
+    <span class="tag">width</span>: 280px; <span class="tag">padding</span>: 20px;
+    <span class="tag">border</span>: 1px solid #e5e7eb;
+    <span class="tag">border-radius</span>: 10px; <span class="tag">background</span>: #fff;
+  }
+  <span class="attr">.star</span> {
+    <span class="tag">position</span>: absolute;
+    <span class="tag">top</span>: 10px; <span class="tag">right</span>: 10px;
+    <span class="tag">width</span>: 28px; <span class="tag">height</span>: 28px;
+    <span class="tag">border-radius</span>: 50%;
+    <span class="tag">background</span>: #dc2626; <span class="tag">color</span>: #fff;
+    <span class="tag">text-align</span>: center; <span class="tag">line-height</span>: 28px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class=</span><span class="str">"star"</span><span class="tag">&gt;</span>★<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;h4&gt;</span>Bootstrap 置信区间<span class="tag">&lt;/h4&gt;</span>
+  <span class="tag">&lt;p&gt;</span>不依赖分布假设的区间估计方法。<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="position:relative; width:280px; padding:20px; border:1px solid #e5e7eb; border-radius:10px; background:#fff;">
+            <span style="position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%; background:#dc2626; color:#fff; text-align:center; line-height:28px; font-size:14px;">★</span>
+            <h4 style="margin:0 0 8px;">Bootstrap 置信区间</h4>
+            <p style="margin:0;">不依赖分布假设的区间估计方法。</p>
+          </div>
+          <p class="ans-note">实验：把 .card 的 position:relative 删掉再看——★ 会飞到页面右上角。亲眼见证"锚点丢失"。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="flex-intro">4.3 Flexbox 容器五属性</h2>
+    <p>给容器一句 <code>display: flex</code>，它的<b>直接子元素</b>立刻变成"弹性项"，默认主轴是水平方向（<code>flex-direction: row</code>）。容器上五个属性控制队形：</p>
+
+    <h3>① justify-content：主轴上的分布</h3>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-start</code>（默认，靠左）</p>
+    <div class="fx" style="justify-content:flex-start;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>center</code></p>
+    <div class="fx" style="justify-content:center;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>space-between</code>（两端对齐，中间均分——导航栏标配）</p>
+    <div class="fx" style="justify-content:space-between;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>space-around</code>（每项两侧等距）</p>
+    <div class="fx" style="justify-content:space-around;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+
+    <h3>② align-items：交叉轴（默认垂直）上的对齐</h3>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>center</code>（容器特意加高到 80px 看效果）</p>
+    <div class="fx" style="align-items:center; height:80px;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-end</code></p>
+    <div class="fx" style="align-items:flex-end; height:80px;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+
+    <h3>③ flex-direction ④ gap ⑤ flex-wrap</h3>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-direction: column</code>（主轴转 90°，justify 和 align 的角色对调）</p>
+    <div class="fx" style="flex-direction:column; align-items:flex-start;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-wrap: wrap</code>（放不下时自动换行——卡片列表就靠它；间距统一用 <code>gap</code>，不用给子项写 margin）</p>
+    <div class="fx" style="flex-wrap:wrap;">
+      <span class="cell" style="width:110px;">卡 1</span><span class="cell" style="width:110px;">卡 2</span><span class="cell" style="width:110px;">卡 3</span>
+      <span class="cell" style="width:110px;">卡 4</span><span class="cell" style="width:110px;">卡 5</span><span class="cell" style="width:110px;">卡 6</span>
+    </div>
+
+    <div class="keypoint">
+      口诀：<b>容器管队形，子项管身材。</b>容器五属性：
+      <code>display:flex</code>、<code>justify-content</code>（主轴分布）、<code>align-items</code>（交叉轴对齐）、
+      <code>flex-direction</code>（方向）、<code>gap</code>（间距）。<code>justify-content</code> 和 <code>align-items</code> 的实际方向会随 <code>flex-direction</code> 改变。
+      顺带解决了前端史上的千古难题——<b>垂直居中</b>：
+      <code>display:flex; justify-content:center; align-items:center;</code> 两行搞定。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 2 · Flex 导航栏</div>
+      <p>做一个导航条：左边是 logo"统计笔记"，右边三个链接（文章/归档/关于）。要求：一行内两端分布，链接之间 gap 20px，整体垂直居中、padding 12px 20px、白底加下边框。补充键盘验收：链接获得焦点时不能失去可见的焦点提示。</p>
+      <p class="ans-note"><b>验收：</b>外层负责 logo 与链接组的两端分布，内层负责三个链接的间距；不能用多个空格或 margin 代替 <code>gap</code>。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.nav</span> {
+    <span class="tag">display</span>: flex;
+    <span class="tag">justify-content</span>: space-between; <span class="c">/* 左右两端 */</span>
+    <span class="tag">align-items</span>: center;           <span class="c">/* 垂直居中 */</span>
+    <span class="tag">padding</span>: 12px 20px;
+    <span class="tag">background</span>: #fff;
+    <span class="tag">border-bottom</span>: 1px solid #e5e7eb;
+  }
+  <span class="attr">.nav .links</span> { <span class="tag">display</span>: flex; <span class="tag">gap</span>: 20px; }
+  <span class="attr">.nav a</span> { <span class="tag">color</span>: #374151; <span class="tag">text-decoration</span>: none; }
+  <span class="attr">.nav a:hover</span> { <span class="tag">color</span>: #2563eb; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;nav</span> <span class="attr">class=</span><span class="str">"nav"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;strong&gt;</span>统计笔记<span class="tag">&lt;/strong&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"links"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>文章<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>归档<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#"</span><span class="tag">&gt;</span>关于<span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/nav&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:#fff; border-bottom:1px solid #e5e7eb;">
+            <strong>统计笔记</strong>
+            <div style="display:flex; gap:20px;">
+              <a href="#" style="color:#374151; text-decoration:none;">文章</a>
+              <a href="#" style="color:#374151; text-decoration:none;">归档</a>
+              <a href="#" style="color:#374151; text-decoration:none;">关于</a>
+            </div>
+          </div>
+          <p class="ans-note">注意嵌套 flex：外层 nav 是 flex（logo vs links 两端），内层 .links 也是 flex（三个链接的 gap）。Flex 嵌套是日常。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="flex-items">4.4 Flex 子项三剑客：grow / shrink / basis</h2>
+    <p>容器管队形，子项的尺寸由三个属性决定，常合写成 <code>flex: grow shrink basis</code>：</p>
+    <ul>
+      <li><code>flex-basis</code>：基准尺寸（类似初始宽度）</li>
+      <li><code>flex-grow</code>：容器<b>有剩余空间</b>时，按比例瓜分（0 = 不抢，默认）</li>
+      <li><code>flex-shrink</code>：容器<b>空间不足</b>时，按比例被压缩（1 = 默认让压；0 = 宁死不屈）</li>
+    </ul>
+
+    <p style="font-size:13.5px; margin:8px 0 2px;">左固定 100px、右自适应：<code>{flex:0 0 100px}</code> + <code>{flex:1}</code></p>
+    <div class="fx">
+      <span class="cell light" style="flex:0 0 100px;">侧栏 100px</span>
+      <span class="cell" style="flex:1;">主内容 flex:1（吃掉全部剩余宽度）</span>
+    </div>
+    <p style="font-size:13.5px; margin:8px 0 2px;">三列等分：都写 <code>flex:1</code></p>
+    <div class="fx"><span class="cell" style="flex:1;">1</span><span class="cell" style="flex:1;">2</span><span class="cell" style="flex:1;">3</span></div>
+    <p style="font-size:13.5px; margin:8px 0 2px;">中间列吃两份：<code>flex:2</code></p>
+    <div class="fx"><span class="cell" style="flex:1;">1</span><span class="cell light" style="flex:2;">flex:2（两份）</span><span class="cell" style="flex:1;">3</span></div>
+
+    <div class="analogy">
+      flex-grow 的分配就是<b>加权平均的逆运算</b>：某项分得的空间 = 剩余空间 × (该项 grow ÷ 所有 grow 之和)。
+      三列 1:2:1，就是按权重 0.25 : 0.5 : 0.25 分剩余空间。
+      另有 <code>align-self</code> 可以让某个子项单独覆盖容器的 align-items——队形里的"刺头"。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 3 · 比例布局</div>
+      <p>做一个三栏行：左栏"目录"flex:1、中栏"正文"flex:3、右栏"注释"flex:1，gap 12px，三栏各带不同浅底色和 padding。然后把窗口拖窄观察它们等比收缩（shrink 默认都是 1）；如果长单词或代码导致溢出，给需要收缩的 flex 子项尝试 <code>min-width: 0</code>。</p>
+      <p class="ans-note"><b>验收：</b>宽屏下比例约为 1:3:1；窄屏下没有横向滚动条；能解释 <code>flex: 1</code> 为什么不等于“绝对占一份固定宽度”。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.row</span> { <span class="tag">display</span>: flex; <span class="tag">gap</span>: 12px; }
+  <span class="attr">.row &gt; div</span> { <span class="tag">padding</span>: 16px; <span class="tag">border-radius</span>: 8px; }
+  <span class="attr">.toc</span>  { <span class="tag">flex</span>: 1; <span class="tag">background</span>: #eff6ff; }
+  <span class="attr">.body</span> { <span class="tag">flex</span>: 3; <span class="tag">background</span>: #f0fdf4; }
+  <span class="attr">.note</span> { <span class="tag">flex</span>: 1; <span class="tag">background</span>: #fefce8; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"row"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"toc"</span><span class="tag">&gt;</span>目录<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"body"</span><span class="tag">&gt;</span>正文（3 倍宽）<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>注释<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:flex; gap:12px;">
+            <div style="flex:1; padding:16px; border-radius:8px; background:#eff6ff; font-size:13px;">目录</div>
+            <div style="flex:3; padding:16px; border-radius:8px; background:#f0fdf4; font-size:13px;">正文（3 倍宽）</div>
+            <div style="flex:1; padding:16px; border-radius:8px; background:#fefce8; font-size:13px;">注释</div>
+          </div>
+          <p class="ans-note">1:3:1 = 正文占 60%。grow 只分"剩余空间"，三栏文字多少会轻微影响实际比例——想严格按比例，把三栏的 flex-basis 设为 0（写 flex:1 3 0 形式），细节可后查。</p>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="patterns">4.5 三个背下来就够用的经典模式</h2>
+    <table class="doc">
+      <tr><th>需求</th><th>代码</th></tr>
+      <tr><td>水平垂直居中（弹窗、加载页）</td><td><code>display:flex; justify-content:center; align-items:center;</code></td></tr>
+      <tr><td>导航栏（logo 左、菜单右）</td><td><code>display:flex; justify-content:space-between; align-items:center;</code></td></tr>
+      <tr><td>侧栏 + 主内容</td><td><code>display:flex;</code> 侧栏 <code>flex:0 0 240px;</code> 主区 <code>flex:1;</code></td></tr>
+    </table>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 4 · 本章综合：居中登录卡</div>
+      <p>做一个"整页居中"的登录卡：外层容器高 300px（模拟屏幕）、浅灰背景，里面的卡片（宽 260px、白底、圆角、阴影 <code>box-shadow:0 4px 12px rgba(0,0,0,0.1)</code>）在容器中水平垂直居中。卡片内容：h3"登录"、一个输入框（宽 100%）、一个蓝色按钮（宽 100%）。验收时把容器缩窄，确认卡片不会因为 padding 和边框意外溢出。</p>
+      <p class="ans-note"><b>验收：</b>居中由 Flex 完成；输入框和按钮的宽度计算没有撑破卡片；不用 absolute 把卡片硬钉在容器中心。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">&lt;style&gt;</span>
+  <span class="attr">.screen</span> {
+    <span class="tag">display</span>: flex;
+    <span class="tag">justify-content</span>: center;
+    <span class="tag">align-items</span>: center;
+    <span class="tag">height</span>: 300px;
+    <span class="tag">background</span>: #f1f5f9;
+  }
+  <span class="attr">.login-card</span> {
+    <span class="tag">width</span>: 260px; <span class="tag">padding</span>: 24px;
+    <span class="tag">background</span>: #fff; <span class="tag">border-radius</span>: 10px;
+    <span class="tag">box-shadow</span>: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  <span class="attr">.login-card input</span> {
+    <span class="tag">width</span>: 100%; <span class="tag">padding</span>: 8px;
+    <span class="tag">border</span>: 1px solid #d1d5db; <span class="tag">border-radius</span>: 6px;
+    <span class="tag">margin-bottom</span>: 12px; <span class="tag">box-sizing</span>: border-box;
+  }
+  <span class="attr">.login-card button</span> {
+    <span class="tag">width</span>: 100%; <span class="tag">padding</span>: 10px;
+    <span class="tag">background</span>: #2563eb; <span class="tag">color</span>: #fff;
+    <span class="tag">border</span>: none; <span class="tag">border-radius</span>: 6px;
+  }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"screen"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"login-card"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h3&gt;</span>登录<span class="tag">&lt;/h3&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"text"</span> <span class="attr">placeholder=</span><span class="str">"用户名"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;button&gt;</span>进入<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+      </details>
+      <details class="show"><summary>完成效果</summary>
+        <div class="ans-view">
+          <div style="display:flex; justify-content:center; align-items:center; height:220px; background:#f1f5f9; border-radius:8px;">
+            <div style="width:220px; padding:20px; background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+              <h3 style="margin:0 0 10px;">登录</h3>
+              <div style="border:1px solid #d1d5db; border-radius:6px; padding:8px; margin-bottom:12px; color:#9ca3af; font-size:13px;">用户名</div>
+              <div style="background:#2563eb; color:#fff; border-radius:6px; padding:8px; text-align:center; font-size:13px;">进入</div>
+            </div>
+          </div>
+          <p class="ans-note">核心就三行：display:flex + justify-content:center + align-items:center。曾经在 CSS 里要写十几行 hack 的垂直居中，现在是肌肉记忆级操作。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>CSS 4 · 定位与 Flexbox</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>
