@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>练习场 · 实时预览</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="HTML/CSS 实时练习场：左侧写代码右侧即时渲染，内置盒模型、定位、Flex、Grid 等 8 种实验模板。">
   <style>
     .pg-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: calc(100vh - 190px); min-height: 480px; }
     .pg-editor { display: flex; flex-direction: column; }
@@ -32,6 +34,8 @@
     @media (prefers-color-scheme: dark) {
       .pg-toolbar button { background: var(--bg-card); }
     }
+    /* 编辑器自带 outline:none，改用边框+光晕表达焦点（键盘可见） */
+    #pg-code:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--tip-bg); }
   </style>
 </head>
 <body>

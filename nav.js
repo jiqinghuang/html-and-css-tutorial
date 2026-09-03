@@ -63,11 +63,7 @@
   /* 当前页文件名（URL 末段，去掉查询参数和锚点），用于高亮和翻页定位 */
   var path = (location.pathname.split("/").pop() || "index.html").split(/[?#]/)[0] || "index.html";
 
-  /* ==================== 0) favicon：内联数据 URI，无需额外文件、离线可用 ==================== */
-  var icon = document.createElement("link");
-  icon.rel = "icon";
-  icon.href = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%232563eb'/%3E%3Ctext%20x='16'%20y='22'%20font-size='17'%20text-anchor='middle'%20fill='%23fff'%20font-family='sans-serif'%3E%E5%89%8D%3C/text%3E%3C/svg%3E";
-  document.head.appendChild(icon);
+  /* favicon 改为各页 <head> 里的静态 <link>（爬虫不跑 JS 也可见），此处不再注入。 */
 
   /* ==================== 0.5) 无障碍：跳到正文 ====================
      键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过顶部两层导航。

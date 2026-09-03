@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>学习进度打卡</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="勾掉学完的一章，进度会保存在浏览器的 localStorage 中，通常刷新或关闭页面后仍会保留；清理站点数据、隐私策略或存储异常时可能丢失。不设强迫——勾不勾都行，权当给自己的反馈。">
   <style>
     .prog-card { border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; background: var(--bg-card); }
     .prog-bar { height: 12px; background: var(--code-bg); border-radius: 999px; overflow: hidden; margin: 14px 0 6px; }
@@ -53,6 +55,7 @@
         <div class="prog-fill" id="prog-fill"></div>
       </div>
       <p class="prog-label" id="prog-label" aria-live="polite">已完成 0 / 16</p>
+      <p class="prog-label" id="prog-next" aria-live="polite"></p>
       <p class="prog-done-msg" id="prog-done" role="status">🎉 全部勾完！去 <a href="project.html">综合小项目</a> 验收，然后进军 JavaScript 吧。</p>
     </div>
 
@@ -145,6 +148,24 @@ function render() {
   fill.parentElement.setAttribute("aria-valuenow", String(pct));
   label.textContent = "已完成 " + n + " / " + total + "（" + pct + "%）";
   doneMsg.style.display = total > 0 && n === total ? "block" : "none";
+  // 下一步：第一章没勾的；全勾完则指向综合小项目验收
+  var nextBox = document.getElementById("prog-next");
+  nextBox.textContent = "";
+  var next = null;
+  for (var k = 0; k < chapters.length; k++) {
+    if (done.indexOf(chapters[k].href) < 0) { next = chapters[k]; break; }
+  }
+  var go = document.createElement("a");
+  if (next) {
+    nextBox.appendChild(document.createTextNode("下一步："));
+    go.href = next.href;
+    go.textContent = next.title + " →";
+  } else if (total > 0) {
+    nextBox.appendChild(document.createTextNode("全部学完，去验收："));
+    go.href = "project.html";
+    go.textContent = "综合小项目 →";
+  }
+  if (go.href) nextBox.appendChild(go);
 }
 
 document.getElementById("prog-reset").addEventListener("click", function () {

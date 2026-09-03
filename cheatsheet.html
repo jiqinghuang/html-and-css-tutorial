@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>附录 · CSS 属性与选择器速查表</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="description" content="学完即查，忘了即翻。最后一列标了出处章节，想看详解点导航回那章。">
 </head>
 <body>
 
@@ -38,7 +40,14 @@
     <h1>附录 · CSS 属性与选择器速查表</h1>
     <p class="subtitle">学完即查，忘了即翻。最后一列标了出处章节，想看详解点导航回那章。</p>
 
-    <div class="keypoint">用法提示：把这张表当"字典"而非"教材"——写代码卡住时来查某个属性的确切名字或取值；想系统学仍回对应章节。可配合 <kbd>Ctrl</kbd>+<kbd>F</kbd> 在本页搜关键字。</div>
+    <div class="keypoint">用法提示：把这张表当“字典”而非“教材”——写代码卡住时来查某个属性的确切名字或取值；想系统学仍回对应章节。可配合 <kbd>Ctrl</kbd>+<kbd>F</kbd> 在本页搜关键字。</div>
+
+    <p style="margin:16px 0;">
+      <label for="cs-search" style="font-weight:600; font-size:14px;">筛选：</label>
+      <input type="search" id="cs-search" placeholder="输入关键字，如 flex、margin…" autocomplete="off"
+             style="width:min(320px,100%); padding:6px 12px; border:1px solid var(--line); border-radius:6px; font-size:14px;">
+      <span id="cs-count" role="status" aria-live="polite" style="font-size:13px; color:var(--ink-soft); margin-left:8px;"></span>
+    </p>
 
     <h2 id="selector">选择器速查</h2>
     <table class="doc">
@@ -191,6 +200,45 @@
 
 <footer>附录 · CSS 属性与选择器速查表</footer>
 
+<script>
+/* 速查表即时筛选：按关键字过滤各表行，无匹配的节整个收起并计数（手机端替代 Ctrl+F）。 */
+(function () {
+  "use strict";
+  var input = document.getElementById("cs-search");
+  var count = document.getElementById("cs-count");
+  if (!input) return;
+  // 每节 = 一个 h2 起，到下个 h2 前的所有表格
+  var sections = [];
+  document.querySelectorAll("main.content > h2[id]").forEach(function (h2) {
+    var tables = [];
+    for (var el = h2.nextElementSibling; el && el.tagName !== "H2"; el = el.nextElementSibling) {
+      if (el.tagName === "TABLE") tables.push(el);
+    }
+    if (tables.length) sections.push({ head: h2, tables: tables });
+  });
+  input.addEventListener("input", function () {
+    var q = input.value.trim().toLowerCase();
+    var hits = 0;
+    sections.forEach(function (sec) {
+      var secHits = 0;
+      sec.tables.forEach(function (tb) {
+        var tbHits = 0;
+        tb.querySelectorAll("tr").forEach(function (tr) {
+          if (tr.querySelector("th")) return;  // 表头永远保留
+          var show = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+          tr.style.display = show ? "" : "none";
+          if (show) tbHits++;
+        });
+        tb.style.display = tbHits ? "" : "none";
+        secHits += tbHits;
+      });
+      sec.head.style.display = secHits || !q ? "" : "none";
+      hits += secHits;
+    });
+    count.textContent = q ? (hits ? "命中 " + hits + " 行" : "无匹配，换个词试试") : "";
+  });
+})();
+</script>
 <script src="nav.js"></script>
 </body>
 </html>

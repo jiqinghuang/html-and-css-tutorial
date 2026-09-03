@@ -20,7 +20,7 @@
 HTML → CSS → JavaScript → TypeScript → AI 应用
 ```
 
-当前仓库覆盖 HTML/CSS 阶段。HTML 和 CSS 教程完成后，下一阶段将进入 DOM、JavaScript、异步请求和 TypeScript。
+当前仓库覆盖 HTML/CSS 正文，外加 1 章 JS 过渡（从 CSS 到 DOM/JS 的桥）。系统性的 JavaScript、异步请求和 TypeScript 教程尚未开始。
 
 ## 内容目录
 
@@ -41,14 +41,18 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 5. **Grid 与单位**
 6. **修饰、响应式与动效**
 
+### JS 过渡（1 章）
+
+- **从 CSS 到 DOM/JS 的桥**：选择器复用、读写节点、事件入门与 JS/TS 路线图
+
 ### 配套页面
 
-- **实时练习场**：左侧编辑 HTML/CSS，右侧实时预览，内置盒模型、Flex、Grid、卡片和表单模板；
-- **学习进度打卡**：使用浏览器本地存储保存学习进度；
+- **实时练习场**：左侧编辑 HTML/CSS，右侧实时预览，内置空白、盒模型、定位、Flex、Grid、响应式、卡片和表单模板；
+- **学习进度打卡**：使用浏览器本地存储保存学习进度，自动给出下一章入口；
 - **综合小项目**：从零完成一个响应式个人主页；
 - **DevTools 调试实战**：学习 Elements、Computed、Styles、Layout 和 Console；
 - **可访问性基础**：学习 `alt`、语义化、键盘焦点、ARIA 和颜色对比度；
-- **CSS 速查表**：快速回查常用选择器、盒模型、Flex、Grid、定位、单位和响应式写法。
+- **CSS 速查表**：快速回查常用选择器、盒模型、Flex、Grid、定位、单位和响应式写法，支持关键字即时筛选。
 
 ## 教学特点
 
@@ -74,16 +78,22 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 
 ```text
 index.html       教程首页和学习路线
-html1.html       ~ html5.html：HTML 正文
-css1.html        ~ css6.html：CSS 正文
+html1.html       ~ html5.html：HTML 正文（含章末自测）
+css1.html        ~ css6.html：CSS 正文（含章末自测）
+js1.html         JS 过渡章：从 CSS 到 DOM/JS 的桥
 playground.html  HTML/CSS 实时练习场
 progress.html    浏览器本地学习进度
 project.html     个人主页综合项目
 devtools.html    DevTools 调试附录
 a11y.html        可访问性附录
-cheatsheet.html  CSS 速查表
+cheatsheet.html  CSS 速查表（含即时筛选）
+404.html         子站 404 回首页
 style.css        全站公共样式
-nav.js           导航、翻页、复制代码和公共增强功能
+nav.js           两层导航、翻页、复制代码和公共增强功能
+check.py         静态检查（内链/锚点/单 h1/img alt/nav 语法）
+hooks/           git 提交钩子（自动跑 check.py）
+LICENSE          MIT 开源许可证
+favicon.svg      站点图标（各页静态引用）
 ```
 
 ## 设计原则
@@ -98,8 +108,8 @@ nav.js           导航、翻页、复制代码和公共增强功能
 
 ## 当前状态
 
-HTML/CSS 教程已经完成一轮内容准确性、练习验收、无障碍、响应式和静态 QA 优化。下一步计划是继续完善章节自测清单，并开始 DOM / JavaScript 过渡内容。
+HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和静态 QA 优化，并补了 JS 过渡章。下一步是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
 
 ## License
 
-当前仓库暂未指定开源许可证。若要允许他人明确地复制、修改和再发布，请后续补充合适的 License 文件。
+MIT，见 `LICENSE` 文件。
