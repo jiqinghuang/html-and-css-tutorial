@@ -67,15 +67,20 @@ img { max-width: 100%; height: auto; }
   position: sticky;      /* position: sticky，css4 章会讲（定位章） */
   top: 0;
   z-index: 100;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 24px;
+  padding: 8px 24px 8px;
   background: var(--bg-card);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
+/* 两层导航：第一行 logo+分组入口，第二行当前分组章节 */
+.topnav nav { display: flex; flex-direction: column; gap: 2px; }
+.tn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.tn-children {
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+.tn-children a.nav-link { font-size: 13px; }
 .topnav .logo {
   font-weight: 700;
   color: var(--brand);
@@ -92,16 +97,9 @@ img { max-width: 100%; height: auto; }
 .topnav a.nav-link:hover { background: var(--tip-bg); color: var(--brand); }
 .topnav a.nav-link.active { background: var(--brand); color: #fff; }
 /* 导航分组名：纯文本分区标签，视觉弱化、读屏可读 */
-.topnav .nav-group {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-soft);
-  margin-left: 12px;
-  white-space: nowrap;
-}
-/* nav.js 注入的 <nav> 和 noscript 静态兜底，布局与 header 原 flex 保持一致 */
-.topnav nav, .topnav noscript {
+.topnav .nav-group-link { font-weight: 700; }
+/* nav.js 注入的两层 <nav> 和 noscript 静态兜底 */
+.topnav noscript {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -487,9 +485,9 @@ kbd {
 @media (max-width: 900px) {
   .layout { flex-direction: column; }
   /* 19 个导航链接不断行裹成几屏，改横向滑动一行收纳 */
-  .topnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
-  .topnav nav, .topnav noscript { flex-wrap: nowrap; }
-  .topnav .logo, .topnav a.nav-link { white-space: nowrap; }
+  /* 窄屏两层导航各行横滑，不再裹成几屏 */
+  .tn-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .tn-row .logo, .tn-row a.nav-link { white-space: nowrap; }
   /* 侧栏目录变横滑 chips，不再把正文顶下去 */
   .sidenav { position: static; width: 100%; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
   .sidenav .side-title { display: none; }

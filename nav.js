@@ -70,7 +70,7 @@
   document.head.appendChild(icon);
 
   /* ==================== 0.5) 无障碍：跳到正文 ====================
-     键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过 20 个导航链接。
+     键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过顶部两层导航。
      给 main 补 id（一页一个 main，加 id 不会与任何现有 id 冲突）。 */
   var main = document.querySelector("main.content");
   if (main && !main.id) main.id = "content";
@@ -80,35 +80,74 @@
   skip.textContent = "跳到正文";
   document.body.insertBefore(skip, document.body.firstChild);
 
-  /* ==================== 1) 顶部导航 ==================== */
+  /* ==================== 1) 顶部导航（两层式） ====================
+     第一行：logo + 分组入口（首页/HTML篇/CSS篇/JS过渡/工具/附录），
+       组链接到该组第一页，人人可点；
+     第二行：只放当前页所在分组的章节，保持细条不拥挤。
+     首页和 404 默认展示 HTML篇（新生找路最短）。 */
+  var currentItem = null;
+  for (var f = 0; f < navItems.length; f++) {
+    if (!navItems[f].logo && navItems[f].href === path) { currentItem = navItems[f]; break; }
+  }
+  var currentGroup = currentItem ? currentItem.group : "HTML篇";
+  var childGroup = (currentItem && currentItem.href === "index.html") ? "HTML篇" : currentGroup;
+
   var topnav = document.getElementById("topnav");
   if (topnav) {
     // 用 <nav> 包裹链接：读屏器和搜索引擎靠它识别"这是导航区"（见 a11y 附录）
     var nav = document.createElement("nav");
     nav.setAttribute("aria-label", "主导航");
-    var lastGroup = null;
+
+    // 第一行：分组入口（按 navItems 出现顺序去重）
+    var row1 = document.createElement("div");
+    row1.className = "tn-row tn-groups";
+    var logoItem = navItems[0];
+    var logo = document.createElement("a");
+    logo.href = logoItem.href;
+    logo.textContent = logoItem.label;
+    logo.title = logoItem.title;
+    logo.className = "logo";
+    row1.appendChild(logo);
+    var seenGroups = [];
+    for (var gi = 0; gi < navItems.length; gi++) {
+      var gname = navItems[gi].group;
+      if (!navItems[gi].logo && gname && seenGroups.indexOf(gname) < 0) seenGroups.push(gname);
+    }
+    for (var hi = 0; hi < seenGroups.length; hi++) {
+      var gn = seenGroups[hi];
+      var first = null;
+      for (var fi = 0; fi < navItems.length; fi++) {
+        if (!navItems[fi].logo && navItems[fi].group === gn) { first = navItems[fi]; break; }
+      }
+      var ga = document.createElement("a");
+      ga.href = first.href;
+      ga.textContent = gn;
+      ga.title = gn + "（从" + first.label + "进入）";
+      ga.className = "nav-link nav-group-link";
+      if (gn === currentGroup) ga.classList.add("active");
+      row1.appendChild(ga);
+    }
+    nav.appendChild(row1);
+
+    // 第二行：当前分组的章节（精确到页，高亮 + aria-current 照旧）
+    var row2 = document.createElement("div");
+    row2.className = "tn-row tn-children";
     for (var i = 0; i < navItems.length; i++) {
       var item = navItems[i];
-      // 换组时先放一个组名（纯文本 span，不可聚焦，只是视觉+读屏分区）
-      if (!item.logo && item.group && item.group !== lastGroup) {
-        var g = document.createElement("span");
-        g.className = "nav-group";
-        g.textContent = item.group;
-        nav.appendChild(g);
-        lastGroup = item.group;
-      }
+      if (item.logo || item.group !== childGroup) continue;
       var a = document.createElement("a");
       a.href = item.href;
       a.textContent = item.label;
       if (item.title) a.title = item.title;
-      a.className = item.logo ? "logo" : "nav-link";
+      a.className = "nav-link";
       // logo 只做品牌入口，不参与“当前页”高亮（否则首页会同时亮两个）
       if (item.href === path && !item.logo) {
         a.classList.add("active");
         a.setAttribute("aria-current", "page");
       }
-      nav.appendChild(a);
+      row2.appendChild(a);
     }
+    nav.appendChild(row2);
     topnav.appendChild(nav);
   }
 
