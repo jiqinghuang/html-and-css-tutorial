@@ -57,8 +57,8 @@
       return { href: item.href, short: item.label, full: item.full || item.title };
     });
 
-  /* 当前页文件名（URL 末段），用于高亮和翻页定位 */
-  var path = location.pathname.split("/").pop() || "index.html";
+  /* 当前页文件名（URL 末段，去掉查询参数和锚点），用于高亮和翻页定位 */
+  var path = (location.pathname.split("/").pop() || "index.html").split(/[?#]/)[0] || "index.html";
 
   /* ==================== 0) favicon：内联数据 URI，无需额外文件、离线可用 ==================== */
   var icon = document.createElement("link");
@@ -90,7 +90,8 @@
       a.textContent = item.label;
       if (item.title) a.title = item.title;
       a.className = item.logo ? "logo" : "nav-link";
-      if (item.href === path) {
+      // logo 只做品牌入口，不参与“当前页”高亮（否则首页会同时亮两个）
+      if (item.href === path && !item.logo) {
         a.classList.add("active");
         a.setAttribute("aria-current", "page");
       }

@@ -474,10 +474,17 @@ kbd {
   padding: 1px 6px;
 }
 
-/* ---- 响应式：窄屏时侧栏收起、对照块变单列 ---- */
+/* ---- 响应式：窄屏时顶栏横滑、侧栏变 chips、对照块变单列 ---- */
 @media (max-width: 900px) {
   .layout { flex-direction: column; }
-  .sidenav { position: static; width: 100%; }
+  /* 19 个导航链接不断行裹成几屏，改横向滑动一行收纳 */
+  .topnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .topnav nav, .topnav noscript { flex-wrap: nowrap; }
+  .topnav .logo, .topnav a.nav-link { white-space: nowrap; }
+  /* 侧栏目录变横滑 chips，不再把正文顶下去 */
+  .sidenav { position: static; width: 100%; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .sidenav .side-title { display: none; }
+  .sidenav a { white-space: nowrap; border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 999px; }
   .demo-pair { grid-template-columns: 1fr; }
   .demo-pair .demo-view { border-left: none; border-top: 1px solid var(--line); }
   .path-grid { grid-template-columns: 1fr 1fr; }
@@ -487,6 +494,13 @@ kbd {
 /* ---- 打印：把教程变成能离线带走的 PDF ---- */
 @media print {
   .topnav, .sidenav, .pager, .copy-btn, .skip-link { display: none; }
+  /* 参考答案/效果默认是折叠的，打印时强制展开，否则 PDF 只有题没答案 */
+  details.ans > *, details.show > * { display: block !important; }
+  details.ans summary::after, details.show summary::after {
+    content: "（打印时已展开）";
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
   body { background: #fff; }
   .layout { display: block; max-width: none; padding: 0; }
   .content { border: none; border-radius: 0; padding: 0; }

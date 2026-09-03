@@ -46,7 +46,7 @@
   <main class="content" style="padding:20px 24px;">
     <h1 style="font-size:22px; margin-bottom:2px;">练习场</h1>
     <noscript><div class="warn">练习场需要启用 JavaScript 才能实时预览和保存代码；教程正文仍可直接阅读。</div></noscript>
-    <p class="pg-tip" id="pg-tip">左边写 HTML 片段（可含 <code>&lt;style&gt;</code>），右边实时渲染。改任何一个字符立即生效——这就是前端开发的即时反馈循环。支持 <kbd>Tab</kbd> 缩进，代码自动保存（刷新不丢）。各章练习都可以在这里做。</p>
+    <p class="pg-tip" id="pg-tip">左边写 HTML 片段（可含 <code>&lt;style&gt;</code>），右边实时渲染。改任何一个字符立即生效——这就是前端开发的即时反馈循环。编辑框内按 <kbd>Tab</kbd> 缩进，<kbd>Shift</kbd>+<kbd>Tab</kbd> 或 <kbd>Esc</kbd> 把焦点移出编辑框。代码自动保存（刷新不丢）。各章练习都可以在这里做。</p>
 
     <div class="pg-toolbar" role="group" aria-label="练习模板">
       <span style="font-size:13px; color:var(--ink-soft); line-height:28px;">载入模板：</span>
@@ -176,15 +176,19 @@ window.addEventListener('message', function (e) {
   if (e.data && e.data.__pgErr) setStatus('⚠ 运行时报错：' + e.data.__pgErr, 'err');
 });
 
-// Tab 键缩进：在编辑框里按 Tab 插入两个空格，而不是让焦点跳走
+// Tab 键缩进：在编辑框里按 Tab 插入两个空格，而不是让焦点跳走。
+// Shift+Tab 不拦截（放行给浏览器，自然把焦点移出编辑框）；
+// Esc 把焦点送到右侧预览框——三者配合，键盘用户不会被困在编辑框里。
 codeEl.addEventListener('keydown', function (e) {
-  if (e.key === 'Tab') {
+  if (e.key === 'Tab' && !e.shiftKey) {
     e.preventDefault();                       // 阻止默认的"跳到下一个控件"
     var s = codeEl.selectionStart, en = codeEl.selectionEnd;
     codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en);
     codeEl.selectionStart = codeEl.selectionEnd = s + 2;  // 光标移到缩进后
     render();
     save();
+  } else if (e.key === 'Escape') {
+    frameEl.focus();
   }
 });
 
