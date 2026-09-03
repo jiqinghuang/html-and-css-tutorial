@@ -28,6 +28,7 @@
     <a href="#code">2.4 代码展示</a>
     <a href="#links">2.5 超链接完全讲解</a>
     <a href="#images">2.6 图片</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -358,6 +359,20 @@ posterior /= posterior.sum()  # 归一化</pre>
           <p style="margin:6px 0;"><a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" rel="noopener noreferrer">Wikipedia 词条</a> ｜ <a href="#top">回到顶部</a></p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>一页能写几个 <code>h1</code>？标题层级有什么用？<details class="ans"><summary>看答案</summary><p>1 个。标题层级就是文档大纲，读屏器靠它导航（回看 2.1）。</p></details></li>
+      <li>源码里 10 个空格加 3 个换行，渲染出来是什么？<details class="ans"><summary>看答案</summary><p>1 个空格。空白会折叠；换行用 br，分段用 p（回看 2.2）。</p></details></li>
+      <li><code>strong</code> 和 <code>b</code> 显示一样，选哪个？为什么？<details class="ans"><summary>看答案</summary><p>strong。它有“强调”语义，b 只有样子（回看 2.3）。</p></details></li>
+      <li>贴代码行内用 <code>code</code> 还是 <code>pre</code>？多行代码块呢？<details class="ans"><summary>看答案</summary><p>行内用 code；多行用 pre 包 code，保留换行和缩进（回看 2.4）。</p></details></li>
+      <li><code>target="_blank"</code> 必须配什么属性？为什么？<details class="ans"><summary>看答案</summary><p><code>rel="noopener noreferrer"</code>，防止新页面拿到原页面的控制能力（回看 2.5）。</p></details></li>
+      <li><code>img</code> 的 <code>alt</code> 什么时候可以空着？<details class="ans"><summary>看答案</summary><p>纯装饰图 <code>alt=""</code>；内容图必须写清内容或功能（回看 2.6）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

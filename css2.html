@@ -28,6 +28,7 @@
     <a href="#pseudo-el">2.4 伪元素</a>
     <a href="#cascade">2.5 层叠与优先级</a>
     <a href="#inherit">2.6 继承</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -379,6 +380,20 @@
           <p class="ans-note">h3 的字号问题是"继承 vs 直接命中"的经典案例——浏览器默认样式表也是一套规则，它直接命中了 h3，胜过你从 .article 继承的值。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li><code>.box p</code> 和 <code>.box &gt; p</code> 差在哪？<details class="ans"><summary>看答案</summary><p>前者任意层级后代，后者仅直接子代（回看 2.1）。</p></details></li>
+      <li><code>input[type="text"]</code> 选中了什么？<details class="ans"><summary>看答案</summary><p>type 属性等于 text 的 input（回看 2.2）。</p></details></li>
+      <li><code>:hover</code> 是伪类还是伪元素？<code>::before</code> 呢？<details class="ans"><summary>看答案</summary><p>按状态选中是伪类；选中“不存在的部分”是伪元素（回看 2.3、2.4）。</p></details></li>
+      <li>行内 style 和 <code>!important</code> 谁赢？<details class="ans"><summary>看答案</summary><p>!important 赢行内普通声明（回看 2.5）。</p></details></li>
+      <li>两个 class（0,2,0）对一个 id（1,0,0），谁赢？<details class="ans"><summary>看答案</summary><p>id 赢。优先级按位比较，不是比总数（回看 2.5）。</p></details></li>
+      <li><code>color</code> 会继承，<code>border</code> 会吗？<details class="ans"><summary>看答案</summary><p>color 会；border/margin/padding 不继承（回看 2.6）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

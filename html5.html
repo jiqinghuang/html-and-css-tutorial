@@ -28,6 +28,7 @@
     <a href="#devtools">5.4 DevTools 实操</a>
     <a href="#head">5.5 head 详解</a>
     <a href="#separation">5.6 关注点分离</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -294,6 +295,20 @@ theta = np.mean(x)</pre>
           <p class="ans-note">自评：骨架齐全吗？语义标签用对了吗？id/class 挂对了吗？都✓就可以进 CSS 篇了。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>说出三个所有元素都能用的属性。<details class="ans"><summary>看答案</summary><p><code>id / class / style / data-* / title / lang</code> 任三个（回看 5.1）。</p></details></li>
+      <li><code>id</code> 和 <code>class</code> 的根本区别？<details class="ans"><summary>看答案</summary><p>id 全页唯一（JS 钩子、锚点），class 可复用分类（CSS 钩子）（回看 5.2）。</p></details></li>
+      <li>DOM 树里元素、文字、注释分别是什么节点？<details class="ans"><summary>看答案</summary><p>元素节点、文本节点、注释节点（回看 5.3）。</p></details></li>
+      <li>手写源码和 DevTools 里 Elements 不一致，信谁？<details class="ans"><summary>看答案</summary><p>信 Elements——那是浏览器实际解析出的结构（回看 5.4）。</p></details></li>
+      <li>外部 CSS 用 <code>link</code> 还是 <code>script</code> 引？JS 一般放哪？<details class="ans"><summary>看答案</summary><p>CSS 用 link；JS 放 body 末尾（或 head + defer）（回看 5.5）。</p></details></li>
+      <li>改颜色该动 HTML 文件还是 CSS 文件？<details class="ans"><summary>看答案</summary><p>CSS。结构、表现、行为分离，各管各的文件（回看 5.6）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

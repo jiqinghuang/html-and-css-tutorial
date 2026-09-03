@@ -26,6 +26,7 @@
     <a href="#first">1.2 创建第一个网页</a>
     <a href="#skeleton">1.3 骨架逐行解剖</a>
     <a href="#rules">1.4 标签语法四规则</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -334,6 +335,20 @@
           <p class="ans-note">核心收获：<b>浏览器永远不报错，只会默默猜测。</b>源码和真实解析结果可能不一致，调试永远以 DevTools 里的树为准。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li><code>&lt;title&gt;</code> 里的字会显示在页面正文里吗？会显示在哪？<details class="ans"><summary>看答案</summary><p>不会。显示在浏览器标签页上（回看 1.3）。</p></details></li>
+      <li><code>lang="zh-CN"</code> 是给谁看的？删了页面会坏吗？<details class="ans"><summary>看答案</summary><p>给搜索引擎和屏幕阅读器看的；删了页面不坏，但可访问性降级（回看 1.3）。</p></details></li>
+      <li><code>&lt;h1&gt;欢迎&lt;/h2&gt;</code> 浏览器会报错吗？实际渲染出什么？<details class="ans"><summary>看答案</summary><p>不报错，按 h1 猜着渲染。记住：HTML 永远不报错，只会默默猜（回看 1.4）。</p></details></li>
+      <li><code>&lt;p&gt;第一段 &lt;p&gt;第二段&lt;/p&gt;</code> 少了个闭合，页面会坏吗？<details class="ans"><summary>看答案</summary><p>不会。遇到下一个块级元素时浏览器会自动闭合上一个 p，但这是坏习惯（回看练习 4）。</p></details></li>
+      <li>中文变乱码，第一怀疑对象是哪一行？<details class="ans"><summary>看答案</summary><p><code>&lt;meta charset="UTF-8"&gt;</code> 缺失或文件编码不对（回看 1.3）。</p></details></li>
+      <li>骨架里哪个部分类比 LaTeX 导言区？body 里放什么？<details class="ans"><summary>看答案</summary><p>head 是导言区；body 放页面上看得见的一切（回看 1.3）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

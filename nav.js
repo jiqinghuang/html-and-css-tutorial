@@ -23,27 +23,30 @@
   /* ---------- 导航数据：label 短名，href 页面，title 悬停完整章名 ----------
      full（可选）：翻页链接的悬停提示，缺省时回退到 title。
      check（可选）：是否作为学习项出现在 progress.html 的进度清单里。
+     group（可选）：顶栏分组标签（首页 / HTML篇 / CSS篇 / JS过渡 / 工具 / 附录），
+       同组连续出现时只渲染一次组名，手机横滑时也能一眼分区。
      数据只维护这一份：pageOrder 由它派生，progress.html 也从它读取。 */
   var navItems = [
     { label: "前端之路",   href: "index.html",       title: "首页",                    logo: true },
-    { label: "首页",       href: "index.html",       title: "首页",                    full: "学习路径总览" },
-    { label: "骨架",       href: "html1.html",       title: "HTML 1 · 认识 HTML 与文档骨架", check: true },
-    { label: "文本媒体",   href: "html2.html",       title: "HTML 2 · 文本、链接与图片",       check: true },
-    { label: "列表表格",   href: "html3.html",       title: "HTML 3 · 列表、表格与容器",       check: true },
-    { label: "语义化表单", href: "html4.html",       title: "HTML 4 · 语义化与表单",           check: true },
-    { label: "DOM 树",     href: "html5.html",       title: "HTML 5 · 属性、DOM 树与关注点分离", check: true },
-    { label: "选择器",     href: "css1.html",        title: "CSS 1 · 认识 CSS 与基础选择器",    check: true },
-    { label: "层叠继承",   href: "css2.html",        title: "CSS 2 · 选择器进阶、层叠与继承",   check: true },
-    { label: "盒模型",     href: "css3.html",        title: "CSS 3 · 盒模型与 display",         check: true },
-    { label: "Flexbox",    href: "css4.html",        title: "CSS 4 · 定位与 Flexbox",          check: true },
-    { label: "Grid",       href: "css5.html",        title: "CSS 5 · Grid 与单位",             check: true },
-    { label: "修饰动效",   href: "css6.html",        title: "CSS 6 · 修饰、响应式与动效",       check: true },
-    { label: "练习场",     href: "playground.html",  title: "实时练习场" },
-    { label: "小项目",     href: "project.html",     title: "综合小项目",               full: "综合小项目：个人主页", check: true },
-    { label: "进度",       href: "progress.html",    title: "学习进度打卡" },
-    { label: "调试",       href: "devtools.html",    title: "附录 · DevTools 调试实战",          check: true },
-    { label: "可访问性",   href: "a11y.html",        title: "附录 · 可访问性基础",              check: true },
-    { label: "速查表",     href: "cheatsheet.html",  title: "附录 · CSS 属性与选择器速查表",     check: true }
+    { label: "首页",       href: "index.html",       title: "首页",                    full: "学习路径总览", group: "首页" },
+    { label: "骨架",       href: "html1.html",       title: "HTML 1 · 认识 HTML 与文档骨架", check: true, group: "HTML篇" },
+    { label: "文本媒体",   href: "html2.html",       title: "HTML 2 · 文本、链接与图片",       check: true, group: "HTML篇" },
+    { label: "列表表格",   href: "html3.html",       title: "HTML 3 · 列表、表格与容器",       check: true, group: "HTML篇" },
+    { label: "语义化表单", href: "html4.html",       title: "HTML 4 · 语义化与表单",           check: true, group: "HTML篇" },
+    { label: "DOM 树",     href: "html5.html",       title: "HTML 5 · 属性、DOM 树与关注点分离", check: true, group: "HTML篇" },
+    { label: "选择器",     href: "css1.html",        title: "CSS 1 · 认识 CSS 与基础选择器",    check: true, group: "CSS篇" },
+    { label: "层叠继承",   href: "css2.html",        title: "CSS 2 · 选择器进阶、层叠与继承",   check: true, group: "CSS篇" },
+    { label: "盒模型",     href: "css3.html",        title: "CSS 3 · 盒模型与 display",         check: true, group: "CSS篇" },
+    { label: "Flexbox",    href: "css4.html",        title: "CSS 4 · 定位与 Flexbox",          check: true, group: "CSS篇" },
+    { label: "Grid",       href: "css5.html",        title: "CSS 5 · Grid 与单位",             check: true, group: "CSS篇" },
+    { label: "修饰动效",   href: "css6.html",        title: "CSS 6 · 修饰、响应式与动效",       check: true, group: "CSS篇" },
+    { label: "JS 过渡",    href: "js1.html",         title: "JS 过渡 · 从 CSS 到 DOM/JS 的桥",  check: true, group: "JS过渡", full: "JS 过渡：从 CSS 到 DOM/JS 的桥" },
+    { label: "练习场",     href: "playground.html",  title: "实时练习场", group: "工具" },
+    { label: "小项目",     href: "project.html",     title: "综合小项目",               full: "综合小项目：个人主页", check: true, group: "工具" },
+    { label: "进度",       href: "progress.html",    title: "学习进度打卡", group: "工具" },
+    { label: "调试",       href: "devtools.html",    title: "附录 · DevTools 调试实战",          check: true, group: "附录" },
+    { label: "可访问性",   href: "a11y.html",        title: "附录 · 可访问性基础",              check: true, group: "附录" },
+    { label: "速查表",     href: "cheatsheet.html",  title: "附录 · CSS 属性与选择器速查表",     check: true, group: "附录" }
   ];
 
   /* progress.html 从这里读取同一份数据（单一数据源） */
@@ -67,7 +70,7 @@
   document.head.appendChild(icon);
 
   /* ==================== 0.5) 无障碍：跳到正文 ====================
-     键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过 19 个导航链接。
+     键盘用户 Tab 到的第一个链接就是"跳到正文"，直接越过 20 个导航链接。
      给 main 补 id（一页一个 main，加 id 不会与任何现有 id 冲突）。 */
   var main = document.querySelector("main.content");
   if (main && !main.id) main.id = "content";
@@ -83,8 +86,17 @@
     // 用 <nav> 包裹链接：读屏器和搜索引擎靠它识别"这是导航区"（见 a11y 附录）
     var nav = document.createElement("nav");
     nav.setAttribute("aria-label", "主导航");
+    var lastGroup = null;
     for (var i = 0; i < navItems.length; i++) {
       var item = navItems[i];
+      // 换组时先放一个组名（纯文本 span，不可聚焦，只是视觉+读屏分区）
+      if (!item.logo && item.group && item.group !== lastGroup) {
+        var g = document.createElement("span");
+        g.className = "nav-group";
+        g.textContent = item.group;
+        nav.appendChild(g);
+        lastGroup = item.group;
+      }
       var a = document.createElement("a");
       a.href = item.href;
       a.textContent = item.label;
@@ -129,7 +141,9 @@
     }
   }
 
-  /* ==================== 3) 代码块的一键复制（所有 pre，不只是答案块） ==================== */
+  /* ==================== 3) 代码块的一键复制（所有 pre，不只是答案块） ====================
+     按钮包在 pre 外面的 .code-wrap 里（而非 pre 内部）：读屏器读代码时不会读出按钮，
+     视觉位置不变（右上角），复制时只取 code 内容。 */
   function fallbackCopy(text) {
     // file:// 等场景没有 clipboard API 时的降级方案：隐藏 textarea + execCommand
     var ta = document.createElement("textarea");
@@ -184,7 +198,12 @@
           fallbackCopy(text) ? done() : failed();
         }
       });
-      pre.appendChild(btn);
+      // 先把 pre 装进 .code-wrap，再把按钮挂到 wrap 上：按钮与代码块成兄弟关系
+      var wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      wrap.appendChild(btn);
     })(pres[k]);
   }
 })();

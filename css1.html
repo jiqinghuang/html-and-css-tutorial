@@ -27,6 +27,7 @@
     <a href="#include">1.3 三种引入方式</a>
     <a href="#basic-sel">1.4 四个基础选择器</a>
     <a href="#multi">1.5 多类与分组</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -300,6 +301,20 @@
           <p class="ans-note">注意 dt/dd 用元素选择器会命中页面里<b>所有</b> dt/dd——真实项目里更稳妥的写法是 <code>.glossary-list dt</code>（后代选择器，下一章就学）。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>CSS 是声明式还是命令式？这意味着什么？<details class="ans"><summary>看答案</summary><p>声明式：只写“要什么效果”，不写“怎么做”，像写配置（回看 1.1）。</p></details></li>
+      <li>一条 CSS 规则由哪三部分组成？<details class="ans"><summary>看答案</summary><p>选择器 + 声明块；声明 = 属性 : 值（回看 1.2）。</p></details></li>
+      <li>三种引入方式及优先级？推荐哪种？<details class="ans"><summary>看答案</summary><p>行内 > 内部 style > 外部 link；推荐外部文件（回看 1.3）。</p></details></li>
+      <li><code>#main</code> 和 <code>.main</code> 各选中几个？<details class="ans"><summary>看答案</summary><p>#main 选中唯一的 1 个，.main 选中一整类（回看 1.4）。</p></details></li>
+      <li><code>* { margin: 0 }</code> 有什么风险？<details class="ans"><summary>看答案</summary><p>通配误杀：性能开销 + 干掉表单等默认样式（回看 1.4）。</p></details></li>
+      <li><code>class="btn primary"</code> 会被几条规则命中？<details class="ans"><summary>看答案</summary><p>同时命中 .btn 和 .primary——多类叠加（回看 1.5）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

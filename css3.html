@@ -29,6 +29,7 @@
     <a href="#sizing">3.5 box-sizing</a>
     <a href="#collapse">3.6 margin 折叠</a>
     <a href="#display">3.7 display</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -384,6 +385,20 @@ content 100 × （高度）</code></pre>
           </div>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>width:300 + padding:24 + border:4，content-box 下总宽多少？<details class="ans"><summary>看答案</summary><p>300 + 48 + 8 = 356（回看 3.5，先心算再去练习场验）。</p></details></li>
+      <li>上题 border-box 下总宽和内容宽各多少？<details class="ans"><summary>看答案</summary><p>总宽 300，内容宽 300 − 48 − 8 = 244（回看 3.5）。</p></details></li>
+      <li><code>margin: 0 auto</code> 居中要什么前提？<details class="ans"><summary>看答案</summary><p>块级元素 + 给定宽度（回看 3.4）。</p></details></li>
+      <li>上下 margin 20 和 30 贴一起，实际间距多少？<details class="ans"><summary>看答案</summary><p>30。垂直 margin 取大不相加（回看 3.6）。</p></details></li>
+      <li><code>span</code> 设宽高不生效，加什么？<details class="ans"><summary>看答案</summary><p><code>display: inline-block</code>（或 block）（回看 3.7）。</p></details></li>
+      <li>想藏元素但保留占位，<code>display: none</code> 行吗？<details class="ans"><summary>看答案</summary><p>不行，它脱离布局；用 <code>visibility: hidden</code>（回看 3.7）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

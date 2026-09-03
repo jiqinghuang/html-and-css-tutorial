@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS 过渡 · 从 CSS 到 DOM/JS 的桥</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .jsdemo-card {
+      border: 2px dashed var(--line);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 12px 0;
+      background: #fff;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .jsdemo-card.lit {
+      border-color: var(--brand);
+      border-style: solid;
+      background: var(--tip-bg);
+    }
+    .jsdemo-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    .jsdemo-row button {
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .jsdemo-row button:hover { background: var(--brand-dark); }
+    .jsdemo-count { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--brand-dark); }
+  </style>
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <noscript>
+    <a class="logo" href="index.html">前端之路</a>
+    <a class="nav-link" href="index.html">首页</a>
+    <a class="nav-link" href="playground.html">练习场</a>
+    <a class="nav-link" href="cheatsheet.html">速查表</a>
+    <a class="nav-link" href="project.html">小项目</a>
+    <span class="ns-tip">（JS 已禁用，仅显示核心链接）</span>
+  </noscript>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="side-title">本章目录</div>
+    <a href="#reuse">1. 选择器复用</a>
+    <a href="#rw">2. 找到节点、读写它</a>
+    <a href="#event">3. 事件：用户的钩子</a>
+    <a href="#road">4. 路线图：本站到此为止</a>
+    <a href="#selftest">自测</a>
+  </aside>
+
+  <main class="content">
+    <h1>JS 过渡 · 从 CSS 到 DOM/JS 的桥</h1>
+    <p class="subtitle">不系统教 JavaScript，只干一件事：把你已有的 CSS 本领，原样搬到 JS 里用。</p>
+
+    <div class="keypoint">
+      <b>本章目标 / 学完能够：</b>说出 DOM、CSS 选择器、JS 三者的关系；
+      用 <code>querySelector</code> 找到节点并改它的文字和样式；
+      给按钮绑一个点击事件；知道下一步该去哪学 JS。
+    </div>
+
+    <h2 id="reuse">1. 选择器复用：JS 里那套你早会了</h2>
+    <p>CSS 用选择器命中节点，JS 找节点用的就是同一套语法：</p>
+
+<pre><code><span class="c">/* CSS：命中所有 .card */</span>
+<span class="tag">.card</span> { border-color: blue; }
+
+<span class="c">// JS：找到第一个 .card（注意引号里和 CSS 一字不差）</span>
+<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'.card'</span>)</code></pre>
+
+    <div class="analogy">
+      <code>querySelector</code> ≈ pandas 的布尔筛选：<code>df[df['x'] &gt; 0]</code> 按条件捞出一批行，
+      选择器按条件捞出一批节点。你 css1/css2 学的 <code>.card</code>、<code>#main</code>、<code>.box &gt; p</code>、
+      <code>[type="text"]</code>，在 JS 里一个字符都不用改，直接复用。
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-title">练习 1 · 翻译选择器</div>
+      <p>把这三个 CSS 选择器“翻译”成 <code>querySelector</code> 的参数：<code>#login-btn</code>、<code>input[type="number"]</code>、<code>.prog-item.done .pt</code>。</p>
+      <details class="ans"><summary>参考答案</summary>
+<pre><code><span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'#login-btn'</span>)
+<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'input[type=\"number\"]'</span>)
+<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'.prog-item.done .pt'</span>)
+<span class="c">// 答案就是原样加引号——这就是“复用”的意思</span></code></pre>
+      </details>
+    </div>
+
+    <h2 id="rw">2. 找到节点、读写它：JS 只有这一个动作</h2>
+    <p>JS 操作页面的核心动作永远是两步：<b>找到节点 → 读写它</b>。点下面的按钮（它背后就是 3 行 JS，本页底部源码可查）：</p>
+
+    <div class="jsdemo-card" id="jsdemo-card">
+      <p style="margin:0 0 8px;" id="jsdemo-text">我是卡片里的文字，还没被 JS 碰过。</p>
+      <div class="jsdemo-row">
+        <button type="button" id="jsdemo-btn">点我改文字 + 点亮卡片</button>
+        <button type="button" id="jsdemo-reset">复原</button>
+      </div>
+    </div>
+
+    <p>按钮背后干的事，拆开就是两行：</p>
+
+<pre><code><span class="c">// 1. 找到节点（选择器和 CSS 一样）</span>
+<span class="tag">var</span> t = <span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'#jsdemo-text'</span>);
+<span class="c">// 2. 读写它（改文字、改样式类）</span>
+t.<span class="attr">textContent</span> = <span class="str">'JS 改过我了！'</span>;</code></pre>
+
+    <div class="keypoint">
+      <b>改样式不直接写 style，而是增删 class。</b>上面的“点亮”效果是给卡片加了个
+      <code>lit</code> 类，真正的颜色字号全在 CSS 里。这就是 html5 讲的<b>关注点分离</b>在 JS 阶段的延续：
+      JS 只管“什么时候变”，CSS 管“变成什么样”。
+    </div>
+
+    <h2 id="event">3. 事件：给用户动作装钩子</h2>
+    <p>“点按钮 → 执行”这个关联叫<b>事件监听</b>。再点一次计数器，体会“动作触发代码”：</p>
+
+    <div class="jsdemo-card">
+      <div class="jsdemo-row">
+        <button type="button" id="jsdemo-add">+1</button>
+        <span class="jsdemo-count" id="jsdemo-count">0</span>
+        <button type="button" id="jsdemo-zero">清零</button>
+      </div>
+    </div>
+
+<pre><code><span class="c">// 变量存状态（和 Python 的 count = 0 一个意思）</span>
+<span class="tag">var</span> n = <span class="str">0</span>;
+<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'#jsdemo-add'</span>)
+  .<span class="attr">addEventListener</span>(<span class="str">'click'</span>, <span class="tag">function</span> () {
+    n = n + <span class="str">1</span>;   <span class="c">// Python 里叫 n += 1</span>
+    <span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'#jsdemo-count'</span>).<span class="attr">textContent</span> = n;
+  });</code></pre>
+
+    <div class="warn">
+      变量、函数、事件、异步——这些才是 JS 要系统学的东西，和你 Python/C 的功底直接对接。
+      本章不展开，贪多嚼不烂；下面的路线图告诉你去哪学。
+    </div>
+
+    <h2 id="road">4. 路线图：本站到此为止，下一站去哪</h2>
+    <ol>
+      <li><b>JS 基础</b>（变量、函数、数组对象、DOM、事件）：你的 Python 经验迁移过来很快，重点只补“浏览器特有”的部分；</li>
+      <li><b>异步与网络</b>（fetch、Promise）：对应 Python 的 requests + 回调思想，做 AI 应用必经之路；</li>
+      <li><b>TypeScript</b>：JS + 静态类型，你懂 C 的类型声明，这一关水到渠成；</li>
+      <li><b>回本教程</b>：到时再看 <code>nav.js</code> 和练习场源码，每一行你就全懂了——它们就是最好的实战复习材料。</li>
+    </ol>
+
+    <div class="keypoint">
+      学完 HTML/CSS，你已经拿到了前端的“入场券”：看得懂页面结构、调得了样式、讲得出盒模型和响应式。
+      去 <a href="project.html">综合小项目</a>验收，然后带着这座桥进军 JavaScript 吧。
+    </div>
+
+    <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。4 题对 3 题算过。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>用 JS 找到 <code>id</code> 为 <code>main</code> 的元素怎么写？<details class="ans"><summary>看答案</summary><p><code>document.querySelector('#main')</code>——选择器和 CSS 一字不差（回看第 1 节）。</p></details></li>
+      <li>改元素外观时，为什么推荐增删 class 而不是直接写 <code>style</code>？<details class="ans"><summary>看答案</summary><p>关注点分离：JS 管“什么时候变”，CSS 管“变成什么样”（回看第 2 节）。</p></details></li>
+      <li>“点按钮数字 +1”里，状态（n）存在哪？显示在哪？<details class="ans"><summary>看答案</summary><p>存在 JS 变量里，显示在 DOM 节点的 textContent 上；事件把两者连起来（回看第 3 节）。</p></details></li>
+      <li>本站学完后，JS→TS 路线上下一步先学什么？<details class="ans"><summary>看答案</summary><p>JS 基础（变量函数DOM事件）→ 异步网络 → TypeScript（回看第 4 节）。</p></details></li>
+      </ol>
+    </div>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<footer>JS 过渡 · 从 CSS 到 DOM/JS 的桥</footer>
+
+<script>
+/* 本页演示用的 3 行 JS：和正文里贴的代码一字不差，可以直接照着改着玩。 */
+(function () {
+  "use strict";
+  var text = document.querySelector("#jsdemo-text");
+  var card = document.querySelector("#jsdemo-card");
+  var btn = document.querySelector("#jsdemo-btn");
+  var reset = document.querySelector("#jsdemo-reset");
+  if (btn && text && card) {
+    btn.addEventListener("click", function () {
+      text.textContent = "JS 改过我了！（textContent 读写）";
+      card.classList.add("lit");
+    });
+  }
+  if (reset && text && card) {
+    reset.addEventListener("click", function () {
+      text.textContent = "我是卡片里的文字，还没被 JS 碰过。";
+      card.classList.remove("lit");
+    });
+  }
+  var n = 0;
+  var add = document.querySelector("#jsdemo-add");
+  var zero = document.querySelector("#jsdemo-zero");
+  var count = document.querySelector("#jsdemo-count");
+  if (add && count) {
+    add.addEventListener("click", function () {
+      n = n + 1;
+      count.textContent = n;
+    });
+  }
+  if (zero && count) {
+    zero.addEventListener("click", function () {
+      n = 0;
+      count.textContent = n;
+    });
+  }
+})();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

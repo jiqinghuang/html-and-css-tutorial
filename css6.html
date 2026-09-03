@@ -29,6 +29,7 @@
     <a href="#motion">6.5 过渡与 transform</a>
     <a href="#keyframes">6.6 keyframes 动画</a>
     <a href="#vars">6.7 CSS 变量</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -365,6 +366,20 @@
       盒模型四层与 border-box □ Flex 排导航/卡片 □ Grid 切版面 □
       rem/% 选单位 □ 媒体查询 □ transition/keyframes □ CSS 变量 □<br>
       全勾上，就去<a href="project.html">综合小项目</a>验收，然后进军 JavaScript → TypeScript。
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li><code>#fff</code> 和 <code>rgb(255,255,255)</code> 都调不了透明度，要用什么？<details class="ans"><summary>看答案</summary><p><code>rgba / hsla</code>（回看 6.1）。</p></details></li>
+      <li><code>font-family</code> 写多个备选字体有什么意义？<details class="ans"><summary>看答案</summary><p>前面的缺失时逐个降级，保证总有字可用（回看 6.2）。</p></details></li>
+      <li>卡片颜值四件套是什么？<details class="ans"><summary>看答案</summary><p>背景、边框、圆角、阴影（回看 6.3）。</p></details></li>
+      <li>媒体查询的条件写在哪？移动优先用 min 还是 max？<details class="ans"><summary>看答案</summary><p>写在 <code>@media</code> 后括号里；移动优先用 <code>min-width</code>（回看 6.4）。</p></details></li>
+      <li><code>transition</code> 写在 <code>:hover</code> 上会怎样？<details class="ans"><summary>看答案</summary><p>只有进场有动画、离场生硬；要写在常态选择器上（回看 6.5）。</p></details></li>
+      <li><code>@keyframes</code> 和 <code>transition</code> 的根本区别？<code>--main</code> 怎么用？<details class="ans"><summary>看答案</summary><p>关键帧做多段动画，transition 只做两态过渡；变量用 <code>var(--main)</code> 引用（回看 6.6、6.7）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

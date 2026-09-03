@@ -91,6 +91,15 @@ img { max-width: 100%; height: auto; }
 }
 .topnav a.nav-link:hover { background: var(--tip-bg); color: var(--brand); }
 .topnav a.nav-link.active { background: var(--brand); color: #fff; }
+/* 导航分组名：纯文本分区标签，视觉弱化、读屏可读 */
+.topnav .nav-group {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin-left: 12px;
+  white-space: nowrap;
+}
 /* nav.js 注入的 <nav> 和 noscript 静态兜底，布局与 header 原 flex 保持一致 */
 .topnav nav, .topnav noscript {
   display: flex;
@@ -220,8 +229,8 @@ pre .tag { color: #7dd3fc; }
 pre .attr { color: #fbbf24; }
 pre .str { color: #86efac; }
 
-/* ---- 答案代码块的"一键复制"按钮（nav.js 注入） ---- */
-pre { position: relative; }   /* 为复制按钮提供定位锚点 */
+/* ---- 答案代码块的"一键复制"按钮（nav.js 注入到 .code-wrap 里） ---- */
+.code-wrap { position: relative; }   /* 为复制按钮提供定位锚点（pre 不再承担） */
 .copy-btn {
   position: absolute;
   top: 8px;

@@ -32,6 +32,7 @@
     <a href="#flex-intro">4.3 Flex 容器五属性</a>
     <a href="#flex-items">4.4 Flex 子项三剑客</a>
     <a href="#patterns">4.5 三个经典模式</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -326,6 +327,20 @@
           <p class="ans-note">核心就三行：display:flex + justify-content:center + align-items:center。曾经在 CSS 里要写十几行 hack 的垂直居中，现在是肌肉记忆级操作。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li><code>absolute</code> 相对谁定位？<details class="ans"><summary>看答案</summary><p>最近的非 static 祖先；没有则相对初始包含块（回看 4.2）。</p></details></li>
+      <li>“父 relative + 子 absolute”是用来干嘛的经典组合？<details class="ans"><summary>看答案</summary><p>角标、徽章、下拉菜单这类“钉在某角”的定位（回看 4.2）。</p></details></li>
+      <li>主轴水平时，<code>justify-content</code> 和 <code>align-items</code> 各管哪根轴？<details class="ans"><summary>看答案</summary><p>主轴分布；交叉轴对齐（回看 4.3）。</p></details></li>
+      <li>导航栏右对齐 + 垂直居中，容器上哪两行？<details class="ans"><summary>看答案</summary><p><code>display: flex; justify-content: flex-end; align-items: center</code>（回看练习 2）。</p></details></li>
+      <li><code>flex: 1</code> 是哪三个值的缩写？<details class="ans"><summary>看答案</summary><p>grow 1 / shrink 1 / basis 0（回看 4.4）。</p></details></li>
+      <li>未知高宽的盒子水平垂直居中（flex 版）？<details class="ans"><summary>看答案</summary><p>父 <code>display:flex; justify-content:center; align-items:center</code>（回看 4.5）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

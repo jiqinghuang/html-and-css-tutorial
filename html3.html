@@ -27,6 +27,7 @@
     <a href="#table">3.3 表格</a>
     <a href="#div">3.4 div 与 span</a>
     <a href="#block">3.5 块级 vs 行内</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -430,6 +431,20 @@
           </div>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>实验步骤 1-2-3 用有序还是无序列表？标签云呢？<details class="ans"><summary>看答案</summary><p>步骤用 ol；无顺序的一组用 ul（回看 3.1）。</p></details></li>
+      <li><code>dl</code> 里 <code>dt</code> 和 <code>dd</code> 是什么关系？举一例。<details class="ans"><summary>看答案</summary><p>术语—解释关系，如“第一类错误—原假设为真却拒绝”（回看 3.2）。</p></details></li>
+      <li>表格无障碍三件套是什么？<details class="ans"><summary>看答案</summary><p><code>caption</code> + <code>th</code> + <code>scope</code>（回看 3.3）。</p></details></li>
+      <li><code>div</code> 和 <code>span</code> 唯一区别是什么？<details class="ans"><summary>看答案</summary><p>div 块级独占一行，span 行内跟流；两者都没语义（回看 3.4、3.5）。</p></details></li>
+      <li><code>a</code> 里能包 <code>div</code> 吗？<code>p</code> 里能包 <code>div</code> 吗？<details class="ans"><summary>看答案</summary><p>a 可以（HTML5 透明内容模型）；p 不行，浏览器会提前闭合 p（回看 3.5）。</p></details></li>
+      <li>想让 <code>span</code> 独占一行又不改语义，加什么 CSS？<details class="ans"><summary>看答案</summary><p><code>display: block</code>——表现与结构分离（回看 3.5）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>

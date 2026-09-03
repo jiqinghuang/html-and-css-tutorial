@@ -27,6 +27,11 @@
     .pg-status.warn { color: #d97706; }
     .pg-status.err { color: #dc2626; }
     @media (max-width: 900px) { .pg-wrap { grid-template-columns: 1fr; height: auto; } #pg-code { min-height: 320px; } #pg-frame { min-height: 320px; } }
+    /* 深色模式：工具条跟随主题；编辑器与预览框保持原样——
+       编辑器本就是深色，预览框模拟的是真实浏览器视口（默认白底），刻意不变 */
+    @media (prefers-color-scheme: dark) {
+      .pg-toolbar button { background: var(--bg-card); }
+    }
   </style>
 </head>
 <body>
@@ -52,8 +57,10 @@
       <span style="font-size:13px; color:var(--ink-soft); line-height:28px;">载入模板：</span>
       <button type="button" data-tpl="blank">空白</button>
       <button type="button" data-tpl="box">盒模型实验</button>
+      <button type="button" data-tpl="position">定位实验</button>
       <button type="button" data-tpl="flex">Flexbox 实验</button>
       <button type="button" data-tpl="grid">Grid 实验</button>
+      <button type="button" data-tpl="responsive">响应式实验</button>
       <button type="button" data-tpl="card">卡片+悬停动画</button>
       <button type="button" data-tpl="form">表单</button>
     </div>
@@ -83,6 +90,10 @@ var templates = {
   flex: '<style>\n  .container {\n    display: flex;\n    justify-content: space-between; /* 试 center / space-around */\n    align-items: center;\n    gap: 10px;\n    height: 120px;\n    background: #f1f5f9;\n    padding: 10px;\n  }\n  .item {\n    background: #2563eb; color: #fff;\n    padding: 12px 20px; border-radius: 6px;\n  }\n</style>\n\n<div class="container">\n  <div class="item">1</div>\n  <div class="item">2</div>\n  <div class="item">3</div>\n</div>\n<p>实验：改 justify-content 和 align-items 的值，\n或加 flex-direction: column。</p>\n',
 
   grid: '<style>\n  .container {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr); /* 试 200px 1fr 2fr */\n    gap: 10px;\n  }\n  .item {\n    background: #16a34a; color: #fff;\n    padding: 16px; border-radius: 6px; text-align: center;\n  }\n  .wide { grid-column: span 2; background: #9333ea; }\n</style>\n\n<div class="container">\n  <div class="item wide">跨 2 列</div>\n  <div class="item">2</div>\n  <div class="item">3</div>\n  <div class="item">4</div>\n  <div class="item">5</div>\n</div>\n',
+
+  position: '<style>\n  .stage {\n    position: relative;      /* 子元素 absolute 的定位基准 */\n    width: 320px; height: 180px;\n    background: #f1f5f9; border-radius: 8px;\n  }\n  .badge {\n    position: absolute;\n    top: 12px; right: 12px;   /* 相对 .stage 的右上角 */\n    background: #dc2626; color: #fff;\n    font-size: 12px; padding: 2px 10px; border-radius: 999px;\n  }\n</style>\n\n<div class="stage">\n  卡片本体\n  <span class="badge">NEW</span>\n</div>\n<p>实验：把 .stage 的 relative 删掉，徽章会跑去哪？（答案：往上找定位基准）</p>\n',
+
+  responsive: '<style>\n  .banner {\n    background: #2563eb; color: #fff;\n    padding: 16px; border-radius: 8px; text-align: center;\n  }\n  /* 把右侧预览区拖窄（或整窗缩到手机宽），看颜色怎么变 */\n  @media (max-width: 500px) {\n    .banner { background: #16a34a; }\n  }\n</style>\n\n<div class="banner">拖窄我：宽屏蓝，窄屏绿</div>\n',
 
   card: '<style>\n  body { background: #f8fafc; font-family: sans-serif; }\n  .card {\n    width: 280px; margin: 40px auto; padding: 24px;\n    background: #fff; border-radius: 12px;\n    border: 1px solid #e5e7eb;\n    box-shadow: 0 2px 6px rgba(0,0,0,0.06);\n    transition: transform 0.3s ease, box-shadow 0.3s ease;\n                                 /* 只过渡真正会变化的属性 */\n  }\n  .card:hover {\n    transform: translateY(-6px);\n    box-shadow: 0 12px 24px rgba(0,0,0,0.12);\n  }\n</style>\n\n<div class="card">\n  <h3 style="margin-top:0">悬停我</h3>\n  <p>卡片上浮 6px、阴影加深。删掉 transition 那行再试，\n  体会"生硬跳变"和"丝滑过渡"的区别。</p>\n</div>\n',
 

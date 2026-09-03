@@ -27,6 +27,7 @@
     <a href="#form-basic">4.3 表单与文本类控件</a>
     <a href="#form-choice">4.4 选择类控件</a>
     <a href="#label">4.5 label 与按钮</a>
+      <a href="#selftest">自测</a>
   </aside>
 
   <main class="content">
@@ -363,6 +364,20 @@
           <p class="ans-note">试着空着邮箱点"注册"——浏览器会弹出"请填写此字段"，这是 required + type=email 自带的校验。</p>
         </div>
       </details>
+    </div>
+
+        <h2 id="selftest">本章自测 · 合卷 3 分钟</h2>
+    <p>合上页面凭记忆答，对完再展开。6 题对 4 题算过；错 3 题以上按答案里标的节号回去重看。</p>
+    <div class="quiz">
+      <div class="quiz-title">自测（先自己答，再点开看答案）</div>
+      <ol>
+      <li>满屏 <code>div</code> 也能跑，为什么还要 <code>header/nav/main</code>？<details class="ans"><summary>看答案</summary><p>给读屏器和搜索引擎当地标：无障碍 + SEO（回看 4.1）。</p></details></li>
+      <li>一页能有几个 <code>main</code>？能有两个 <code>nav</code> 吗？<details class="ans"><summary>看答案</summary><p>1 个 main；nav 可以多个，但要用 aria-label 区分（回看 4.2）。</p></details></li>
+      <li>单行文本、数字、日期、多行文本，各用什么控件？<details class="ans"><summary>看答案</summary><p><code>input text / number / date</code>，多行用 <code>textarea</code>（回看 4.3）。</p></details></li>
+      <li>一组单选靠什么互斥？多选用什么？<details class="ans"><summary>看答案</summary><p>同 <code>name</code> 的 radio 互斥；多选用 checkbox（回看 4.4）。</p></details></li>
+      <li><code>label</code> 的 <code>for</code> 对的是谁？点文字能聚焦吗？<details class="ans"><summary>看答案</summary><p>对控件的 id；能，还增大了点击区（回看 4.5）。</p></details></li>
+      <li>表单提交数据的三要素是什么？<details class="ans"><summary>看答案</summary><p><code>form + action</code>、控件的 <code>name</code>、submit 按钮（回看 4.3～4.5）。</p></details></li>
+      </ol>
     </div>
 
     <div class="pager" id="pager"></div>
