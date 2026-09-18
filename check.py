@@ -16,11 +16,19 @@ pages = sorted(BASE.glob("*.html"))
 page_names = {p.name for p in pages}
 
 # 全站 id 表（去 script 后再扫，避免模板字符串里的假 id）
+# id 只从"标签属性"里提取（<tag ... id="...">），正文/代码示例里讲解语法的
+# `id="xxx"` 字样不是真实锚点，不算数。
+ID_ATTR_RE = re.compile(r"<[a-zA-Z][^>]*\bid\s*=\s*\"([^\"]+)\"")
 ids_by_page = {}
+dup_ids = {}
 for p in pages:
     text = p.read_text(encoding="utf-8")
     noscript = re.sub(r"<script[\s\S]*?</script>", "", text, flags=re.IGNORECASE)
-    ids_by_page[p.name] = set(re.findall(r'id="([^"]+)"', noscript))
+    found = ID_ATTR_RE.findall(noscript)
+    dup = sorted({i for i in found if found.count(i) > 1})
+    if dup:
+        dup_ids[p.name] = dup
+    ids_by_page[p.name] = set(found)
 
 for p in pages:
     text = p.read_text(encoding="utf-8")
@@ -54,13 +62,17 @@ for p in pages:
         elif frag and target in page_names and frag not in ids_by_page[target]:
             errors.append(f"{p.name}: 锚点 {target}#{frag} 不存在")
 
-    # 4) nav.js 翻页链覆盖：正文页必须在 pageOrder 里（读 nav.js 数据太重，只查 pager 占位）
+    # 5) 同页 id 不得重复（锚点跳转和 aria-controls 都依赖 id 唯一）
+    if p.name in dup_ids:
+        errors.append(f"{p.name}: 重复 id: {dup_ids[p.name]}")
+
+    # 6) nav.js 翻页链覆盖：正文页必须在 pageOrder 里（读 nav.js 数据太重，只查 pager 占位）
     if p.name not in ("index.html",) and 'id="pager"' not in noscript and p.name not in (
         "playground.html", "progress.html", "cheatsheet.html",
     ):
         warnings.append(f"{p.name}: 没有 pager 占位（翻页链可能漏了它）")
 
-# 5) nav.js 语法
+# 6) nav.js 语法
 if shutil.which("node"):
     r = subprocess.run(["node", "--check", str(BASE / "nav.js")], capture_output=True, text=True)
     if r.returncode != 0:

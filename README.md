@@ -89,8 +89,9 @@ a11y.html        可访问性附录
 cheatsheet.html  CSS 速查表（含即时筛选）
 404.html         子站 404 回首页
 style.css        全站公共样式
-nav.js           两层导航、翻页、复制代码和公共增强功能
-check.py         静态检查（内链/锚点/单 h1/img alt/nav 语法）
+nav.js           两层导航、翻页、复制代码和公共增强功能（pager 占位内含
+                 noscript 降级链接，禁用 JS 时仍可翻章）
+check.py         静态检查（内链/锚点/单 h1/img alt/重复 id/nav 语法；id 只认标签属性）
 hooks/           git 提交钩子（自动跑 check.py）
 LICENSE          MIT 开源许可证
 favicon.svg      站点图标（各页静态引用）
@@ -109,6 +110,8 @@ favicon.svg      站点图标（各页静态引用）
 ## 当前状态
 
 HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和静态 QA 优化，并补了 JS 过渡章。下一步是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
+
+仓库配有 GitHub Actions（`.github/workflows/check.yml`）：每次 push 自动运行 `check.py`（含 node 语法检查）。
 
 ## License
 
