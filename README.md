@@ -57,7 +57,7 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 ## 教学特点
 
 - **面向有编程基础者**：用 Python、C、R、MATLAB、LaTeX 和数据分析经验解释前端概念；
-- **边讲边验证**：每章包含代码示例、浏览器效果、常见坑、练习、验收标准和参考答案；
+- **边讲边验证**：每章包含代码示例、浏览器效果、常见坑、练习和参考答案；部分章节另有验收标准或检查点；
 - **关注真实开发**：强调语义化、表单可用性、键盘操作、响应式、调试和关注点分离；
 - **离线优先**：不依赖 CDN、外部字体、构建工具或联网服务；
 - **教程本身也是示例**：公共 `style.css` 和 `nav.js` 展示了 CSS 与原生 JavaScript 的实际用法。
@@ -74,6 +74,22 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 
 用 VS Code 打开项目目录，并使用 Live Server 启动 `index.html`。这样更适合检查页面跳转、浏览器控制台和响应式效果。
 
+## 静态检查与提交钩子
+
+`python check.py` 只使用 Python 标准库，不需要安装依赖。它检查文档头元数据、CSS/JS/favicon 资源存在性、内链与锚点、单 `h1`、图片 `alt`、重复 `id`/属性、标题层级、表格 `caption`/`scope`（警告）、表单 `label`（警告）、`target="_blank"` 的 `rel`、空链接（`href=""` 错误；`href="#"` 警告）、ARIA `id` 引用，以及 `nav.js` 和内联脚本的 Node 语法。它不是 HTML5 标准校验器，也不能替代真实浏览器逐页检查；警告不阻断退出码，错误会返回非零。
+
+安装本地提交钩子（Git Bash / macOS / Linux）：
+
+```sh
+sh hooks/setup-hooks
+```
+
+脚本会复制 `hooks/pre-commit` 到 `.git/hooks/pre-commit` 并设置执行位；macOS/Linux 也可以先 `chmod +x hooks/setup-hooks` 再直接执行 `./hooks/setup-hooks`。未安装钩子时，GitHub Actions 仍会在 push / PR 时运行同一套检查。
+
+## 404 与 GitHub Pages
+
+`404.html` 默认使用相对路径引用 `style.css`、`favicon.svg` 和 `nav.js`，直接双击打开时可用；在 GitHub Pages 的嵌套缺失路径下，页面会自动根据 `/仓库名/...` 设置 `<base href="/仓库名/">`，也可以通过 `<meta name="site-base" content="/自定义目录/">` 覆盖。部署后请用 `/仓库名/foo/bar` 这类嵌套路径实际验证 404。`.nojekyll` 用于关闭 GitHub Pages 的 Jekyll 处理。
+
 ## 文件结构
 
 ```text
@@ -89,10 +105,12 @@ a11y.html        可访问性附录
 cheatsheet.html  CSS 速查表（含即时筛选）
 404.html         子站 404 回首页
 style.css        全站公共样式
-nav.js           两层导航、翻页、复制代码和公共增强功能（pager 占位内含
-                 noscript 降级链接，禁用 JS 时仍可翻章）
-check.py         静态检查（内链/锚点/单 h1/img alt/重复 id/nav 语法；id 只认标签属性）
-hooks/           git 提交钩子（自动跑 check.py）
+nav.js           两层导航、翻页、复制代码和公共增强功能（章节页的 pager 占位内含
+                 noscript 降级链接，禁用 JS 时仍可顺序翻章）
+check.py         静态检查（标准库；详见“静态检查与提交钩子”）
+hooks/           git 提交钩子与 setup-hooks 安装脚本
+.github/workflows/check.yml  GitHub Actions（push / PR / 手动；Node 22+）
+.nojekyll        GitHub Pages 禁用 Jekyll 处理
 LICENSE          MIT 开源许可证
 favicon.svg      站点图标（各页静态引用）
 ```
@@ -103,15 +121,15 @@ favicon.svg      站点图标（各页静态引用）
 - 优先使用语义化 HTML 和原生控件；
 - 表单控件配套 `label`、`id`、`name` 和必要的校验；
 - 图片提供合适的 `alt` 文本；
-- 表格使用 `caption` 和合适的表头范围；
+- 表格尽量使用 `caption` 和合适的表头范围；缺失项由 `check.py` 以警告提示；
 - 保留清晰的键盘焦点，不用 `outline: none` 隐藏操作位置；
 - 同时检查浅色、深色、窄屏、打印和减少动态效果偏好。
 
 ## 当前状态
 
-HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和静态 QA 优化，并补了 JS 过渡章。下一步是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
+HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和基础静态检查优化，并补了 JS 过渡章。`check.py` 的检查是静态启发式，不等于完整 HTML 标准校验或浏览器 QA；下一步仍是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
 
-仓库配有 GitHub Actions（`.github/workflows/check.yml`）：每次 push 自动运行 `check.py`（含 node 语法检查）。
+仓库配有 GitHub Actions（`.github/workflows/check.yml`）：push、pull_request 或手动触发，使用 Python 3.12 + Node 22 运行 `check.py`（含 `nav.js` 与内联脚本语法检查）。
 
 ## License
 

@@ -76,7 +76,8 @@
 
     <h2 id="box">盒模型</h2>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>盒模型属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>width</code> / <code>height</code></td><td>默认指内容区宽 / 高；使用 <code>box-sizing:border-box</code> 时会把 padding 和 border 计入指定尺寸</td><td>css3</td></tr>
       <tr><td><code>min-width</code> / <code>max-width</code></td><td>最小/最大宽，响应式常用</td><td>css3</td></tr>
       <tr><td><code>padding</code></td><td>内边距，<code>padding: 上下 左右</code> 或四值</td><td>css3</td></tr>
@@ -93,7 +94,8 @@
     <h2 id="flex">Flexbox（一维布局）</h2>
     <p><b>容器属性</b>（设在 <code>display:flex</code> 的父元素上）：</p>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>Flexbox 容器属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>display: flex</code></td><td>启用弹性布局</td><td>css4</td></tr>
       <tr><td><code>flex-direction</code></td><td>主轴方向：<code>row</code>（默认）/ <code>column</code> / <code>row-reverse</code> / <code>column-reverse</code></td><td>css4</td></tr>
       <tr><td><code>justify-content</code></td><td>主轴对齐：<code>flex-start/center/space-between/space-around/space-evenly</code></td><td>css4</td></tr>
@@ -103,7 +105,8 @@
     </table>
     <p><b>子项属性</b>（设在 flex 容器的直接子元素上）：</p>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>Flexbox 子项属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>flex</code></td><td>简写 <code>flex-grow flex-shrink flex-basis</code>，常用 <code>flex:1</code> 平分剩余空间</td><td>css4</td></tr>
       <tr><td><code>flex-grow</code></td><td>放大比例，0 不放大</td><td>css4</td></tr>
       <tr><td><code>align-self</code></td><td>单项单独设交叉轴对齐，覆盖 align-items</td><td>css4</td></tr>
@@ -112,7 +115,8 @@
 
     <h2 id="grid">Grid（二维布局）</h2>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>Grid 属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>display: grid</code></td><td>启用网格布局</td><td>css5</td></tr>
       <tr><td><code>grid-template-columns</code></td><td>列轨道：<code>1fr 1fr</code> / <code>repeat(3, 1fr)</code> / <code>auto-fill</code></td><td>css5</td></tr>
       <tr><td><code>grid-template-rows</code></td><td>行轨道，同上</td><td>css5</td></tr>
@@ -126,7 +130,8 @@
 
     <h2 id="position">定位</h2>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>定位属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>position</code></td><td><code>static</code>（默认）/ <code>relative</code> / <code>absolute</code> / <code>fixed</code> / <code>sticky</code></td><td>css4</td></tr>
       <tr><td><code>top/right/bottom/left</code></td><td>偏移量，配合非 static 定位生效</td><td>css4</td></tr>
       <tr><td><code>z-index</code></td><td>层叠顺序，越大越上（需非 static 定位才生效）</td><td>css4</td></tr>
@@ -136,7 +141,8 @@
 
     <h2 id="text">文本与字体</h2>
     <table class="doc">
-      <tr><th>属性</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>文本与字体属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>font-size</code></td><td>字号，推荐 <code>rem</code></td><td>css6</td></tr>
       <tr><td><code>font-weight</code></td><td>字重：<code>normal/bold</code> 或 100–900</td><td>css6</td></tr>
       <tr><td><code>font-family</code></td><td>字体族，多个用逗号降级</td><td>css6</td></tr>
@@ -150,7 +156,8 @@
 
     <h2 id="color">颜色与背景</h2>
     <table class="doc">
-      <tr><th>属性 / 函数</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>颜色与背景属性</caption>
+      <tr><th scope="col">属性 / 函数</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>background</code></td><td>背景简写：色 / 渐变 / 图片</td><td>css6</td></tr>
       <tr><td><code>background-color</code></td><td>背景色</td><td>css6</td></tr>
       <tr><td><code>background-image</code></td><td><code>url("x.png")</code></td><td>css6</td></tr>
@@ -162,7 +169,8 @@
 
     <h2 id="motion">动效</h2>
     <table class="doc">
-      <tr><th>属性 / 规则</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>动效属性</caption>
+      <tr><th scope="col">属性 / 规则</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>transition</code></td><td>过渡：<code>属性 时长 缓动</code>，如 <code>transform .3s ease, box-shadow .3s ease</code>；用于两态切换，优先列出真正变化的属性</td><td>css6</td></tr>
       <tr><td><code>transform</code></td><td>变换：<code>translateX/Y</code> 平移、<code>scale</code> 缩放、<code>rotate</code> 旋转</td><td>css6</td></tr>
       <tr><td><code>animation</code></td><td>动画简写：<code>名称 时长 缓动 次数</code>，如 <code>pulse 1.5s infinite</code></td><td>css6</td></tr>
@@ -172,7 +180,8 @@
 
     <h2 id="unit">单位</h2>
     <table class="doc">
-      <tr><th>单位</th><th>含义 / 何时用</th><th>章</th></tr>
+      <caption>CSS 单位</caption>
+      <tr><th scope="col">单位</th><th scope="col">含义 / 何时用</th><th scope="col">章</th></tr>
       <tr><td><code>px</code></td><td>绝对像素，边框/细线用</td><td>css5</td></tr>
       <tr><td><code>rem</code></td><td>相对根字号，字号/间距首选（随用户缩放）</td><td>css5</td></tr>
       <tr><td><code>em</code></td><td><code>font-size</code> 通常相对父级字号；其他长度属性通常相对当前元素字号，嵌套可能累乘</td><td>css5</td></tr>
@@ -183,7 +192,8 @@
 
     <h2 id="responsive">响应式与变量</h2>
     <table class="doc">
-      <tr><th>语法</th><th>含义 / 常用值</th><th>章</th></tr>
+      <caption>响应式与变量</caption>
+      <tr><th scope="col">语法</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>@media (max-width: 900px)</code></td><td>视口宽 ≤ 900px 时启用规则（≈ if 条件）</td><td>css6</td></tr>
       <tr><td><code>@media (min-width: N)</code></td><td>宽屏规则，移动优先写法</td><td>css6</td></tr>
       <tr><td><code>--brand: #2563eb</code></td><td>在 <code>:root</code> 定义变量</td><td>css6</td></tr>
@@ -207,35 +217,63 @@
   var input = document.getElementById("cs-search");
   var count = document.getElementById("cs-count");
   if (!input) return;
-  // 每节 = 一个 h2 起，到下个 h2 前的所有表格
+  // 每节 = 一个 h2 起，到下个 h2 前的所有兄弟节点（表格、说明段落都要参与筛选）
   var sections = [];
   document.querySelectorAll("main.content > h2[id]").forEach(function (h2) {
-    var tables = [];
+    var nodes = [];
     for (var el = h2.nextElementSibling; el && el.tagName !== "H2"; el = el.nextElementSibling) {
-      if (el.tagName === "TABLE") tables.push(el);
+      nodes.push(el);
     }
-    if (tables.length) sections.push({ head: h2, tables: tables });
+    var tables = nodes.filter(function (node) { return node.tagName === "TABLE"; });
+    if (tables.length) sections.push({ head: h2, nodes: nodes, tables: tables });
   });
+
+  // 侧栏目录同步：无结果章节对应的死链一起隐藏。
+  var sideLinks = {};
+  document.querySelectorAll(".sidenav a[href^='#']").forEach(function (a) {
+    sideLinks[a.getAttribute("href").slice(1)] = a;
+  });
+  function setSectionVisible(sec, visible) {
+    sec.head.style.display = visible ? "" : "none";
+    sec.nodes.forEach(function (node) {
+      if (node.tagName !== "TABLE") node.style.display = visible ? "" : "none";
+    });
+    var link = sideLinks[sec.head.id];
+    if (link) link.style.display = visible ? "" : "none";
+  }
+
   input.addEventListener("input", function () {
     var q = input.value.trim().toLowerCase();
     var hits = 0;
+    var sectionHits = 0;
     sections.forEach(function (sec) {
+      var sectionText = (sec.head.textContent + " " + sec.nodes.map(function (node) {
+        return node.textContent;
+      }).join(" ")).toLowerCase();
+      // 先按整节匹配标题、说明段落、caption 和表格文本。
+      if (q && sectionText.indexOf(q) < 0) {
+        setSectionVisible(sec, false);
+        sec.tables.forEach(function (tb) { tb.style.display = "none"; });
+        return;
+      }
+      sectionHits++;
+      setSectionVisible(sec, true);
+
       var secHits = 0;
       sec.tables.forEach(function (tb) {
         var tbHits = 0;
         tb.querySelectorAll("tr").forEach(function (tr) {
-          if (tr.querySelector("th")) return;  // 表头永远保留
+          if (tr.querySelector("th")) { tr.style.display = ""; return; }  // 表头永远保留
           var show = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
           tr.style.display = show ? "" : "none";
           if (show) tbHits++;
         });
-        tb.style.display = tbHits ? "" : "none";
+        tb.style.display = (!q || tbHits) ? "" : "none";
         secHits += tbHits;
       });
-      sec.head.style.display = secHits || !q ? "" : "none";
       hits += secHits;
     });
-    count.textContent = q ? (hits ? "命中 " + hits + " 行" : "无匹配，换个词试试") : "";
+    count.textContent = q ? (hits ? "命中 " + hits + " 行" : (sectionHits ? "命中 " + sectionHits + " 个章节（见段落说明）" : "无匹配，换个词试试")) : "";
   });
 })();
 </script>

@@ -4,9 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>页面不存在 · 前端之路</title>
+  <meta name="description" content="前端之路 404：页面不存在，回首页继续学习。">
+  <meta name="site-base" content="">
+  <script>
+  (function () {
+    // GitHub Pages 项目站点会把 404.html 的内容显示在任意缺失 URL 下。
+    // 深路径 /仓库/foo/bar 会让相对 style.css/nav.js 解析到错误目录；这里按仓库子路径设置 <base>。
+    // 自定义域名或非 GitHub Pages 的子目录部署，请把上面 meta 的 content 改成站点根，如 "/tutorial/"。
+    var meta = document.querySelector('meta[name="site-base"]');
+    var base = meta ? meta.getAttribute("content") : "";
+    if (!base && location.protocol !== "file:" && /\.github\.io$/i.test(location.hostname)) {
+      var parts = location.pathname.split("/").filter(Boolean);
+      if (parts.length > 1 || (parts.length === 1 && /\/$/.test(location.pathname))) {
+        base = "/" + parts[0] + "/";
+      }
+    }
+    if (base) {
+      var el = document.createElement("base");
+      el.href = base;
+      document.head.appendChild(el);
+    }
+  })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="description" content="前端之路 404：页面不存在，回首页继续学习。">
 </head>
 <body>
 
@@ -30,12 +51,20 @@
       </a>
     </p>
     <p style="font-size:13px; color:var(--ink-soft);">常用直达：<a href="playground.html">练习场</a> · <a href="cheatsheet.html">速查表</a> · <a href="progress.html">学习进度</a></p>
-    <div class="pager" id="pager"></div>
   </main>
 </div>
 
 <footer>前端之路 · 404</footer>
 
 <script src="nav.js"></script>
+<script>
+(function () {
+  // <base> 会让纯 # 锚点也按站点根解析；把 nav.js 注入的 skip link 指回当前 404 URL。
+  if (document.querySelector("base")) {
+    var skip = document.querySelector(".skip-link");
+    if (skip) skip.href = location.pathname + location.search + "#content";
+  }
+})();
+</script>
 </body>
 </html>

@@ -13,7 +13,8 @@
       border-radius: 8px;
       padding: 16px 20px;
       margin: 12px 0;
-      background: #fff;
+      background: var(--bg-card);
+      color: var(--ink);
       transition: border-color 0.3s, background 0.3s;
     }
     .jsdemo-card.lit {
@@ -25,7 +26,7 @@
     .jsdemo-row button {
       border: 1px solid var(--brand);
       background: var(--brand);
-      color: #fff;
+      color: var(--on-brand, #fff);
       border-radius: 6px;
       padding: 6px 16px;
       font-size: 14px;
@@ -95,7 +96,7 @@
     </div>
 
     <h2 id="rw">2. 找到节点、读写它：JS 只有这一个动作</h2>
-    <p>JS 操作页面的核心动作永远是两步：<b>找到节点 → 读写它</b>。点下面的按钮（它背后就是 3 行 JS，本页底部源码可查）：</p>
+    <p>JS 操作页面的核心动作永远是两步：<b>找到节点 → 读写它</b>。点下面的按钮（它背后就是几行 JS，本页底部源码可查）：</p>
 
     <div class="jsdemo-card" id="jsdemo-card">
       <p style="margin:0 0 8px;" id="jsdemo-text">我是卡片里的文字，还没被 JS 碰过。</p>
@@ -174,7 +175,7 @@ t.<span class="attr">textContent</span> = <span class="str">'JS 改过我了！'
 <footer>JS 过渡 · 从 CSS 到 DOM/JS 的桥</footer>
 
 <script>
-/* 本页演示用的 3 行 JS：和正文里贴的代码一字不差，可以直接照着改着玩。 */
+/* 本页演示脚本：在正文“找节点 → 改文字”的基础上增加了点亮卡片、复原和计数器；正文示例是简化版。 */
 (function () {
   "use strict";
   var text = document.querySelector("#jsdemo-text");

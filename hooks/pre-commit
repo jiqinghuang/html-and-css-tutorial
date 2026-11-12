@@ -1,9 +1,32 @@
 #!/bin/sh
 # 教程站提交前自动跑静态检查；不通过则拦截提交。
-# 安装：把本文件复制为 .git/hooks/pre-commit（已有安装脚本见 setup-hooks）
-python check.py
+# 安装：运行 hooks/setup-hooks（复制到 .git/hooks/pre-commit 并 chmod +x）。
+# 使用 POSIX sh，兼容 Git for Windows 的 Git Bash。
+set -u
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "pre-commit: 找不到 git，跳过检查。" >&2
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)" 2>/dev/null || {
+  echo "pre-commit: 无法定位仓库根目录，提交已拦截。" >&2
+  exit 1
+}
+
+if command -v python3 >/dev/null 2>&1; then
+  PYTHONUTF8=1 python3 check.py
+elif command -v python >/dev/null 2>&1; then
+  PYTHONUTF8=1 python check.py
+elif command -v py >/dev/null 2>&1; then
+  PYTHONUTF8=1 py -3 check.py
+else
+  echo "pre-commit: 找不到 Python 3，提交已拦截。" >&2
+  exit 1
+fi
+
 status=$?
-if [ $status -ne 0 ]; then
+if [ "$status" -ne 0 ]; then
   echo "pre-commit: check.py 未通过，提交已拦截。修完再 commit。"
   exit 1
 fi

@@ -1,2 +1,8 @@
 # Codex local project instructions — keep these files out of the public repository
 AGENTS.md
+
+# Python / OS noise
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

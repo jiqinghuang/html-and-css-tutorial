@@ -59,10 +59,11 @@
 
     <h2 id="layout-tags">4.2 页面结构标签逐个讲</h2>
     <table class="doc">
-      <tr><th>标签</th><th>角色</th><th>使用要点</th></tr>
+      <caption>语义化页面结构标签</caption>
+      <tr><th scope="col">标签</th><th scope="col">角色</th><th scope="col">使用要点</th></tr>
       <tr><td><code>&lt;header&gt;</code></td><td>页眉：logo、标题、导语</td><td>页面或 article 都可以有自己的 header，不是全页只能有一个</td></tr>
       <tr><td><code>&lt;nav&gt;</code></td><td>导航：一组站内链接</td><td>只给主要导航用，不是所有链接堆</td></tr>
-      <tr><td><code>&lt;main&gt;</code></td><td>页面主体内容</td><td><b>一页只能有一个</b>，且不能放在 header/footer 里</td></tr>
+      <tr><td><code>&lt;main&gt;</code></td><td>页面主体内容</td><td><b>一个页面只能有一个可见的 main</b>，且不能作为 header/footer/nav/aside/article 的后代</td></tr>
       <tr><td><code>&lt;article&gt;</code></td><td>一篇独立完整的内容</td><td>判断标准：把它单独摘出来（比如放进 RSS）是否依然成立</td></tr>
       <tr><td><code>&lt;section&gt;</code></td><td>内容中的一个章节</td><td>通常带一个标题（h2~h6）</td></tr>
       <tr><td><code>&lt;aside&gt;</code></td><td>与主内容相关的侧边信息</td><td>侧边栏、广告、相关阅读</td></tr>
@@ -112,7 +113,7 @@
           </div>
           <div style="margin-top:6px;">footer</div>
         </div>
-        <p style="font-size:13px; color:#64748b;">本教程每个页面都是这个结构：header（顶部导航）+ main（侧栏 aside + 内容）。</p>
+        <p style="font-size:13px; color:#64748b;">本教程每个页面都是这个结构：header（顶部导航）+ layout（侧栏 aside + 内容 main）。</p>
       </div>
     </div>
 
@@ -147,12 +148,12 @@
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
           <div style="border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:8px;">
-            <b>统计笔记站</b>　<a href="#">首页</a> <a href="#">归档</a>
+            <b>统计笔记站</b>　<span style="color:var(--brand);">首页</span> <span style="color:var(--brand);">归档</span>
           </div>
           <div style="font-weight:700; margin:4px 0; font-size:20px;">变量选择方法</div>
-          <h2 style="margin:8px 0 2px; padding:0; font-size:16px;">LASSO</h2>
+          <h2 role="presentation" style="margin:8px 0 2px; padding:0; font-size:16px;">LASSO</h2>
           <p style="margin:4px 0;">L1 正则化把不重要系数压到 0……</p>
-          <h2 style="margin:8px 0 2px; padding:0; font-size:16px;">逐步回归</h2>
+          <h2 role="presentation" style="margin:8px 0 2px; padding:0; font-size:16px;">逐步回归</h2>
           <p style="margin:4px 0;">按 AIC 前向加入或后向剔除变量……</p>
           <div style="border-top:1px solid #e5e7eb; padding-top:6px; margin-top:8px; font-size:13px; color:#64748b;">© 2026 统计笔记站</div>
           <p class="ans-note">视觉上和 div 版完全一样——语义化改变的是"机器读到的结构"，不是外观。按 F12 检查结构，层次一目了然。</p>
@@ -168,22 +169,32 @@
       <div class="demo-code">
         <div class="demo-label">源码</div>
 <pre><code><span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"/profile"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"text"</span> <span class="attr">name=</span><span class="str">"display_name"</span> <span class="attr">placeholder=</span><span class="str">"单行文本"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">name=</span><span class="str">"password"</span> <span class="attr">placeholder=</span><span class="str">"密码（掩码）"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"number"</span> <span class="attr">name=</span><span class="str">"sample_size"</span> <span class="attr">value=</span><span class="str">"30"</span> <span class="attr">min=</span><span class="str">"1"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"date"</span> <span class="attr">name=</span><span class="str">"study_date"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;textarea</span> <span class="attr">name=</span><span class="str">"notes"</span> <span class="attr">rows=</span><span class="str">"2"</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"display_name"</span><span class="tag">&gt;</span>显示名<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"text"</span> <span class="attr">id=</span><span class="str">"display_name"</span> <span class="attr">name=</span><span class="str">"display_name"</span> <span class="attr">placeholder=</span><span class="str">"单行文本"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"password"</span><span class="tag">&gt;</span>密码<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">id=</span><span class="str">"password"</span> <span class="attr">name=</span><span class="str">"password"</span> <span class="attr">placeholder=</span><span class="str">"密码（掩码）"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"sample_size"</span><span class="tag">&gt;</span>样本量<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"number"</span> <span class="attr">id=</span><span class="str">"sample_size"</span> <span class="attr">name=</span><span class="str">"sample_size"</span> <span class="attr">value=</span><span class="str">"30"</span> <span class="attr">min=</span><span class="str">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"study_date"</span><span class="tag">&gt;</span>研究日期<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"date"</span> <span class="attr">id=</span><span class="str">"study_date"</span> <span class="attr">name=</span><span class="str">"study_date"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"notes"</span><span class="tag">&gt;</span>备注<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;textarea</span> <span class="attr">id=</span><span class="str">"notes"</span> <span class="attr">name=</span><span class="str">"notes"</span> <span class="attr">rows=</span><span class="str">"2"</span>
             <span class="attr">placeholder=</span><span class="str">"多行文本..."</span><span class="tag">&gt;&lt;/textarea&gt;</span>
 <span class="tag">&lt;/form&gt;</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果（可直接输入）</div>
-        <form action="#" method="get" onsubmit="return false" style="display:grid; gap:8px; font-size:13px;">
-          <input type="text" name="display_name" placeholder="单行文本">
-          <input type="password" name="password" placeholder="密码（掩码）">
-          <input type="number" name="sample_size" value="30" min="1">
-          <input type="date" name="study_date">
-          <textarea name="notes" rows="2" placeholder="多行文本..."></textarea>
+        <form action="#" method="post" onsubmit="return false" style="display:grid; gap:8px; font-size:13px;">
+          <label for="display_name">显示名</label>
+          <input type="text" id="display_name" name="display_name" placeholder="单行文本">
+          <label for="password">密码</label>
+          <input type="password" id="password" name="password" placeholder="密码（掩码）">
+          <label for="sample_size">样本量</label>
+          <input type="number" id="sample_size" name="sample_size" value="30" min="1">
+          <label for="study_date">研究日期</label>
+          <input type="date" id="study_date" name="study_date">
+          <label for="notes">备注</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="多行文本..."></textarea>
         </form>
       </div>
     </div>
@@ -209,39 +220,59 @@
     <div class="demo-pair">
       <div class="demo-code">
         <div class="demo-label">源码</div>
-<pre><code><span class="c">&lt;!-- 单选：name 相同才互斥 --&gt;</span>
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">id=</span><span class="str">"t1"</span><span class="tag">&gt;</span>单侧
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">id=</span><span class="str">"t2"</span><span class="tag">&gt;</span>双侧
+<pre><code><span class="c">&lt;!-- 单选：同一组 name 相同才互斥；fieldset/legend 给组命名 --&gt;</span>
+<span class="tag">&lt;fieldset&gt;</span>
+  <span class="tag">&lt;legend&gt;</span>尾部检验<span class="tag">&lt;/legend&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">value=</span><span class="str">"one-sided"</span> <span class="attr">id=</span><span class="str">"t1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"t1"</span><span class="tag">&gt;</span>单侧<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"tail"</span> <span class="attr">value=</span><span class="str">"two-sided"</span> <span class="attr">id=</span><span class="str">"t2"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"t2"</span><span class="tag">&gt;</span>双侧<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;/fieldset&gt;</span>
 
-<span class="c">&lt;!-- 多选：每个独立 --&gt;</span>
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"c1"</span><span class="tag">&gt;</span>输出 CI
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"c2"</span><span class="tag">&gt;</span>校正
+<span class="c">&lt;!-- 多选：用 name/value 收集多个值 --&gt;</span>
+<span class="tag">&lt;fieldset&gt;</span>
+  <span class="tag">&lt;legend&gt;</span>输出选项<span class="tag">&lt;/legend&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"output"</span> <span class="attr">value=</span><span class="str">"ci"</span> <span class="attr">id=</span><span class="str">"c1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"c1"</span><span class="tag">&gt;</span>输出 CI<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"output"</span> <span class="attr">value=</span><span class="str">"corrected"</span> <span class="attr">id=</span><span class="str">"c2"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"c2"</span><span class="tag">&gt;</span>校正<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;/fieldset&gt;</span>
 
 <span class="c">&lt;!-- 下拉：select + option --&gt;</span>
-<span class="tag">&lt;select&gt;</span>
-  <span class="tag">&lt;option&gt;</span>正态分布<span class="tag">&lt;/option&gt;</span>
-  <span class="tag">&lt;option&gt;</span>t 分布<span class="tag">&lt;/option&gt;</span>
+<span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"distribution"</span><span class="tag">&gt;</span>分布<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;select</span> <span class="attr">id=</span><span class="str">"distribution"</span> <span class="attr">name=</span><span class="str">"distribution"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;option</span> <span class="attr">value=</span><span class="str">"normal"</span><span class="tag">&gt;</span>正态分布<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;option</span> <span class="attr">value=</span><span class="str">"t"</span><span class="tag">&gt;</span>t 分布<span class="tag">&lt;/option&gt;</span>
 <span class="tag">&lt;/select&gt;</span>
 
 <span class="c">&lt;!-- 滑块 --&gt;</span>
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"range"</span> <span class="attr">min=</span><span class="str">"0"</span> <span class="attr">max=</span><span class="str">"100"</span><span class="tag">&gt;</span></code></pre>
+<span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"confidence"</span><span class="tag">&gt;</span>置信水平<span class="tag">&lt;/label&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"range"</span> <span class="attr">id=</span><span class="str">"confidence"</span> <span class="attr">name=</span><span class="str">"confidence"</span> <span class="attr">min=</span><span class="str">"0"</span> <span class="attr">max=</span><span class="str">"100"</span> <span class="attr">value=</span><span class="str">"95"</span><span class="tag">&gt;</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果（都可交互）</div>
-        <form action="#" method="get" onsubmit="return false" style="font-size:13.5px; display:grid; gap:8px;">
-          <div><input type="radio" name="dtail" id="dt1"><label for="dt1">单侧</label>
-          <input type="radio" name="dtail" id="dt2" style="margin-left:12px;"><label for="dt2">双侧</label></div>
-          <div><input type="checkbox" name="ci" id="dc1"><label for="dc1">输出 CI</label>
-          <input type="checkbox" name="correction" id="dc2" style="margin-left:12px;"><label for="dc2">校正</label></div>
-          <select name="distribution"><option>正态分布</option><option>t 分布</option></select>
-          <input type="range" name="confidence" min="0" max="100">
+        <form action="#" method="post" onsubmit="return false" style="font-size:13.5px; display:grid; gap:8px;">
+          <fieldset style="border:1px solid #e5e7eb; padding:8px; margin:0;">
+            <legend>尾部检验</legend>
+            <input type="radio" name="tail" value="one-sided" id="t1"><label for="t1">单侧</label>
+            <input type="radio" name="tail" value="two-sided" id="t2" style="margin-left:12px;"><label for="t2">双侧</label>
+          </fieldset>
+          <fieldset style="border:1px solid #e5e7eb; padding:8px; margin:0;">
+            <legend>输出选项</legend>
+            <input type="checkbox" name="output" value="ci" id="c1"><label for="c1">输出 CI</label>
+            <input type="checkbox" name="output" value="corrected" id="c2" style="margin-left:12px;"><label for="c2">校正</label>
+          </fieldset>
+          <label for="distribution">分布</label>
+          <select id="distribution" name="distribution"><option value="normal">正态分布</option><option value="t">t 分布</option></select>
+          <label for="confidence">置信水平</label>
+          <input type="range" id="confidence" name="confidence" min="0" max="100" value="95">
         </form>
       </div>
     </div>
 
     <div class="warn">
       <b>radio 的 name 是分组依据：</b>同一组单选必须 name 相同，否则浏览器不知道它们互斥，就能同时选中多个。
-      而不同组之间 name 必须不同。checkbox 之间互不干涉，name 通常各自独立。
+      同一 form 内不同组要用不同 name；不同 form 可以同名。checkbox 之间互不干涉，同名 checkbox 可以提交多个值。
       这是表单最高频的 bug 来源，没有之一。
     </div>
 
@@ -253,7 +284,7 @@
       <div class="demo-code">
         <div class="demo-label">源码</div>
 <pre><code><span class="c">&lt;!-- label 的 for = input 的 id，二者配对 --&gt;</span>
-<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"agree"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">id=</span><span class="str">"agree"</span> <span class="attr">name=</span><span class="str">"agree"</span> <span class="attr">value=</span><span class="str">"1"</span><span class="tag">&gt;</span>
 <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"agree"</span><span class="tag">&gt;</span>我同意条款（点这行字也行）<span class="tag">&lt;/label&gt;</span>
 
 <span class="c">&lt;!-- 按钮三种 type --&gt;</span>
@@ -263,10 +294,14 @@
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
-        <p style="font-size:13.5px;"><input type="checkbox" id="dagree"><label for="dagree">我同意条款（点这行字也能勾选，试试）</label></p>
-        <button type="button" style="padding:4px 12px;">提交表单</button>
-        <button type="button" style="padding:4px 12px;">清空重来</button>
-        <button type="button" style="padding:4px 12px;">普通按钮</button>
+        <form action="#" method="post" onsubmit="return false" style="font-size:13.5px;">
+          <p><input type="checkbox" id="dagree" name="agree" value="1"><label for="dagree">我同意条款（点这行字也能勾选，试试）</label></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" style="padding:4px 12px;">提交表单</button>
+            <button type="reset" style="padding:4px 12px;">清空重来</button>
+            <button type="button" style="padding:4px 12px;">普通按钮</button>
+          </div>
+        </form>
       </div>
     </div>
     <p><code>type="button"</code> 的普通按钮本身不做事，留给 JS 挂事件——你以后写得最多的就是它。</p>
@@ -280,19 +315,21 @@
   <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"n"</span><span class="tag">&gt;</span>样本量 n<span class="tag">&lt;/label&gt;</span>
   <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"number"</span> <span class="attr">id=</span><span class="str">"n"</span> <span class="attr">name=</span><span class="str">"sample_size"</span> <span class="attr">value=</span><span class="str">"30"</span> <span class="attr">min=</span><span class="str">"2"</span><span class="tag">&gt;</span>
 
-  <span class="tag">&lt;p&gt;</span>检验方法：<span class="tag">&lt;/p&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"t"</span> <span class="attr">id=</span><span class="str">"m1"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m1"</span><span class="tag">&gt;</span>t 检验<span class="tag">&lt;/label&gt;</span>
-  <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"wilcoxon"</span> <span class="attr">id=</span><span class="str">"m2"</span><span class="tag">&gt;</span>
-  <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m2"</span><span class="tag">&gt;</span>秩和检验<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;fieldset&gt;</span>
+    <span class="tag">&lt;legend&gt;</span>检验方法<span class="tag">&lt;/legend&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"t"</span> <span class="attr">id=</span><span class="str">"m1"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m1"</span><span class="tag">&gt;</span>t 检验<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"method"</span> <span class="attr">value=</span><span class="str">"wilcoxon"</span> <span class="attr">id=</span><span class="str">"m2"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"m2"</span><span class="tag">&gt;</span>秩和检验<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;/fieldset&gt;</span>
 
-  <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"bonferroni"</span> <span class="attr">id=</span><span class="str">"bonf"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"bonferroni"</span> <span class="attr">value=</span><span class="str">"1"</span> <span class="attr">id=</span><span class="str">"bonf"</span><span class="tag">&gt;</span>
   <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"bonf"</span><span class="tag">&gt;</span>Bonferroni 校正<span class="tag">&lt;/label&gt;</span><span class="tag">&lt;/p&gt;</span>
 
   <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"alpha"</span><span class="tag">&gt;</span>显著性水平<span class="tag">&lt;/label&gt;</span>
   <span class="tag">&lt;select</span> <span class="attr">id=</span><span class="str">"alpha"</span> <span class="attr">name=</span><span class="str">"alpha"</span><span class="tag">&gt;</span>
-    <span class="tag">&lt;option&gt;</span>0.05<span class="tag">&lt;/option&gt;</span>
-    <span class="tag">&lt;option&gt;</span>0.01<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value=</span><span class="str">"0.05"</span><span class="tag">&gt;</span>0.05<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value=</span><span class="str">"0.01"</span><span class="tag">&gt;</span>0.01<span class="tag">&lt;/option&gt;</span>
   <span class="tag">&lt;/select&gt;</span>
 
   <span class="tag">&lt;p&gt;</span><span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>开始检验<span class="tag">&lt;/button&gt;</span><span class="tag">&lt;/p&gt;</span>
@@ -300,17 +337,18 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h3 style="margin:4px 0;">检验参数设置</h3>
+          <h3 role="presentation" style="margin:4px 0;">检验参数设置</h3>
           <form action="#" method="post" onsubmit="return false" style="font-size:13.5px;">
             <p style="margin:6px 0;"><label for="qn">样本量 n</label>
             <input type="number" id="qn" name="sample_size" value="30" min="2" style="width:70px;"></p>
-            <p style="margin:6px 0;">检验方法：
-              <input type="radio" name="qm" value="t" id="qm1"><label for="qm1">t 检验</label>
-              <input type="radio" name="qm" value="wilcoxon" id="qm2"><label for="qm2">秩和检验</label>
-            </p>
-            <p style="margin:6px 0;"><input type="checkbox" name="bonferroni" id="qbonf"><label for="qbonf">Bonferroni 校正</label></p>
+            <fieldset style="border:1px solid #e5e7eb; padding:8px; margin:6px 0;">
+              <legend>检验方法</legend>
+              <input type="radio" name="method" value="t" id="qm1"><label for="qm1">t 检验</label>
+              <input type="radio" name="method" value="wilcoxon" id="qm2" style="margin-left:12px;"><label for="qm2">秩和检验</label>
+            </fieldset>
+            <p style="margin:6px 0;"><input type="checkbox" name="bonferroni" value="1" id="qbonf"><label for="qbonf">Bonferroni 校正</label></p>
             <p style="margin:6px 0;"><label for="qalpha">显著性水平</label>
-            <select id="qalpha" name="alpha"><option>0.05</option><option>0.01</option></select></p>
+            <select id="qalpha" name="alpha"><option value="0.05">0.05</option><option value="0.01">0.01</option></select></p>
             <button type="submit" style="padding:4px 16px;">开始检验</button>
           </form>
           <p class="ans-note">验证点：两个 radio 只能选中一个（name 相同）；点 label 文字可以选中对应控件。</p>
@@ -332,13 +370,15 @@
       <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"pwd"</span><span class="tag">&gt;</span>密码<span class="tag">&lt;/label&gt;</span>
       <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"password"</span> <span class="attr">id=</span><span class="str">"pwd"</span> <span class="attr">name=</span><span class="str">"password"</span> <span class="attr">required</span><span class="tag">&gt;</span>
 
-      <span class="tag">&lt;p&gt;</span>身份：<span class="tag">&lt;/p&gt;</span>
-      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"student"</span> <span class="attr">id=</span><span class="str">"r1"</span><span class="tag">&gt;</span>
-      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r1"</span><span class="tag">&gt;</span>学生<span class="tag">&lt;/label&gt;</span>
-      <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"researcher"</span> <span class="attr">id=</span><span class="str">"r2"</span><span class="tag">&gt;</span>
-      <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r2"</span><span class="tag">&gt;</span>研究者<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;fieldset&gt;</span>
+        <span class="tag">&lt;legend&gt;</span>身份<span class="tag">&lt;/legend&gt;</span>
+        <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"student"</span> <span class="attr">id=</span><span class="str">"r1"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r1"</span><span class="tag">&gt;</span>学生<span class="tag">&lt;/label&gt;</span>
+        <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"radio"</span> <span class="attr">name=</span><span class="str">"role"</span> <span class="attr">value=</span><span class="str">"researcher"</span> <span class="attr">id=</span><span class="str">"r2"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"r2"</span><span class="tag">&gt;</span>研究者<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;/fieldset&gt;</span>
 
-      <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"newsletter"</span> <span class="attr">id=</span><span class="str">"sub"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;p&gt;</span><span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"checkbox"</span> <span class="attr">name=</span><span class="str">"newsletter"</span> <span class="attr">value=</span><span class="str">"1"</span> <span class="attr">id=</span><span class="str">"sub"</span><span class="tag">&gt;</span>
       <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"sub"</span><span class="tag">&gt;</span>订阅周报<span class="tag">&lt;/label&gt;</span><span class="tag">&lt;/p&gt;</span>
 
       <span class="tag">&lt;button</span> <span class="attr">type=</span><span class="str">"submit"</span><span class="tag">&gt;</span>注册<span class="tag">&lt;/button&gt;</span>
@@ -349,17 +389,18 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h2 style="margin:4px 0; padding:0; font-size:18px;">注册</h2>
+          <h2 role="presentation" style="margin:4px 0; padding:0; font-size:18px;">注册</h2>
           <form action="#" method="post" onsubmit="return false" style="font-size:13.5px; display:grid; gap:6px; max-width:280px;">
             <label for="remail">邮箱</label>
             <input type="email" id="remail" name="email" required>
             <label for="rpwd">密码</label>
             <input type="password" id="rpwd" name="password" required>
-            <div>身份：
-              <input type="radio" name="rrole" value="student" id="rr1"><label for="rr1">学生</label>
-              <input type="radio" name="rrole" value="researcher" id="rr2"><label for="rr2">研究者</label>
-            </div>
-            <div><input type="checkbox" name="newsletter" id="rsub"><label for="rsub">订阅周报</label></div>
+            <fieldset style="border:1px solid #e5e7eb; padding:8px; margin:0;">
+              <legend>身份</legend>
+              <input type="radio" name="role" value="student" id="rr1"><label for="rr1">学生</label>
+              <input type="radio" name="role" value="researcher" id="rr2" style="margin-left:12px;"><label for="rr2">研究者</label>
+            </fieldset>
+            <div><input type="checkbox" name="newsletter" value="1" id="rsub"><label for="rsub">订阅周报</label></div>
             <button type="submit" style="padding:4px 0;">注册</button>
           </form>
           <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:6px; font-size:13px; color:#64748b;">© 2026 统计笔记站</div>
@@ -378,7 +419,7 @@
       <li>单行文本、数字、日期、多行文本，各用什么控件？<details class="ans"><summary>看答案</summary><p><code>input text / number / date</code>，多行用 <code>textarea</code>（回看 4.3）。</p></details></li>
       <li>一组单选靠什么互斥？多选用什么？<details class="ans"><summary>看答案</summary><p>同 <code>name</code> 的 radio 互斥；多选用 checkbox（回看 4.4）。</p></details></li>
       <li><code>label</code> 的 <code>for</code> 对的是谁？点文字能聚焦吗？<details class="ans"><summary>看答案</summary><p>对控件的 id；能，还增大了点击区（回看 4.5）。</p></details></li>
-      <li>表单提交数据的三要素是什么？<details class="ans"><summary>看答案</summary><p><code>form + action</code>、控件的 <code>name</code>、submit 按钮（回看 4.3～4.5）。</p></details></li>
+      <li>表单提交数据的三要素是什么？<details class="ans"><summary>看答案</summary><p><code>form</code> 的 <code>action</code>/<code>method</code>、控件的 <code>name</code>、可用的提交方式（submit 按钮或回车）（回看 4.3～4.5）。</p></details></li>
       </ol>
     </div>
 

@@ -1,0 +1,21 @@
+#!/bin/sh
+# 安装 git pre-commit 钩子：复制 hooks/pre-commit 到 .git/hooks/ 并加执行位。
+set -eu
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+SOURCE="$REPO_ROOT/hooks/pre-commit"
+TARGET="$REPO_ROOT/.git/hooks/pre-commit"
+
+if [ ! -f "$SOURCE" ]; then
+  echo "setup-hooks: 找不到 $SOURCE" >&2
+  exit 1
+fi
+if [ ! -d "$REPO_ROOT/.git/hooks" ]; then
+  echo "setup-hooks: 当前目录不是 Git 仓库（缺少 .git/hooks）" >&2
+  exit 1
+fi
+
+cp "$SOURCE" "$TARGET"
+chmod +x "$TARGET"
+echo "setup-hooks: 已安装 $TARGET（可执行）"

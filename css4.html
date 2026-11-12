@@ -57,12 +57,13 @@
 
     <h2 id="position">4.2 position：五种定位方式</h2>
     <table class="doc">
-      <tr><th>值</th><th>参照物</th><th>还占原来的位置吗</th><th>典型用途</th></tr>
+      <caption>position 五种取值</caption>
+      <tr><th scope="col">值</th><th scope="col">参照物</th><th scope="col">还占原来的位置吗</th><th scope="col">典型用途</th></tr>
       <tr><td><code>static</code>（默认）</td><td>—</td><td>占</td><td>正常流</td></tr>
       <tr><td><code>relative</code></td><td>自己原来的位置</td><td>占</td><td>微调；<b>给 absolute 后代当锚点</b></td></tr>
-      <tr><td><code>absolute</code></td><td>最近的非 static 祖先</td><td><b>不占</b>（脱离文档流）</td><td>卡片角标、弹层、悬浮提示</td></tr>
+      <tr><td><code>absolute</code></td><td>最近的非 static 祖先（否则初始包含块）</td><td><b>不占</b>（脱离文档流）</td><td>卡片角标、弹层、悬浮提示</td></tr>
       <tr><td><code>fixed</code></td><td>通常是视口</td><td>不占</td><td>回到顶部按钮、悬浮工具；特殊祖先可能改变参照物</td></tr>
-      <tr><td><code>sticky</code></td><td>滚动到阈值后粘住</td><td>占</td><td>本教程的顶部导航、侧边目录</td></tr>
+      <tr><td><code>sticky</code></td><td>最近滚动容器/视口，受包含块边界限制</td><td>占</td><td>本教程的顶部导航、侧边目录</td></tr>
     </table>
 
     <h3>最常用组合拳：父 relative + 子 absolute</h3>
@@ -88,14 +89,15 @@
     </div>
 
     <div class="warn">
-      <code>absolute</code> 找锚点的规则：<b>沿 DOM 树向上找最近一个 position 非 static 的祖先</b>；一路找到 body 都没有，就相对整个页面。
+      <code>absolute</code> 找锚点的规则：<b>沿 DOM 树向上找最近一个 position 非 static 的祖先</b>，以它的 padding box 为参照；若一路找到根都没有，则参照<b>初始包含块</b>（initial containing block），而不是含糊的“整个页面”。
+      另外，<code>transform</code>、<code>filter</code>、<code>perspective</code>、<code>contain</code>、<code>container-type</code> 等也可能让一个 <code>static</code> 祖先成为包含块。
       新手最常踩的坑就是忘了给父元素设 relative——徽标直接飞到页面角落。
       另外：<code>z-index</code> 控制重叠时的上下层，但最终还会受到 stacking context（层叠上下文）影响；不要只靠不断增大数字解决所有覆盖问题。
     </div>
 
     <div class="demo">
-      <b>fixed 和 sticky 的现场演示：</b>本页顶部导航 <code>position: sticky; top: 0</code>——往下滚动页面，它一直粘在顶部。
-      若换成 fixed，它会一直悬浮且不再占据原来的空间。两种都是"跟着滚动走"，区别在是否保留原位。
+      <b>fixed 和 sticky 的现场演示：</b>本页顶部导航 <code>position: sticky; top: 0</code>——在所在滚动容器内滚到阈值后粘住，直到碰到包含块边界。
+      若换成 fixed，它会相对视口固定、不再占据原来的空间；sticky 仍保留原位置，但只在包含块范围内“粘”，并不是永久跟着滚动。
     </div>
 
     <div class="quiz">
@@ -141,7 +143,7 @@
     <p>给容器一句 <code>display: flex</code>，它的<b>直接子元素</b>立刻变成"弹性项"，默认主轴是水平方向（<code>flex-direction: row</code>）。容器上五个属性控制队形：</p>
 
     <h3>① justify-content：主轴上的分布</h3>
-    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-start</code>（默认，靠左）</p>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>flex-start</code>（主轴起点；默认行为等同）</p>
     <div class="fx" style="justify-content:flex-start;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
     <p style="font-size:13.5px; margin:8px 0 2px;"><code>center</code></p>
     <div class="fx" style="justify-content:center;"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span></div>
@@ -166,9 +168,8 @@
     </div>
 
     <div class="keypoint">
-      口诀：<b>容器管队形，子项管身材。</b>容器五属性：
-      <code>display:flex</code>、<code>justify-content</code>（主轴分布）、<code>align-items</code>（交叉轴对齐）、
-      <code>flex-direction</code>（方向）、<code>gap</code>（间距）。<code>justify-content</code> 和 <code>align-items</code> 的实际方向会随 <code>flex-direction</code> 改变。
+      口诀：<b>容器管队形，子项管身材。</b>容器上先写 <code>display:flex</code>，再用
+      <code>flex-direction</code>（方向）、<code>flex-wrap</code>（换行）、<code>justify-content</code>（主轴分布）、<code>align-items</code>（交叉轴对齐）、<code>gap</code>（间距）；多行时还可使用 <code>align-content</code>。<code>justify-content</code> 和 <code>align-items</code> 的实际方向会随 <code>flex-direction</code> 改变。
       顺带解决了前端史上的千古难题——<b>垂直居中</b>：
       <code>display:flex; justify-content:center; align-items:center;</code> 两行搞定。
     </div>
@@ -206,9 +207,9 @@
           <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:#fff; border-bottom:1px solid #e5e7eb;">
             <strong>统计笔记</strong>
             <div style="display:flex; gap:20px;">
-              <a href="#" style="color:#374151; text-decoration:none;">文章</a>
-              <a href="#" style="color:#374151; text-decoration:none;">归档</a>
-              <a href="#" style="color:#374151; text-decoration:none;">关于</a>
+              <span style="color:#374151;">文章</span>
+              <span style="color:#374151;">归档</span>
+              <span style="color:#374151;">关于</span>
             </div>
           </div>
           <p class="ans-note">注意嵌套 flex：外层 nav 是 flex（logo vs links 两端），内层 .links 也是 flex（三个链接的 gap）。Flex 嵌套是日常。</p>
@@ -235,7 +236,7 @@
     <div class="fx"><span class="cell" style="flex:1;">1</span><span class="cell light" style="flex:2;">flex:2（两份）</span><span class="cell" style="flex:1;">3</span></div>
 
     <div class="analogy">
-      flex-grow 的分配就是<b>加权平均的逆运算</b>：某项分得的空间 = 剩余空间 × (该项 grow ÷ 所有 grow 之和)。
+      flex-grow 的分配就是<b>按权重分摊剩余空间</b>：某项分得的空间 = 剩余空间 × (该项 grow ÷ 所有 grow 之和)。
       三列 1:2:1，就是按权重 0.25 : 0.5 : 0.25 分剩余空间。
       另有 <code>align-self</code> 可以让某个子项单独覆盖容器的 align-items——队形里的"刺头"。
     </div>
@@ -266,14 +267,15 @@
             <div style="flex:3; padding:16px; border-radius:8px; background:#f0fdf4; font-size:13px;">正文（3 倍宽）</div>
             <div style="flex:1; padding:16px; border-radius:8px; background:#fefce8; font-size:13px;">注释</div>
           </div>
-          <p class="ans-note">1:3:1 = 正文占 60%。grow 只分"剩余空间"，三栏文字多少会轻微影响实际比例——想严格按比例，把三栏的 flex-basis 设为 0（写 flex:1 3 0 形式），细节可后查。</p>
+          <p class="ans-note">1:3:1 = 正文占 60%。<code>flex:1</code> 已经等于 <code>flex:1 1 0</code>（basis 为 0），比例不精确通常来自 padding、content-box 和内容最小宽度；需要严格比例时统一 <code>box-sizing:border-box</code>、必要时给子项 <code>min-width:0</code>，并分别显式写 <code>flex:1 1 0</code>、<code>flex:3 1 0</code>、<code>flex:1 1 0</code>。</p>
         </div>
       </details>
     </div>
 
     <h2 id="patterns">4.5 三个背下来就够用的经典模式</h2>
     <table class="doc">
-      <tr><th>需求</th><th>代码</th></tr>
+      <caption>三个常用 Flex 布局模式</caption>
+      <tr><th scope="col">需求</th><th scope="col">代码</th></tr>
       <tr><td>水平垂直居中（弹窗、加载页）</td><td><code>display:flex; justify-content:center; align-items:center;</code></td></tr>
       <tr><td>导航栏（logo 左、菜单右）</td><td><code>display:flex; justify-content:space-between; align-items:center;</code></td></tr>
       <tr><td>侧栏 + 主内容</td><td><code>display:flex;</code> 侧栏 <code>flex:0 0 240px;</code> 主区 <code>flex:1;</code></td></tr>
@@ -339,7 +341,7 @@
       <li><code>absolute</code> 相对谁定位？<details class="ans"><summary>看答案</summary><p>最近的非 static 祖先；没有则相对初始包含块（回看 4.2）。</p></details></li>
       <li>“父 relative + 子 absolute”是用来干嘛的经典组合？<details class="ans"><summary>看答案</summary><p>角标、徽章、下拉菜单这类“钉在某角”的定位（回看 4.2）。</p></details></li>
       <li>主轴水平时，<code>justify-content</code> 和 <code>align-items</code> 各管哪根轴？<details class="ans"><summary>看答案</summary><p>主轴分布；交叉轴对齐（回看 4.3）。</p></details></li>
-      <li>导航栏右对齐 + 垂直居中，容器上哪两行？<details class="ans"><summary>看答案</summary><p><code>display: flex; justify-content: flex-end; align-items: center</code>（回看练习 2）。</p></details></li>
+      <li>导航栏 logo 左、菜单右并垂直居中，容器上哪两行？<details class="ans"><summary>看答案</summary><p><code>display: flex; justify-content: space-between; align-items: center</code>（回看练习 2）。</p></details></li>
       <li><code>flex: 1</code> 是哪三个值的缩写？<details class="ans"><summary>看答案</summary><p>grow 1 / shrink 1 / basis 0（回看 4.4）。</p></details></li>
       <li>未知高宽的盒子水平垂直居中（flex 版）？<details class="ans"><summary>看答案</summary><p>父 <code>display:flex; justify-content:center; align-items:center</code>（回看 4.5）。</p></details></li>
       </ol>

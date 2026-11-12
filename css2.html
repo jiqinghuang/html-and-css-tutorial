@@ -51,7 +51,8 @@
     <p>上一章的选择器按"元素自身特征"（标签名、class、id）查询。组合选择器按<b>元素在 DOM 树中的位置关系</b>查询：</p>
 
     <table class="doc">
-      <tr><th>写法</th><th>名称</th><th>含义</th></tr>
+      <caption>组合选择器及含义</caption>
+      <tr><th scope="col">写法</th><th scope="col">名称</th><th scope="col">含义</th></tr>
       <tr><td><code>article p</code>（空格）</td><td>后代选择器</td><td>article 里<b>任意深度</b>的所有 p</td></tr>
       <tr><td><code>ul &gt; li</code></td><td>子代选择器</td><td>只认 ul 的<b>直接儿子</b>，不含孙子</td></tr>
       <tr><td><code>h2 + p</code></td><td>相邻兄弟</td><td>紧跟在 h2 后面的那一个 p</td></tr>
@@ -154,7 +155,8 @@
     <p>伪类（<b>一个冒号</b>）选中处于某种状态的元素——状态不在 HTML 源码里，而在用户交互或树位置上：</p>
 
     <table class="doc">
-      <tr><th>写法</th><th>选中时机</th><th>典型用途</th></tr>
+      <caption>常用伪类及触发时机</caption>
+      <tr><th scope="col">写法</th><th scope="col">选中时机</th><th scope="col">典型用途</th></tr>
       <tr><td><code>a:hover</code></td><td>鼠标悬停</td><td>链接/按钮悬停变色（最高频）</td></tr>
       <tr><td><code>input:focus</code></td><td>输入框获得焦点</td><td>聚焦时高亮边框</td></tr>
       <tr><td><code>li:first-child</code></td><td>是父元素的第一个孩子</td><td>去掉第一项的上边距</td></tr>
@@ -168,6 +170,7 @@
     <div class="demo">
       <b>现场感受 hover 和 nth-child：</b>
       <table class="doc" style="margin-top:8px;">
+        <caption>斑马纹示例数据</caption>
         <tr style="background:#fff;"><td>第 1 行（奇）</td><td>10.2</td></tr>
         <tr style="background:#f1f5f9;"><td>第 2 行（偶，灰底）</td><td>12.8</td></tr>
         <tr style="background:#fff;"><td>第 3 行（奇）</td><td>11.5</td></tr>
@@ -209,8 +212,9 @@
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
           <table style="border-collapse:collapse; margin:4px 0;">
-            <tr><th style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">方法</th>
-                <th style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">AIC</th></tr>
+            <caption class="sr-only">练习 2 的示例数据</caption>
+            <tr><th scope="col" style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">方法</th>
+                <th scope="col" style="background:#374151; color:#fff; border:1px solid #e5e7eb; padding:6px 14px;">AIC</th></tr>
             <tr><td style="border:1px solid #e5e7eb; padding:6px 14px;">OLS</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">102.3</td></tr>
             <tr style="background:#f8fafc;"><td style="border:1px solid #e5e7eb; padding:6px 14px;">Ridge</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">98.7</td></tr>
             <tr><td style="border:1px solid #e5e7eb; padding:6px 14px;">LASSO</td><td style="border:1px solid #e5e7eb; padding:6px 14px;">95.1</td></tr>
@@ -224,7 +228,8 @@
     <h2 id="pseudo-el">2.4 伪元素：选中"不存在的部分"</h2>
     <p>伪元素（<b>两个冒号</b>）选中元素内部的某个部分，或在内容前后<b>插入</b>装饰内容：</p>
     <table class="doc">
-      <tr><th>写法</th><th>作用</th></tr>
+      <caption>常用伪元素及作用</caption>
+      <tr><th scope="col">写法</th><th scope="col">作用</th></tr>
       <tr><td><code>p::first-line</code></td><td>段落第一行（排版里的首行缩进/变色）</td></tr>
       <tr><td><code>p::first-letter</code></td><td>首字母（杂志风首字下沉）</td></tr>
       <tr><td><code>.tag::before</code> / <code>::after</code></td><td>在内容前/后插入内容（配合 <code>content</code> 属性）</td></tr>
@@ -254,13 +259,14 @@
     <p>同一个元素被多条规则命中、且<b>同一属性</b>冲突时，先确认这些声明处在相同的来源/重要性条件下，再按选择器优先级和源码顺序仲裁。入门阶段先掌握下面这套最常用的比较方法：</p>
     <ol>
       <li><b>比优先级分数</b>：把选择器折算成三元组 <code>(ID 数, 类数, 元素数)</code>，逐位比较，高位先定胜负。<br>
-      伪类算"类"，伪元素算"元素"，通配 <code>*</code> 算 0。</li>
+      普通伪类算"类"，伪元素算"元素"，通配 <code>*</code> 算 0；但 <code>:where()</code> 计 0，<code>:is()</code>/<code>:not()</code>/<code>:has()</code> 取参数中最高特异性，遇到函数式伪类时另行查规范。</li>
       <li><b>分数相同，后写的赢</b>（源码顺序后来者居上）。</li>
     </ol>
-    <p class="ans-note">补充：完整的 CSS 级联还会比较用户代理/用户/作者来源、<code>!important</code>、动画和过渡等特殊情况。日常组件样式先避免不必要的高优先级，通常比背所有例外更重要。</p>
+    <p class="ans-note">补充：完整的 CSS 级联还会比较用户代理/用户/作者来源、<code>!important</code>、动画和过渡等特殊情况；现代项目还可能用 <code>@layer</code> 显式控制层叠层。日常组件样式先避免不必要的高优先级，通常比背所有例外更重要。</p>
 
     <table class="doc">
-      <tr><th>选择器</th><th>分数 (ID, 类, 元素)</th><th>比较</th></tr>
+      <caption>选择器优先级比较示例</caption>
+      <tr><th scope="col">选择器</th><th scope="col">分数 (ID, 类, 元素)</th><th scope="col">比较</th></tr>
       <tr><td><code>p</code></td><td>(0,0,1)</td><td rowspan="4">分数从高到低：#a &gt; .a .b &gt; .a &gt; p<br>（先比 ID 位，ID 位相同再比类位）</td></tr>
       <tr><td><code>.a</code></td><td>(0,1,0)</td></tr>
       <tr><td><code>.a .b</code></td><td>(0,2,0)</td></tr>
@@ -300,7 +306,7 @@
 
     <div class="quiz">
       <div class="quiz-title">练习 3 · 优先级预判</div>
-      <p>先<b>不要运行</b>，心算下面三种情况下文字分别是什么颜色，再到练习场验证：HTML 是 <code>&lt;p id="x" class="a b"&gt;文字&lt;/p&gt;</code>，CSS 是 <code>.a.b {color:green}</code>、<code>#x {color:orange}</code>、<code>p {color:gray}</code>。① 三条都在；② 删掉 #x 那条；③ 再删掉 .a.b 那条（把 #x 加回来）。完成后打开 DevTools，指出每种情况下哪两条声明被划线。</p>
+      <p>先<b>不要运行</b>，心算下面三种情况下文字分别是什么颜色，再到练习场验证：HTML 是 <code>&lt;p id="x" class="a b"&gt;文字&lt;/p&gt;</code>，CSS 是 <code>.a.b {color:green}</code>、<code>#x {color:orange}</code>、<code>p {color:gray}</code>。① 三条都在；② 删掉 #x 那条；③ 再删掉 .a.b 那条（把 #x 加回来）。完成后打开 DevTools，分别指出每种情况下被划线的声明（①两条，②③各一条）。</p>
       <p class="ans-note"><b>验收：</b>不仅说出颜色，还要写出三个选择器的分数；能解释为什么源码顺序在本题中不是决定因素。</p>
       <details class="ans"><summary>参考答案</summary>
 <pre><code><span class="c">① 三条都在：
@@ -363,15 +369,18 @@
       <p>写一个 div class="article"，CSS 设 <code>.article { color:#7c3aed; font-size:18px; padding:16px; background:#faf5ff; }</code>，里面放 h3 和 p 各一个。回答并验证：h3 和 p 的文字什么颜色、什么字号？它们有没有紫色背景和内边距？再给 <code>.article p</code> 写一条显式颜色规则，观察它如何覆盖继承值。</p>
       <p class="ans-note"><b>验收：</b>分别标记“继承”“不继承”“被直接规则覆盖”的属性，并能用 DevTools 的 Computed 面板找到最终值。</p>
       <details class="ans"><summary>参考答案</summary>
-<pre><code><span class="c">h3 和 p 都会继承 color（紫色）和 font-size（18px）
-——文字属性沿树传递。
+<pre><code><span class="c">h3 和 p 都会继承 color（紫色）。
+p 还会继承 font-size:18px；h3 则被浏览器默认的
+h3 { font-size: 1.17em } 直接命中，计算约 21px
+（1.17×18），不是 18px。想统一字号就显式写
+.article h3 { font-size:18px }。
 
 它们不会获得紫色背景和 16px 内边距
 ——background 和 padding 不继承，只属于 .article 自己。
 
-（注：h3 有浏览器默认字号，它的 font-size 会被
-直接命中 h3 的默认规则覆盖——因为"直接命中"胜过
-"继承"。想统一字号就显式写 .article h3 {font-size:18px}）</span></code></pre>
+再给 p 写一条显式颜色规则，例如：
+.article p { color:#111827; }
+p 就不再使用继承来的紫色，而是用这条直接命中的值。</span></code></pre>
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">

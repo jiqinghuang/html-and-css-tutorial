@@ -23,13 +23,22 @@
   --ex-line: #16a34a;
   --radius: 10px;
   --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+  /* 两行顶部导航的近似高度：锚点偏移和侧栏 sticky 共用，
+     避免各写一个魔法数字。窄屏时导航仍是两行，因此不需要单独覆盖。 */
+  --header-h: 94px;
+  /* 品牌色填充上的文字颜色：浅色主题用白字，深色主题改用深色字。 */
+  --on-brand: #ffffff;
+  /* “模拟浏览器输出”的白色面板保持白底，文字必须固定为浅色主题的深色。 */
+  --preview-bg: #ffffff;
+  --preview-ink: #1f2937;
+  --preview-soft: #4b5563;
 }
 
 /* ---- 全局重置与基础排版 ---- */
 * { box-sizing: border-box; }          /* box-sizing，css3 章重点（盒模型章） */
 
 html { scroll-behavior: smooth; }
-:target { scroll-margin-top: 84px; } /* 锚点跳转时避开粘性顶部导航 */
+:target { scroll-margin-top: calc(var(--header-h) + 12px); } /* 锚点跳转时避开粘性顶部导航 */
 
 body {
   margin: 0;
@@ -95,7 +104,7 @@ img { max-width: 100%; height: auto; }
   font-size: 14px;
 }
 .topnav a.nav-link:hover { background: var(--tip-bg); color: var(--brand); }
-.topnav a.nav-link.active { background: var(--brand); color: #fff; }
+.topnav a.nav-link.active { background: var(--brand); color: var(--on-brand); }
 /* 导航分组名：纯文本分区标签，视觉弱化、读屏可读 */
 .topnav .nav-group-link { font-weight: 700; }
 /* nav.js 注入的两层 <nav> 和 noscript 静态兜底 */
@@ -113,7 +122,7 @@ img { max-width: 100%; height: auto; }
   left: 12px;
   z-index: 200;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   padding: 8px 16px;
   border-radius: 0 0 8px 8px;
   text-decoration: none;
@@ -132,7 +141,7 @@ img { max-width: 100%; height: auto; }
 .sidenav {
   flex: 0 0 200px;
   position: sticky;
-  top: 70px;
+  top: calc(var(--header-h) + 12px);
   align-self: flex-start;
   font-size: 14px;
 }
@@ -185,7 +194,17 @@ table.doc {
   width: 100%;
   margin: 16px 0;
   font-size: 14px;
+  word-break: break-word;
 }
+table.doc caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  padding: 0 0 6px;
+  color: var(--ink);
+}
+/* nav.js 给宽表格包一层横向滚动容器，避免 320px 手机上表格把整页撑宽。 */
+.table-wrap { max-width: 100%; overflow-x: auto; }
 table.doc th, table.doc td {
   border: 1px solid var(--line);
   padding: 8px 12px;
@@ -222,7 +241,7 @@ pre code {
   font-size: inherit;
 }
 /* 代码块里的注释着色（手工加 span） */
-pre .c { color: #64748b; }
+pre .c { color: #94a3b8; }
 pre .tag { color: #7dd3fc; }
 pre .attr { color: #fbbf24; }
 pre .str { color: #86efac; }
@@ -234,16 +253,16 @@ pre .str { color: #86efac; }
   top: 8px;
   right: 8px;
   font-size: 12px;
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.4);   /* 深色半透明芯片：在深色/浅色代码块上都可见 */
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.7);   /* 深色半透明芯片：在深色/浅色代码块上都可见 */
+  border: 1px solid rgba(148, 163, 184, 0.6);
   border-radius: 6px;
   padding: 2px 10px;
   cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 0.2s;
+  opacity: 1;
+  transition: background-color 0.2s;
 }
-.copy-btn:hover, .copy-btn:focus { opacity: 1; }
+.copy-btn:hover, .copy-btn:focus { background: rgba(15, 23, 42, 0.95); }
 .copy-btn.copied { color: #86efac; border-color: #86efac; opacity: 1; }
 .copy-btn.copy-failed { color: #fca5a5; border-color: #fca5a5; opacity: 1; }
 
@@ -264,7 +283,8 @@ pre .str { color: #86efac; }
 }
 .demo-pair .demo-code pre { margin: 0; padding: 0; background: none; }
 .demo-pair .demo-view {
-  background: #fff;
+  background: var(--preview-bg);
+  color: var(--preview-ink);
   padding: 14px 18px;
   border-left: 1px solid var(--line);
 }
@@ -272,7 +292,7 @@ pre .str { color: #86efac; }
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: var(--ink-soft);
+  color: var(--preview-soft);
 }
 .demo-pair .demo-code .demo-label { color: #94a3b8; }
 
@@ -282,7 +302,8 @@ pre .str { color: #86efac; }
   border-radius: 8px;
   padding: 16px 20px;
   margin: 12px 0;
-  background: #fff;
+  background: var(--preview-bg);
+  color: var(--preview-ink);
 }
 
 /* ---- 三种提示框 ---- */
@@ -370,9 +391,10 @@ details.ans pre { margin: 8px 0 0; }
   border-radius: 6px;
   padding: 12px 16px;
   margin-top: 8px;
-  background: #fff;
+  background: var(--preview-bg);
+  color: var(--preview-ink);
 }
-.ans-note { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+.ans-note { font-size: 13px; color: var(--preview-soft); margin-top: 8px; }
 /* 预览块里的标题：还原"裸输出"外观，不继承本站对 h1/h2 的品牌化装饰
    （否则预览里的 h1 会带上页面标题的下边框，h2 会带上 § 前缀） */
 .ans-view h1, .ans-view h2, .ans-view h3, .ans-view h4 {
@@ -443,7 +465,7 @@ details.ans pre { margin: 8px 0 0; }
   height: 34px;
   border-radius: 50%;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -489,7 +511,17 @@ kbd {
   .tn-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .tn-row .logo, .tn-row a.nav-link { white-space: nowrap; }
   /* 侧栏目录变横滑 chips，不再把正文顶下去 */
-  .sidenav { position: static; width: 100%; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .sidenav {
+    position: static;
+    flex: 0 0 auto;       /* 列方向下不要继承桌面的 200px 宽度，否则会变成 200px 高的横条 */
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
   .sidenav .side-title { display: none; }
   .sidenav a { white-space: nowrap; border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 999px; }
   .demo-pair { grid-template-columns: 1fr; }
@@ -498,21 +530,65 @@ kbd {
   .content { padding: 20px; }
 }
 
+@media (max-width: 520px) {
+  .path-grid { grid-template-columns: 1fr; }
+}
+
 /* ---- 打印：把教程变成能离线带走的 PDF ---- */
 @media print {
+  /* 打印时强制使用浅色变量，否则系统深色模式会把白纸上的正文变成浅色。 */
+  :root {
+    --bg-page: #ffffff;
+    --bg-card: #ffffff;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --line: #d1d5db;
+    --code-bg: #f3f4f6;
+    --brand: #1e40af;
+    --brand-dark: #1e3a8a;
+    --on-brand: #ffffff;
+  }
   .topnav, .sidenav, .pager, .copy-btn, .skip-link { display: none; }
-  /* 参考答案/效果默认是折叠的，打印时强制展开，否则 PDF 只有题没答案 */
-  details.ans > *, details.show > * { display: block !important; }
-  details.ans summary::after, details.show summary::after {
+  /* 参考答案/效果默认是折叠的，打印时强制展开，否则 PDF 只有题没答案。
+     nav.js 还会在 beforeprint 时把所有 details 设为 open，双保险。 */
+  details.ans > *, details.show > *, details.answer > * { display: block !important; }
+  details.ans summary::after, details.show summary::after, details.answer summary::after {
     content: "（打印时已展开）";
     font-weight: 400;
     color: var(--ink-soft);
   }
-  body { background: #fff; }
+  body { background: #fff; color: var(--ink); }
   .layout { display: block; max-width: none; padding: 0; }
-  .content { border: none; border-radius: 0; padding: 0; }
+  .content {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    background: #fff;
+    color: var(--ink);
+  }
   .demo-pair { grid-template-columns: 1fr; }
   .demo-pair .demo-view { border-left: none; border-top: 1px solid var(--line); }
+  .table-wrap { overflow: visible; }
+  table.doc { width: 100%; }
+  /* 深色代码块在纸上会变成“浅色字 + 白底”；打印版统一改成浅色代码样式。 */
+  pre, .demo-code, .demo-pair .demo-code {
+    background: #fff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db;
+  }
+  pre code, pre .tag, pre .attr, pre .str, pre .c { color: #111827 !important; }
+  pre .c { color: #4b5563 !important; }
+  pre .tag { color: #1d4ed8 !important; }
+  pre .attr { color: #92400e !important; }
+  pre .str { color: #166534 !important; }
+  .demo, .ans-view, .demo-pair .demo-view {
+    background: #fff !important;
+    color: #111827 !important;
+    border-color: #d1d5db;
+  }
+  .demo-code .demo-label { color: #4b5563 !important; }
+  table.doc th { background: #f3f4f6 !important; }
+  a { color: #1e40af; }
   pre { white-space: pre-wrap; word-break: break-word; }
   h2, h3 { page-break-after: avoid; }
 }
@@ -547,6 +623,8 @@ kbd {
     --warn-line: #fb923c;
     --ex-bg: #052e16;
     --ex-line: #4ade80;
+    /* 浅色品牌底上改用深色字：白字 / #60a5fa 只有 2.54:1。 */
+    --on-brand: #0f172a;
     color-scheme: dark;
   }
   /* 少数硬编码的浅色面翻成深色 */
@@ -562,4 +640,20 @@ kbd {
   .warn::before { color: #fb923c; }
   details.show summary { color: #c084fc; }
   code { color: #f472b6; }
+}
+
+/* 打印变量必须在深色模式块之后覆盖，否则系统深色模式的 :root 会在
+   “print + dark” 同时成立时重新覆盖打印用的浅色变量。 */
+@media print {
+  :root {
+    --bg-page: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --ink: #111827 !important;
+    --ink-soft: #4b5563 !important;
+    --line: #d1d5db !important;
+    --code-bg: #f3f4f6 !important;
+    --brand: #1e40af !important;
+    --brand-dark: #1e3a8a !important;
+    --on-brand: #ffffff !important;
+  }
 }

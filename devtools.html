@@ -56,7 +56,8 @@
     <h2 id="open">1 · 打开 DevTools</h2>
     <p>任意网页上，用下面任一方式唤出：</p>
     <table class="doc">
-      <tr><th>操作</th><th>快捷键</th></tr>
+      <caption>打开 DevTools 的方法</caption>
+      <tr><th scope="col">操作</th><th scope="col">快捷键</th></tr>
       <tr><td>Windows / Linux</td><td><kbd>F12</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></td></tr>
       <tr><td>Mac</td><td><kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd></td></tr>
       <tr><td>右键元素 →「检查 / Inspect」</td><td>直接定位到该元素的标签</td></tr>
@@ -150,7 +151,7 @@
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>第三张<span class="tag">&lt;/div&gt;</span></code></pre>
       <details class="ans"><summary>参考答案</summary>
         <p>选中相邻两张卡片看 Computed 的 margin：每张上下都是 20px，但相邻块级元素的<b>垂直外边距会折叠</b>（CSS 3 章讲过：取较大值而非相加），所以 20+20 变成 20。</p>
-        <p>修法（任选其一）：① 给卡片包一层容器并设 <code>display:flex; flex-direction:column; gap:40px;</code>，用 <code>gap</code> 替代 margin，既不折叠又简洁；② 给卡片加 <code>overflow:hidden</code> 建立 BFC（块级格式化上下文）阻止折叠；③ 改用 <code>padding</code> 撑间距（padding 不折叠）。</p>
+        <p>修法：给三张卡片包一层容器，设置 <code>display:flex; flex-direction:column; gap:40px;</code>（或 <code>display:grid; gap:40px;</code>），用 <code>gap</code> 创建 40px 间距；这样相邻卡片之间不会再发生 margin 折叠。</p>
       </details>
     </div>
 

@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>第 6 章 · 综合小项目</title>
+  <title>综合小项目：个人主页</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="description" content="不写教程式的代码了——这次从零开始，把 HTML 五章与 CSS 六章的核心知识串成一个完整作品。">
   <style>
     details.answer {
       border: 1px solid var(--line); border-radius: 8px;
-      padding: 12px 18px; margin: 14px 0; background: #fff;
+      padding: 12px 18px; margin: 14px 0;
+      background: var(--bg-card); color: var(--ink);
     }
     details.answer summary {
       cursor: pointer; font-weight: 700; color: var(--brand);
@@ -57,7 +58,7 @@
       <div style="border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:13px;">
         <div style="background:linear-gradient(135deg,#eff6ff,#faf5ff); padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
           <b>Jiqing · 统计学习者</b>
-          <span><a style="margin-left:12px;">研究</a><a style="margin-left:12px;">笔记</a><a style="margin-left:12px;">联系</a></span>
+          <span><span style="margin-left:12px;">研究</span><span style="margin-left:12px;">笔记</span><span style="margin-left:12px;">联系</span></span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:14px 18px;">
           <div style="background:#f1f5f9; border-radius:8px; padding:12px;">个人卡：头像位 / 简介 / 技能标签</div>
@@ -129,7 +130,7 @@
   <span class="tag">&lt;main</span> <span class="attr">class=</span><span class="str">"container"</span><span class="tag">&gt;</span>
     <span class="tag">&lt;aside</span> <span class="attr">class=</span><span class="str">"profile"</span><span class="tag">&gt;</span>
       <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"avatar"</span><span class="tag">&gt;</span>JQ<span class="tag">&lt;/div&gt;</span>
-      <span class="tag">&lt;h2&gt;</span>Jiqing<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;h1&gt;</span>Jiqing<span class="tag">&lt;/h1&gt;</span>
       <span class="tag">&lt;p&gt;</span>统计学背景，正在转向前端与 AI 应用开发。<span class="tag">&lt;/p&gt;</span>
       <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"tags"</span><span class="tag">&gt;</span>
         <span class="tag">&lt;span&gt;</span>Python<span class="tag">&lt;/span&gt;</span> <span class="tag">&lt;span&gt;</span>R<span class="tag">&lt;/span&gt;</span>
@@ -235,6 +236,7 @@
   <span class="tag">padding</span>: 20px;
   <span class="tag">align-self</span>: start;
 }
+<span class="attr">.profile h1</span> { <span class="tag">font-size</span>: 1.3rem; <span class="tag">margin</span>: 8px 0; }
 <span class="attr">.avatar</span> {
   <span class="tag">width</span>: 72px; <span class="tag">height</span>: 72px;
   <span class="tag">border-radius</span>: 50%;

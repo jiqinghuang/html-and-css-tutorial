@@ -49,19 +49,17 @@
     </div>
 
     <h2 id="box">3.1 万物皆盒子</h2>
-    <p><b>页面上每个元素都是一个矩形盒子。</b>这个盒子由四层组成，从内到外：</p>
+    <p><b>参与布局的元素通常会生成一个或多个矩形盒子。</b>一个盒子由四层组成，从内到外：</p>
 
-    <div class="demo" style="text-align:center;">
-      <div style="display:inline-block; background:#fde68a; padding:6px 34px; font-size:13px; text-align:center;">
-        <b>margin</b>（外边距：盒子与邻居的距离，透明）
-        <div style="background:#fca5a5; padding:6px 22px; margin:8px;">
-          <b>border</b>（边框：盒子的"墙"）
-          <div style="background:#a7f3d0; padding:6px 16px; margin:8px;">
-            <b>padding</b>（内边距：墙与内容之间的缓冲，会带上背景色）
-            <div style="background:#93c5fd; padding:12px 20px; margin:8px;"><b>content</b>（内容：文字/图片本身）</div>
-          </div>
+    <div class="demo" style="text-align:center; font-size:13px;">
+      <div style="display:inline-block; background:#f8fafc;">
+        <div style="background:#fde68a; border:6px solid #fca5a5; padding:16px; margin:12px;">
+          <div style="background:#93c5fd; padding:10px 18px;">content（内容：文字/图片本身）</div>
         </div>
       </div>
+      <p style="font-size:13px; color:#64748b; margin:8px 0 0;">
+        <b style="color:#b91c1c;">红色</b>= border（真实边框）；<b style="color:#a16207;">黄色</b>= padding（背景延伸到这里）；<b style="color:#1d4ed8;">蓝色</b>= content；外层灰白间距 = margin（透明，露出父背景）。
+      </p>
     </div>
 
     <div class="analogy">
@@ -113,7 +111,7 @@
       </div>
     </div>
     <p><code>border</code> 是三个属性的简写：<code>border-width / border-style / border-color</code>。
-    <code>border-radius</code>（圆角）是独立属性；<code>50%</code> 是相对于对应盒子尺寸计算的，因此只有宽高相等时才是正圆，否则通常是椭圆。边框还会参与盒子尺寸计算（除非使用 <code>border-box</code>）。</p>
+    <code>border-radius</code>（圆角）是独立属性；<code>50%</code> 是相对于对应盒子尺寸计算的，因此只有宽高相等时才是正圆，否则通常是椭圆。边框始终属于盒子的 border box：<code>content-box</code> 下声明的 <code>width</code> 只算内容区，border/padding 额外加上；<code>border-box</code> 下声明的 <code>width</code> 已包含 padding 和 border，内容区被向内压缩。</p>
 
     <div class="quiz">
       <div class="quiz-title">练习 1 · padding 与 border</div>
@@ -221,7 +219,7 @@
       后果与对策：content-box 下，你算好的布局（比如两个 width:50% 的盒子并排）会被 padding 撑破换行。
       所以几乎所有现代项目的第一行 CSS 都是：
       <pre style="margin:8px 0;"><code><span class="attr">*</span> { <span class="tag">box-sizing</span>: border-box; }</code></pre>
-      本教程站 style.css 第一行就是它。没有编程里的对应概念，当作"行业公约"记住即可。
+      本教程站的 style.css 里就有它。没有编程里的对应概念，当作"行业公约"记住即可。
     </div>
 
     <h2 id="collapse">3.6 margin 折叠：垂直方向的"取大不相加"</h2>
@@ -243,7 +241,8 @@
       </div>
     </div>
     <div class="warn">
-      只有<b>垂直方向</b>的 margin 可能折叠，水平方向不会；父子块的首尾 margin、空块的上下 margin 也有折叠的特殊情形。
+      在常规横向书写模式下，只有<b>垂直方向</b>的块级 margin 可能折叠，水平方向不会；父子块的首尾 margin、空块的上下 margin 也有折叠的特殊情形。
+      负 margin 时结果是"最大正值 + 最小负值"，不是简单取大；flex/grid 子项、float/absolute 元素等不参与折叠。
       遇到"间距怎么对不上账"时先想这条。这也是现代布局更推荐用 flex/grid 的 <code>gap</code> 属性的原因之一（gap 不参与折叠，下一章学）。需要阻止折叠时，可使用边框/内边距、建立新的格式化上下文，或改用布局容器。
     </div>
 
@@ -283,9 +282,10 @@ content 100 × （高度）</code></pre>
     <h2 id="display">3.7 display：改写元素的排布性格</h2>
     <p>HTML 3 章说过元素分"块级/行内"两种性格。display 就是改写性格的总开关：</p>
     <table class="doc">
-      <tr><th>值</th><th>行为</th><th>典型用途</th></tr>
+      <caption>display 常见取值及行为</caption>
+      <tr><th scope="col">值</th><th scope="col">行为</th><th scope="col">典型用途</th></tr>
       <tr><td><code>block</code></td><td>独占一行，可设宽高</td><td>把 a 变成整行可点的大按钮</td></tr>
-      <tr><td><code>inline</code></td><td>文字流中不换行，宽高无效</td><td>（较少主动使用）</td></tr>
+      <tr><td><code>inline</code></td><td>文字流中不换行，非替换元素宽高无效</td><td>（较少主动使用）</td></tr>
       <tr><td><code>inline-block</code></td><td>不换行，但<b>可设宽高</b>——"像文字一样排的盒子"</td><td>并排的按钮、导航项</td></tr>
       <tr><td><code>none</code></td><td>彻底移除，不占位</td><td>JS 控制显隐（配合 hidden 属性）</td></tr>
       <tr><td><code>flex</code> / <code>grid</code></td><td>把容器变成弹性/网格布局</td><td>下两章的主角</td></tr>
@@ -373,15 +373,15 @@ content 100 × （高度）</code></pre>
         <div class="ans-view" style="display:flex; justify-content:center;">
           <div style="width:280px;">
             <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
-              <h4 style="color:#b45309; margin:0 0 8px;">似然函数</h4>
+              <div style="color:#b45309; margin:0 0 8px; font-weight:700;">似然函数</div>
               <p style="margin:0;">参数固定数据的概率，反转视角……</p>
             </div>
             <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
-              <h4 style="color:#b45309; margin:0 0 8px;">充分统计量</h4>
+              <div style="color:#b45309; margin:0 0 8px; font-weight:700;">充分统计量</div>
               <p style="margin:0;">不损失参数信息的压缩……</p>
             </div>
             <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px;">
-              <h4 style="color:#b45309; margin:0 0 8px;">Fisher 信息</h4>
+              <div style="color:#b45309; margin:0 0 8px; font-weight:700;">Fisher 信息</div>
               <p style="margin:0;">对数似然曲率的期望……</p>
             </div>
           </div>

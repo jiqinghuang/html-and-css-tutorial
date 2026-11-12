@@ -47,12 +47,13 @@
     <p>前几章见的属性（href、src、type）都是特定标签的"私有属性"。还有一批属性<b>任何元素都能挂</b>，叫全局属性：</p>
 
     <table class="doc">
-      <tr><th>属性</th><th>作用</th><th>类比</th></tr>
+      <caption>常用全局属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">作用</th><th scope="col">类比</th></tr>
       <tr><td><code>id</code></td><td>全页唯一的标识符</td><td>主键 / 变量名（不允许重名）</td></tr>
       <tr><td><code>class</code></td><td>分类标签，可多个、可复用</td><td>给元素打 tag，CSS/JS 按 tag 批量选中</td></tr>
       <tr><td><code>title</code></td><td>鼠标悬停提示气泡</td><td>补充信息，不应替代可见标签或图片 alt</td></tr>
       <tr><td><code>hidden</code></td><td>隐藏元素（写了就隐藏）</td><td>布尔开关</td></tr>
-      <tr><td><code>data-*</code></td><td>自定义数据，如 <code>data-pvalue="0.03"</code></td><td>给元素挂自定义字典字段，JS 可读写</td></tr>
+      <tr><td><code>data-*</code></td><td>自定义数据，如 <code>data-pvalue="0.03"</code>（值都是字符串）</td><td>给元素挂自定义字典字段，JS 可读写</td></tr>
       <tr><td><code>style</code></td><td>内联 CSS</td><td>硬编码魔法数字——能跑但不优雅，少用</td></tr>
       <tr><td><code>lang</code> / <code>dir</code></td><td>语言 / 文字方向</td><td>元信息</td></tr>
     </table>
@@ -72,14 +73,15 @@
         <p style="font-size:14px;">这一段同时携带四种元信息：<br>
         · <code>id="conclusion"</code>：全页唯一身份证<br>
         · <code>class="result significant"</code>：两个类（空格分隔），它<b>既是</b> result <b>又是</b> significant<br>
-        · <code>data-pvalue</code>：藏了一个数值，等 JS 来取<br>
+        · <code>data-pvalue</code>：存了字符串 <code>"0.003"</code>，等 JS 来取（要当数字用需自行转换）<br>
         · <code>title</code>：悬停提示备注</p>
       </div>
     </div>
 
     <h2 id="id-class">5.2 id vs class：必须想清楚的两个属性</h2>
     <table class="doc">
-      <tr><th></th><th>id</th><th>class</th></tr>
+      <caption>id 与 class 对比</caption>
+      <tr><th scope="col"></th><th scope="col">id</th><th scope="col">class</th></tr>
       <tr><td>唯一性</td><td>全页只能有一个元素用它</td><td>可以赋给任意多个元素</td></tr>
       <tr><td>一个元素能挂几个</td><td>一个</td><td>多个（空格分隔）</td></tr>
       <tr><td>CSS 选择器写法</td><td><code>#conclusion</code></td><td><code>.result</code></td></tr>
@@ -117,7 +119,7 @@
 
     <h2 id="dom">5.3 DOM 树：浏览器眼里的页面</h2>
     <p>浏览器读 HTML 源码后，在内存里建一棵 <b>DOM 树</b>（Document Object Model）。
-    元素、文字和文档本身都会成为不同类型的<b>节点</b>（node），嵌套关系变成父子关系；文字节点通常位于树的末端：</p>
+    元素、文字、注释和文档本身都会成为不同类型的<b>节点</b>（node），嵌套关系变成父子关系；文字节点和注释节点通常位于树的末端：</p>
 
     <div class="demo-pair">
       <div class="demo-code">
@@ -154,9 +156,9 @@
     </ul>
 
     <div class="analogy">
-      你写过 N 叉树/链表，DOM 就是一棵巨大的 N 叉树：每个节点存着
-      <code>parent</code>、<code>children</code>、<code>nextSibling</code> 这些指针。
-      这件事为什么重要？因为<b>将来 JavaScript 的全部工作就是在这棵树上做三种操作</b>：
+      你写过 N 叉树/链表，DOM 就是一棵巨大的 N 叉树：每个节点通过
+      <code>parentNode</code>、<code>childNodes</code>、<code>nextSibling</code> 这些属性相连（<code>children</code> 是 Element 的属性，文本节点没有）。
+      这件事为什么重要？因为<b>将来 JavaScript 的 DOM 操作主要就是在这棵树上做三种操作</b>：
       ① 查找节点（querySelector，用 CSS 选择器查）；② 读/改节点的内容与属性；③ 增删节点（appendChild、remove）。
       CSS 选择器也是在这棵树上做模式匹配（后代选择器就是树路径匹配）。现在把"树"的直觉建立起来，后面全是应用。
     </div>
@@ -186,9 +188,9 @@ title.textContent = "标题已由 JS 修改";</code></pre>
     <div class="quiz">
       <div class="quiz-title">练习 2 · DevTools 探险</div>
       <ol>
-        <li>在本页按 F12，展开 body → main → 找到本练习的 div.quiz 节点，确认树形结构和源码一致。</li>
+        <li>在本页按 F12，展开 body → div.layout → main.content → 找到本练习的 div.quiz 节点，确认树形结构和源码一致。</li>
         <li>用"检查"定位到本页大标题（h1），在 Elements 里双击它的文字，改成"我改了标题"，看页面变化（刷新还原）。</li>
-        <li>找到 HTML 3 章做过的表格（或本页任一 table），展开它——看浏览器是不是自动补了 <code>&lt;tbody&gt;</code>。</li>
+        <li>在本页找到任一 table（也可以打开 html3.html 观察那张表格），展开它——看浏览器是不是自动补了 <code>&lt;tbody&gt;</code>。</li>
       </ol>
       <details class="ans"><summary>参考答案 / 预期发现</summary>
 <pre><code><span class="c">1. 你会看到 body 下是 header.topnav、div.layout、footer
@@ -204,8 +206,8 @@ title.textContent = "标题已由 JS 修改";</code></pre>
     <p>head 里放"关于文档的文档"。除了已学的 charset 和 title，常用还有：</p>
 <pre><code><span class="tag">&lt;head&gt;</span>
   <span class="tag">&lt;meta</span> <span class="attr">charset=</span><span class="str">"UTF-8"</span><span class="tag">&gt;</span>
-  <span class="c">&lt;!-- 手机端必备：让页面宽度=设备宽度，否则手机会把
-       桌面页缩小显示，媒体查询也会失效 --&gt;</span>
+  <span class="c">&lt;!-- 手机端必备：让页面宽度=设备宽度，否则手机会按默认
+       桌面布局宽度计算，响应式断点不会按设备宽度触发 --&gt;</span>
   <span class="tag">&lt;meta</span> <span class="attr">name=</span><span class="str">"viewport"</span>
         <span class="attr">content=</span><span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
   <span class="c">&lt;!-- 给搜索引擎等工具提供页面摘要线索（不保证原样显示） --&gt;</span>
@@ -222,7 +224,7 @@ title.textContent = "标题已由 JS 修改";</code></pre>
     </div>
 
     <h2 id="separation">5.6 关注点分离：HTML 篇的总纲</h2>
-    <p>回头看这五章，有一条暗线：<b>HTML 从头到尾只回答"这是什么"，从不回答"长什么样"。</b></p>
+    <p>回头看这五章，有一条暗线：<b>HTML 主要负责回答"这是什么"，外观通常交给 CSS。</b>少数表现性属性（如 <code>width</code>、<code>rows</code>）和浏览器默认样式仍然存在，但不应把它们当成布局手段。</p>
     <ul>
       <li>h1~h6 是层级，不是字号；strong 是重要，不是加粗；table 是数据关系，不是边框</li>
       <li>想改颜色、字号、间距、布局？那全是 CSS 的管辖范围</li>
@@ -281,15 +283,15 @@ theta = np.mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/p
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
           <div style="border-bottom:1px solid #e5e7eb; padding-bottom:6px; margin-bottom:8px;">
-            <b>工具箱</b>　<a href="#">软件</a> <a href="#">笔记</a>
+            <b>工具箱</b>　<span style="color:var(--brand);">软件</span> <span style="color:var(--brand);">笔记</span>
           </div>
-          <h2 style="margin:6px 0 2px; padding:0; font-size:17px;">软件</h2>
+          <h2 role="presentation" style="margin:6px 0 2px; padding:0; font-size:17px;">软件</h2>
           <ul style="margin:4px 0;">
             <li>R <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">4.4</span></li>
             <li>Python <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">3.13</span></li>
             <li>MATLAB <span style="background:#eff6ff; color:#2563eb; border-radius:4px; padding:0 6px; font-size:12px;">R2024b</span></li>
           </ul>
-          <h2 style="margin:10px 0 2px; padding:0; font-size:17px;">bootstrap 速记</h2>
+          <h2 role="presentation" style="margin:10px 0 2px; padding:0; font-size:17px;">bootstrap 速记</h2>
           <p style="margin:4px 0;">有放回重抽样，B 次取分位数。</p>
           <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:6px 0;">x = np.random.choice(data, n)
 theta = np.mean(x)</pre>

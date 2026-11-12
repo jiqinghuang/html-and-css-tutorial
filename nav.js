@@ -70,11 +70,45 @@
      给 main 补 id（一页一个 main，加 id 不会与任何现有 id 冲突）。 */
   var main = document.querySelector("main.content");
   if (main && !main.id) main.id = "content";
+  // main 默认不可聚焦；加 tabindex=-1 后，跳转链接才能真正把焦点送进正文，
+  // 而不是只滚动页面（Safari/VoiceOver 等组合尤其需要）。
+  if (main) main.setAttribute("tabindex", "-1");
   var skip = document.createElement("a");
   skip.className = "skip-link";
   skip.href = "#content";
   skip.textContent = "跳到正文";
+  skip.addEventListener("click", function () {
+    if (main) main.focus({ preventScroll: true });
+  });
   document.body.insertBefore(skip, document.body.firstChild);
+
+  /* 打印前把折叠的参考答案全部展开，打印后恢复原状。
+     只靠打印 CSS 给子元素设 display:block 不能可靠地改变 details 的 open 状态。 */
+  var printDetails = document.querySelectorAll("details");
+  var printOpenState = [];
+  window.addEventListener("beforeprint", function () {
+    printOpenState = [];
+    for (var d = 0; d < printDetails.length; d++) {
+      printOpenState.push(printDetails[d].open);
+      printDetails[d].open = true;
+    }
+  });
+  window.addEventListener("afterprint", function () {
+    for (var d = 0; d < printDetails.length; d++) {
+      printDetails[d].open = !!printOpenState[d];
+    }
+  });
+
+  /* 给宽表格提供横向滚动容器：窄屏时表格自己滚动，而不是把整页撑出横向滚动条。 */
+  var docTables = document.querySelectorAll("table.doc");
+  for (var ti = 0; ti < docTables.length; ti++) {
+    var table = docTables[ti];
+    if (table.parentNode && table.parentNode.classList.contains("table-wrap")) continue;
+    var tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap";
+    table.parentNode.insertBefore(tableWrap, table);
+    tableWrap.appendChild(table);
+  }
 
   /* ==================== 1) 顶部导航（两层式） ====================
      第一行：logo + 分组入口（首页/HTML篇/CSS篇/JS过渡/工具/附录），
@@ -179,6 +213,14 @@
   /* ==================== 3) 代码块的一键复制（所有 pre，不只是答案块） ====================
      按钮包在 pre 外面的 .code-wrap 里（而非 pre 内部）：读屏器读代码时不会读出按钮，
      视觉位置不变（右上角），复制时只取 code 内容。 */
+  /* 复制结果用独立的 live region 播报；只改按钮文字时，aria-label 会盖住可见文字，
+     读屏器可能仍读“复制这段代码”。 */
+  var copyStatus = document.createElement("div");
+  copyStatus.className = "sr-only";
+  copyStatus.setAttribute("aria-live", "polite");
+  copyStatus.setAttribute("aria-atomic", "true");
+  document.body.appendChild(copyStatus);
+
   function fallbackCopy(text) {
     // file:// 等场景没有 clipboard API 时的降级方案：隐藏 textarea + execCommand
     var ta = document.createElement("textarea");
@@ -209,20 +251,26 @@
         var reset = function () {
           setTimeout(function () {
             btn.textContent = "复制";
+            btn.setAttribute("aria-label", "复制这段代码");
             btn.classList.remove("copied");
             btn.classList.remove("copy-failed");
+            copyStatus.textContent = "";
           }, 1600);
         };
         var done = function () {
           btn.textContent = "已复制 ✓";
+          btn.setAttribute("aria-label", "已复制这段代码");
           btn.classList.add("copied");
           btn.classList.remove("copy-failed");
+          copyStatus.textContent = "代码已复制到剪贴板";
           reset();
         };
         var failed = function () {
           btn.textContent = "复制失败";
+          btn.setAttribute("aria-label", "复制失败，请手动选择代码");
           btn.classList.add("copy-failed");
           btn.classList.remove("copied");
+          copyStatus.textContent = "复制失败，请手动选择代码";
           reset();
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {

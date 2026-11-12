@@ -64,10 +64,10 @@
     <h2 id="tracks">5.2 定义轨道：grid-template-columns 与 fr 单位</h2>
     <p>核心属性 <code>grid-template-columns</code> 用一组长度值描述每一列多宽。<code>fr</code>（fraction，份）是 Grid 专属单位：<b>按比例瓜分剩余空间</b>。</p>
 
-    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 1fr 1fr 1fr</code>（三等分）</p>
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 1fr 1fr 1fr</code>（三等分；6 个项目自然排成 2 行）</p>
     <div class="gd" style="grid-template-columns:1fr 1fr 1fr;">
       <span class="cell">1fr</span><span class="cell">1fr</span><span class="cell">1fr</span>
-      <span class="cell light">放不下自动换行</span><span class="cell light">…</span><span class="cell light">…</span>
+      <span class="cell light">第 4 个自动排到第二行</span><span class="cell light">…</span><span class="cell light">…</span>
     </div>
 
     <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 200px 1fr 2fr</code>（固定 + 弹性混排：经典侧栏布局，右栏是中间的两倍）</p>
@@ -78,8 +78,8 @@
     <p style="font-size:13.5px; margin:8px 0 2px;">行高同理：<code>grid-template-rows: 60px auto</code>（第一行 60px，第二行自适应内容）；间距还是 <code>gap</code>。</p>
 
     <div class="analogy">
-      fr 和 flex-grow 是同一个思想的两种写法：Grid 的 <code>1fr 1fr 2fr</code> 等价于 Flex 的
-      <code>flex:1 flex:1 flex:2</code>——前提是简写 <code>flex:1</code> 把 flex-basis 设为 0，
+      fr 和 flex-grow 是同一个思想的两种写法：Grid 的 <code>1fr 1fr 2fr</code> 近似等价于三个 Flex 子项分别写
+      <code>flex:1</code>、<code>flex:1</code>、<code>flex:2</code>——前提是三个子项的 padding/border 相同，且简写 <code>flex:1</code> 把 flex-basis 设为 0，
       两者都是"把整条宽度按比例切"；若 basis 是内容宽（auto），flex-grow 只分剩余空间，就不等价了
       （见 CSS 4 章练习 3 的备注）。
       另一个区别是 Grid 在<b>容器上</b>一次定义所有轨道，Flex 要逐个写在子项上——二维场景下 Grid 的写法清爽得多。
@@ -87,7 +87,7 @@
 
     <div class="quiz">
       <div class="quiz-title">练习 1 · 定义你的第一个网格</div>
-      <p>做一个 2 行 3 列的网格：六张"方法卡"（OLS、Ridge、LASSO、PCR、PLS、GLS），第一行三张、第二行三张自动换行。列宽三等分，gap 10px，卡片绿底白字圆角居中。缩窄窗口后记录：什么时候开始换行？</p>
+      <p>做一个 2 行 3 列的网格：六张"方法卡"（OLS、Ridge、LASSO、PCR、PLS、GLS），第一行三张、第二行三张自动排布。列宽三等分，gap 10px，卡片绿底白字圆角居中。缩窄窗口后记录：列数会变吗？卡片内容什么时候开始拥挤或换行？（提示：固定三列不会自动减少列数；若希望按宽度换列，应改用 <code>repeat(auto-fit, minmax(160px, 1fr))</code>。）</p>
       <p class="ans-note"><b>验收：</b>网格容器使用 <code>display:grid</code> 和 <code>gap</code>；六张卡都是直接子元素；不能用六个手写的 margin 模拟列间距。</p>
       <details class="ans"><summary>参考答案</summary>
 <pre><code><span class="tag">&lt;style&gt;</span>
@@ -140,7 +140,7 @@
 
     <div class="analogy">
       拆解这行的参数语义：<code>minmax(160px, 1fr)</code> = 列宽下限 160px、上限平分；<code>auto-fill</code> = 尽量多放列。
-      如果希望空轨道也被折叠、让已有卡片尽量拉宽，可以比较 <code>auto-fit</code>；初学阶段先掌握“最小宽度 + 自动换列”的组合即可。像 NumPy 的 <code>linspace</code> 反过来用：给定区间和最小步长，自动算点数。
+      如果希望空轨道也被折叠、让已有卡片尽量拉宽，可以比较 <code>auto-fit</code>；初学阶段先掌握“最小宽度 + 自动换列”的组合即可。像 NumPy 的 <code>arange</code>：给定起点、终点和步长，自动算有多少个点。
     </div>
 
     <h2 id="span">5.4 跨行跨列：打破网格的格子</h2>
@@ -166,7 +166,7 @@
     <span class="tag">grid-template-columns</span>: 200px 1fr;
     <span class="tag">gap</span>: 8px;
   }
-  <span class="attr">.hd</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">background</span>: #dbeafe; <span class="tag">padding</span>: 14px; }
+  <span class="attr">.hd</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">height</span>: 50px; <span class="tag">box-sizing</span>: border-box; <span class="tag">background</span>: #dbeafe; <span class="tag">padding</span>: 0 14px; <span class="tag">display</span>: flex; <span class="tag">align-items</span>: center; }
   <span class="attr">.sd</span> { <span class="tag">background</span>: #dcfce7; <span class="tag">padding</span>: 14px; }
   <span class="attr">.mn</span> { <span class="tag">background</span>: #fef9c3; <span class="tag">padding</span>: 14px; <span class="tag">min-height</span>: 80px; }
   <span class="attr">.ft</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">background</span>: #fee2e2; <span class="tag">padding</span>: 14px; }
@@ -181,8 +181,8 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:120px 1fr; gap:8px; font-size:13px;">
-            <div style="grid-column:1/-1; background:#dbeafe; padding:10px;">header</div>
+          <div style="display:grid; grid-template-columns:200px 1fr; gap:8px; font-size:13px;">
+            <div style="grid-column:1/-1; height:50px; box-sizing:border-box; background:#dbeafe; padding:0 10px; display:flex; align-items:center;">header</div>
             <div style="background:#dcfce7; padding:10px;">侧栏</div>
             <div style="background:#fef9c3; padding:10px; min-height:50px;">主内容</div>
             <div style="grid-column:1/-1; background:#fee2e2; padding:10px;">footer</div>
@@ -194,10 +194,11 @@
 
     <h2 id="units">5.5 CSS 单位：px 之外的弹性世界</h2>
     <table class="doc">
-      <tr><th>单位</th><th>基准</th><th>典型用途</th><th>例子</th></tr>
+      <caption>CSS 常用单位及基准</caption>
+      <tr><th scope="col">单位</th><th scope="col">基准</th><th scope="col">典型用途</th><th scope="col">例子</th></tr>
       <tr><td><code>px</code></td><td>固定像素</td><td>边框、小间距、精确尺寸</td><td>border: 1px</td></tr>
-      <tr><td><code>%</code></td><td>父元素对应尺寸</td><td>宽度占父容器比例</td><td>width: 50%</td></tr>
-      <tr><td><code>em</code></td><td>当前元素的字号</td><td>想跟字号联动的间距</td><td>padding: 0.5em</td></tr>
+      <tr><td><code>%</code></td><td>包含块的宽度/高度</td><td>宽度占包含块比例</td><td>width: 50%</td></tr>
+      <tr><td><code>em</code></td><td>当前元素字号（<code>font-size</code> 时相对父元素）</td><td>想跟字号联动的间距</td><td>padding: 0.5em</td></tr>
       <tr><td><code>rem</code></td><td><b>根元素</b>（html）字号，默认 16px</td><td><b>字号/间距的首选</b></td><td>font-size: 1.2rem</td></tr>
       <tr><td><code>vw</code> / <code>vh</code></td><td>视口宽/高的 1%</td><td>视口相关尺寸</td><td>min-height: 100vh</td></tr>
     </table>
@@ -221,14 +222,15 @@
     </div>
 
     <div class="warn">
-      em 相对"当前元素计算后的字号"，<b>嵌套时会层层放大</b>（父 1.2em、子 1.2em → 孙辈 1.44 倍），容易失控。
+      em 用在 <code>font-size</code> 时相对父元素计算后的字号，用在 padding/margin/width 等属性时相对当前元素字号；font-size 嵌套时会<b>层层放大</b>（父 1.2em、子 1.2em → 孙辈 1.44 倍），容易失控。
       rem 相对根字号；只要根字号策略稳定，它通常更容易预测。<b>新人建议：字号和间距优先考虑 rem，px 留给边框和小细节，% 和 fr 做宽度比例。</b>
-      rem 还有个隐藏福利：用户改了浏览器默认字号（无障碍需求），全站 rem 会跟着缩放，px 不会。移动端使用 <code>vh</code> 时要留意浏览器地址栏造成的可视区域变化，内容区通常用 <code>min-height</code> 比强行固定 <code>height</code> 更稳妥。
+      rem 还有个隐藏福利：用户改了浏览器默认字号（无障碍需求），全站 rem 会跟着缩放，px 不会。移动端使用 <code>vh</code> 时要留意浏览器地址栏造成的可视区域变化，内容区通常用 <code>min-height</code> 比强行固定 <code>height</code> 更稳妥；现代可用 <code>100dvh</code>/<code>100svh</code>，并保留 <code>100vh</code> 作为兜底。
     </div>
 
     <h2 id="flex-vs-grid">5.6 Flex 还是 Grid？</h2>
     <table class="doc">
-      <tr><th>场景</th><th>选谁</th></tr>
+      <caption>Flex 与 Grid 的适用场景</caption>
+      <tr><th scope="col">场景</th><th scope="col">选谁</th></tr>
       <tr><td>导航栏、工具条、一组按钮（一维排列）</td><td>Flex</td></tr>
       <tr><td>整体页面骨架（头/侧栏/主区/脚，二维）</td><td>Grid</td></tr>
       <tr><td>卡片列表本身（几行几列）</td><td>Grid</td></tr>
@@ -271,13 +273,15 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px;">
             <div style="grid-column:span 2; background:#eff6ff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;">
               <div style="font-size:1.5rem; font-weight:700;">0.003</div><div style="font-size:0.85rem; color:#6b7280;">今日 p 值（主推）</div>
             </div>
             <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">30</div><div style="font-size:0.85rem; color:#6b7280;">样本量</div></div>
             <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">0.92</div><div style="font-size:0.85rem; color:#6b7280;">功效</div></div>
             <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">12.8</div><div style="font-size:0.85rem; color:#6b7280;">均值</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">1.1</div><div style="font-size:0.85rem; color:#6b7280;">标准差</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">95%</div><div style="font-size:0.85rem; color:#6b7280;">置信水平</div></div>
           </div>
           <p class="ans-note">这就是数据仪表盘的标准骨架——你以后做 Agent 监控页、实验看板，都是这个结构的变体。</p>
         </div>

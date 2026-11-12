@@ -57,9 +57,9 @@
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
         <div style="font-weight:700; margin:4px 0; font-size:24px;">第一章 绪论</div>
-        <h2 style="margin:4px 0; font-size:20px; padding:0;">1.1 研究背景</h2>
-        <h3 style="margin:4px 0;">1.1.1 国内现状</h3>
-        <h4 style="margin:4px 0;">更小的标题</h4>
+        <h2 role="presentation" style="margin:4px 0; font-size:20px; padding:0;">1.1 研究背景</h2>
+        <h3 role="presentation" style="margin:4px 0;">1.1.1 国内现状</h3>
+        <h4 role="presentation" style="margin:4px 0;">更小的标题</h4>
       </div>
     </div>
 
@@ -115,7 +115,7 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h2 style="margin:4px 0; padding:0; font-size:20px;">2.1 中心极限定理</h2>
+          <h2 role="presentation" style="margin:4px 0; padding:0; font-size:20px;">2.1 中心极限定理</h2>
           <p style="margin:8px 0;">大量独立同分布随机变量的均值，在样本量趋于无穷时近似服从正态分布，无论原始分布是什么形状。</p>
           <p style="margin:8px 0;">它解释了为什么正态分布在自然界无处不在，<br>也是假设检验和置信区间的理论地基。</p>
           <p class="ans-note">注意：br 换行后两行挨得很近（仍是同一段落），而两个 p 之间有明显间距。这就是"换行"与"分段"的区别。</p>
@@ -126,11 +126,12 @@
     <h2 id="emphasis">2.3 强调与引用</h2>
     <p>四个常用小标签，两两一组：</p>
     <table class="doc">
-      <tr><th>标签</th><th>默认外观</th><th>语义</th><th>场景</th></tr>
+      <caption>四个文本标签的语义与场景</caption>
+      <tr><th scope="col">标签</th><th scope="col">默认外观</th><th scope="col">语义</th><th scope="col">场景</th></tr>
       <tr><td><code>&lt;strong&gt;</code></td><td>加粗</td><td><b>内容重要</b>（警告、关键结论）</td><td>"p 值必须小于 0.05"</td></tr>
       <tr><td><code>&lt;em&gt;</code></td><td>斜体</td><td><b>语气强调</b>（重读的词）</td><td>"这不是效应大小"</td></tr>
-      <tr><td><code>&lt;b&gt;</code></td><td>加粗</td><td>无语义，纯粹视觉加粗</td><td>关键词、产品名</td></tr>
-      <tr><td><code>&lt;i&gt;</code></td><td>斜体</td><td>无语义，纯粹视觉斜体</td><td>外文术语、船名</td></tr>
+      <tr><td><code>&lt;b&gt;</code></td><td>加粗</td><td>不表示重要性；用于引起注意的词</td><td>关键词、产品名</td></tr>
+      <tr><td><code>&lt;i&gt;</code></td><td>斜体</td><td>不表示强调；用于外语词、术语、船名等另一种语气/语域</td><td>外文术语、船名</td></tr>
     </table>
 
     <div class="demo-pair">
@@ -156,7 +157,7 @@
     <p>作为会写代码的人，这两个标签你会天天用：</p>
     <ul>
       <li><code>&lt;code&gt;</code>：行内代码片段，等宽字体显示，如 <code>print(x)</code></li>
-      <li><code>&lt;pre&gt;</code>：预格式文本块，<b>保留源码中的空格和换行</b>（豁免空白折叠规则）——2.2 节规则的唯一例外</li>
+      <li><code>&lt;pre&gt;</code>：预格式文本块，<b>保留源码中的空格和换行</b>（豁免空白折叠规则）——2.2 节规则的常见例外之一；表单里的 <code>&lt;textarea&gt;</code> 也保留换行，CSS 的 <code>white-space</code> 也能改变空白处理</li>
     </ul>
 
     <div class="demo-pair">
@@ -204,7 +205,7 @@ mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</spa
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h3 style="margin:4px 0;">bootstrap 笔记</h3>
+          <h3 role="presentation" style="margin:4px 0;">bootstrap 笔记</h3>
           <p style="margin:8px 0;">核心思想是用样本逼近总体。<strong>重抽样是有放回的</strong>，每次抽 n 个，重复 B 次。</p>
           <blockquote style="margin:8px 0; color:#4b5563;">用数据欺骗自己之前，先确认抽样机制。—— 某位老师</blockquote>
           <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">x &lt;- rnorm(100)
@@ -217,8 +218,9 @@ mean(x)</pre>
     <p>链接（<code>&lt;a&gt;</code>，anchor）是"超文本"的本体。四种用法逐个看：</p>
 
     <table class="doc">
-      <tr><th>用法</th><th>href 写法</th><th>例子</th></tr>
-      <tr><td>外部网站</td><td>完整 URL（必须带 https://）</td><td><code>href="https://developer.mozilla.org"</code></td></tr>
+      <caption>链接的四种用法</caption>
+      <tr><th scope="col">用法</th><th scope="col">href 写法</th><th scope="col">例子</th></tr>
+      <tr><td>外部网站</td><td>完整 URL（推荐带 https://）</td><td><code>href="https://developer.mozilla.org"</code></td></tr>
       <tr><td>站内页面</td><td>相对路径</td><td><code>href="html3.html"</code>、<code>href="../index.html"</code></td></tr>
       <tr><td>页内锚点</td><td><code>#</code> + 目标元素的 id</td><td><code>href="#images"</code> 跳到本页 id="images" 处</td></tr>
       <tr><td>其他协议</td><td>mailto: / tel:</td><td><code>href="mailto:a@b.com"</code> 唤起邮件客户端</td></tr>
@@ -238,7 +240,7 @@ mean(x)</pre>
 <span class="c">&lt;!-- 页内跳转：本教程侧边目录全是锚点链接 --&gt;</span>
 <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"#images"</span><span class="tag">&gt;</span>跳到 2.6 图片<span class="tag">&lt;/a&gt;</span>
 
-<span class="c">&lt;!-- 链接里可以包任何内容，比如包一个按钮样式的 div --&gt;</span>
+<span class="c">&lt;!-- 链接里可以包普通内容，但不能包另一个 a/button/input 等交互控件 --&gt;</span>
 <span class="tag">&lt;a</span> <span class="attr">href=</span><span class="str">"playground.html"</span><span class="tag">&gt;</span>
   <span class="tag">&lt;strong&gt;</span>去练习场<span class="tag">&lt;/strong&gt;</span>
 <span class="tag">&lt;/a&gt;</span></code></pre>
@@ -275,7 +277,7 @@ mean(x)</pre>
 
 <span class="c">&lt;!-- 离线优先：使用同目录的本地图片 --&gt;</span>
 <span class="tag">&lt;img</span> <span class="attr">src=</span><span class="str">"figure1.png"</span>
-     <span class="attr">alt=</span><span class="str">"占位图"</span><span class="tag">&gt;</span></code></pre>
+     <span class="attr">alt=</span><span class="str">"图 1：标准正态分布密度曲线示意"</span><span class="tag">&gt;</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
@@ -285,10 +287,11 @@ mean(x)</pre>
     </div>
 
     <table class="doc">
-      <tr><th>属性</th><th>作用</th><th>备注</th></tr>
+      <caption>img 的常用属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">作用</th><th scope="col">备注</th></tr>
       <tr><td><code>src</code></td><td>图片地址（相对路径或 URL）</td><td>路径规则和链接 href 一样</td></tr>
-      <tr><td><code>alt</code></td><td>替代文字</td><td>图挂了显示它；屏幕阅读器读它。<b>永远要写</b></td></tr>
-      <tr><td><code>width</code> / <code>height</code></td><td>显示尺寸</td><td>只写一个会等比缩放；两个都写可能拉伸变形</td></tr>
+      <tr><td><code>alt</code></td><td>替代文字</td><td>图挂了显示它；屏幕阅读器读它。内容图写描述，装饰图写 <code>alt=""</code>（属性不能省略）</td></tr>
+      <tr><td><code>width</code> / <code>height</code></td><td>显示尺寸</td><td>只写一个会等比缩放；两个都写可能拉伸变形；同时写固有尺寸还能预留版面、减少布局跳动</td></tr>
     </table>
     <p>常见格式：照片用 <b>JPG</b>，图标/截图要透明底用 <b>PNG</b>，矢量图用 <b>SVG</b>（无限放大不糊，前端最爱），动图用 <b>GIF/WebP</b>。</p>
 
@@ -314,7 +317,7 @@ mean(x)</pre>
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h4 style="margin:4px 0;">参考资料</h4>
+          <div role="presentation" style="font-weight:700; margin:4px 0; font-size:16px;">参考资料</div>
           <p style="margin:8px 0;">数据处理我用 <a href="https://pandas.pydata.org" target="_blank" rel="noopener noreferrer">pandas</a>，统计分析回 <a href="https://www.r-project.org">R 官网</a> 查包文档。</p>
           <span style="display:inline-block; width:200px; height:80px; line-height:80px; background:#e2e8f0; color:#64748b; text-align:center; font-size:13px; border-radius:4px;">figure1</span>
           <p class="ans-note">检查点：外链一个开新窗口一个不开；img 是空标签没有 &lt;/img&gt;；alt 已写。</p>
@@ -352,10 +355,10 @@ posterior /= posterior.sum()  # 归一化<span class="tag">&lt;/code&gt;</span><
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
           <div style="font-weight:700; margin:0 0 6px; font-size:22px;">贝叶斯定理</div>
-          <h2 style="margin:8px 0 4px; padding:0; font-size:18px;">定理陈述</h2>
+          <h2 role="presentation" style="margin:8px 0 4px; padding:0; font-size:18px;">定理陈述</h2>
           <p style="margin:6px 0;">后验概率正比于 <strong>似然 × 先验</strong>。归一化常数是 <em>证据（evidence）</em>，通常难以解析计算。</p>
           <blockquote style="margin:8px 0; color:#4b5563;">概率并不存在。—— Bruno de Finetti</blockquote>
-          <h2 style="margin:8px 0 4px; padding:0; font-size:18px;">代码示例</h2>
+          <h2 role="presentation" style="margin:8px 0 4px; padding:0; font-size:18px;">代码示例</h2>
           <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">posterior = likelihood * prior
 posterior /= posterior.sum()  # 归一化</pre>
           <p style="margin:6px 0;"><a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" rel="noopener noreferrer">Wikipedia 词条</a> ｜ <a href="#top">回到顶部</a></p>
@@ -368,11 +371,11 @@ posterior /= posterior.sum()  # 归一化</pre>
     <div class="quiz">
       <div class="quiz-title">自测（先自己答，再点开看答案）</div>
       <ol>
-      <li>一页能写几个 <code>h1</code>？标题层级有什么用？<details class="ans"><summary>看答案</summary><p>1 个。标题层级就是文档大纲，读屏器靠它导航（回看 2.1）。</p></details></li>
+      <li>一页能写几个 <code>h1</code>？标题层级有什么用？<details class="ans"><summary>看答案</summary><p>本教程规定 1 个；规范上可以多个，但会削弱大纲。标题层级就是文档大纲，读屏器靠它导航（回看 2.1）。</p></details></li>
       <li>源码里 10 个空格加 3 个换行，渲染出来是什么？<details class="ans"><summary>看答案</summary><p>1 个空格。空白会折叠；换行用 br，分段用 p（回看 2.2）。</p></details></li>
-      <li><code>strong</code> 和 <code>b</code> 显示一样，选哪个？为什么？<details class="ans"><summary>看答案</summary><p>strong。它有“强调”语义，b 只有样子（回看 2.3）。</p></details></li>
+      <li><code>strong</code> 和 <code>b</code> 显示一样，选哪个？为什么？<details class="ans"><summary>看答案</summary><p>strong。它表示内容重要/强调；b 只表示引起注意，不表示重要性（回看 2.3）。</p></details></li>
       <li>贴代码行内用 <code>code</code> 还是 <code>pre</code>？多行代码块呢？<details class="ans"><summary>看答案</summary><p>行内用 code；多行用 pre 包 code，保留换行和缩进（回看 2.4）。</p></details></li>
-      <li><code>target="_blank"</code> 必须配什么属性？为什么？<details class="ans"><summary>看答案</summary><p><code>rel="noopener noreferrer"</code>，防止新页面拿到原页面的控制能力（回看 2.5）。</p></details></li>
+      <li><code>target="_blank"</code> 通常配什么属性？为什么？<details class="ans"><summary>看答案</summary><p>推荐同时写 <code>rel="noopener noreferrer"</code>，防止新页面拿到原页面的控制能力（回看 2.5）。</p></details></li>
       <li><code>img</code> 的 <code>alt</code> 什么时候可以空着？<details class="ans"><summary>看答案</summary><p>纯装饰图 <code>alt=""</code>；内容图必须写清内容或功能（回看 2.6）。</p></details></li>
       </ol>
     </div>

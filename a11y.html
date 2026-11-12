@@ -55,7 +55,8 @@
     <h2 id="why">1 · 为什么要做 a11y</h2>
     <p>四个很现实的理由，按"利他 → 利己"排列：</p>
     <table class="doc">
-      <tr><th>理由</th><th>说明</th></tr>
+      <caption>为什么要做 a11y（四个理由）</caption>
+      <tr><th scope="col">理由</th><th scope="col">说明</th></tr>
       <tr><td>① 让残障用户能用</td><td>视障用户靠屏幕阅读器把页面"读"出来；运动障碍用户可能只用键盘、无法用鼠标。</td></tr>
       <tr><td>② 搜索引擎也需要文本线索</td><td>搜索引擎无法像人一样直接理解图片内容，<code>alt</code>、周围文字和页面结构都会提供线索。做好 a11y 通常有助于 SEO，但不保证排名提升。</td></tr>
       <tr><td>③ 键盘党与移动端</td><td>高级用户爱用 <kbd>Tab</kbd> 跳转；手机上没有 hover，得靠 tap/focus。</td></tr>
@@ -115,11 +116,13 @@
 <span class="c">/* 永远不要无差别地 outline:none */</span></code></pre>
     <div class="analogy"><code>:focus-visible</code> ≈ "只有键盘来的焦点才高亮"。鼠标点击按钮时焦点也在，但鼠标用户看得见鼠标，不需要轮廓；键盘用户看不见光标，必须靠轮廓定位。这个伪类精准区分了两种来源。</div>
     <p>需要让非聚焦元素（如 <code>div</code>）也能 Tab 到时，加 <code>tabindex="0"</code>；要把它移出 Tab 链，加 <code>tabindex="-1"</code>。但优先用原生可聚焦标签，少用 <code>tabindex</code>。</p>
+    <p>表单里成组的单选/复选框还应放进 <code>&lt;fieldset&gt;</code>，并用 <code>&lt;legend&gt;</code> 给整组命名；只给每个选项套 <code>&lt;label&gt;</code>，读屏器仍不知道这一组在问什么。</p>
 
     <h2 id="aria">5 · ARIA：补语义的标签</h2>
     <p>当原生语义标签不足以表达时，用 ARIA 属性补充。最常用的几个：</p>
     <table class="doc">
-      <tr><th>属性</th><th>作用</th><th>典型场景</th></tr>
+      <caption>常用 ARIA 属性</caption>
+      <tr><th scope="col">属性</th><th scope="col">作用</th><th scope="col">典型场景</th></tr>
       <tr><td><code>aria-label</code></td><td>给元素一个读屏器朗读的名字</td><td>图标按钮无文字：<code>&lt;button aria-label="关闭"&gt;✕&lt;/button&gt;</code></td></tr>
       <tr><td><code>aria-describedby</code></td><td>指向一段说明文字的 id</td><td>输入框旁有提示时，关联给读屏器</td></tr>
       <tr><td><code>role</code></td><td>声明元素的角色</td><td>不得已用 div 模拟控件时（尽量少用）</td></tr>
@@ -130,16 +133,16 @@
     <p>文字与背景的颜色对比度不够，弱视用户、强光下的手机用户就看不清。WCAG AA 标准要求：</p>
     <ul>
       <li>正文（小字）对比度 ≥ <b>4.5:1</b></li>
-      <li>大字（18px+ 或 14px+ 粗体）≥ <b>3:1</b></li>
+      <li>大字（18pt/24px 及以上，或 14pt/18.66px 及以上粗体）≥ <b>3:1</b></li>
     </ul>
     <div class="demo-pair">
       <div class="demo-view">
-        <div class="demo-label">❌ 对比度 2.3:1（不达标）</div>
+        <div class="demo-label">❌ 对比度 2.54:1 / 1.90:1（不达标）</div>
         <p style="color:#9ca3af; background:#fff; margin:8px 0; padding:8px;">浅灰字配白底——看着费劲</p>
         <p style="color:#fca5a5; background:#fff; margin:8px 0; padding:8px;">浅红字配白底——更费劲</p>
       </div>
       <div class="demo-view">
-        <div class="demo-label">✅ 对比度 7+:1（达标）</div>
+        <div class="demo-label">✅ 对比度 5.17:1 及以上（AA 达标）</div>
         <p style="color:#1f2937; background:#fff; margin:8px 0; padding:8px;">深灰字配白底——清晰</p>
         <p style="color:#fff; background:#2563eb; margin:8px 0; padding:8px;">白字配蓝底——清晰</p>
       </div>
@@ -151,7 +154,7 @@
       每次写完页面，过一遍这 6 条：<br>
       □ 所有 <code>&lt;img&gt;</code> 都有 <code>alt</code>（信息图写描述、装饰图写空）<br>
       □ 用 <code>&lt;button&gt;</code>/<code>&lt;a&gt;</code> 而非 <code>&lt;div onclick&gt;</code> 做交互<br>
-      □ 表单控件都有关联的 <code>&lt;label&gt;</code><br>
+      □ 表单控件都有关联的 <code>&lt;label&gt;</code>；成组控件用 <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> 命名<br>
       □ 只用 <code>:focus-visible</code> 调轮廓，不无差别 <code>outline:none</code><br>
       □ 标题用 <code>h1→h6</code> 层级递进，不跳级<br>
       □ 正文对比度 ≥ 4.5:1（用 DevTools 取色器验）

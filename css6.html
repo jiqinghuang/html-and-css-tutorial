@@ -7,6 +7,39 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="description" content="CSS 篇收官：颜值三件套 + 适配手机 + 让页面动起来 + 用变量管理主题。">
+  <style>
+    .hover-demo {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 24px; cursor: pointer;
+      transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .hover-demo:hover,
+    .hover-demo:focus-visible {
+      background: #1e40af;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+    }
+    @keyframes breathe {
+      0% { opacity: 1; }
+      50% { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+    .loading-demo {
+      display: inline-block; width: 16px; height: 16px;
+      border-radius: 50%; background: #6b7280;
+      animation: breathe 1s infinite;
+    }
+    .work-demo {
+      background: #2563eb; color: #fff; border: none; border-radius: 6px;
+      padding: 8px 20px; cursor: pointer;
+      transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .work-demo:hover,
+    .work-demo:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.35);
+    }
+  </style>
 </head>
 <body>
 
@@ -24,7 +57,7 @@
 <div class="layout">
   <aside class="sidenav">
     <div class="side-title">本章目录</div>
-    <a href="#color">6.1 颜色四种写法</a>
+    <a href="#color">6.1 颜色五种写法</a>
     <a href="#font">6.2 字体与文本</a>
     <a href="#card">6.3 卡片四件套</a>
     <a href="#media">6.4 媒体查询</a>
@@ -48,7 +81,7 @@
       </ul>
     </div>
 
-    <h2 id="color">6.1 颜色的四种写法</h2>
+    <h2 id="color">6.1 颜色的五种写法</h2>
     <div class="demo-pair">
       <div class="demo-code">
         <div class="demo-label">源码</div>
@@ -84,7 +117,9 @@
 <span class="attr">h1</span> {
   <span class="tag">text-align</span>: center;        <span class="c">/* 水平对齐 */</span>
   <span class="tag">letter-spacing</span>: 2px;       <span class="c">/* 字间距 */</span>
-  <span class="tag">text-decoration</span>: none;     <span class="c">/* 下划线；链接默认有，可去掉 */</span>
+}
+<span class="attr">a</span> {
+  <span class="tag">text-decoration</span>: none;     <span class="c">/* 链接默认有下划线，可按设计去掉 */</span>
 }</code></pre>
     <div class="keypoint">
       <code>font-family</code> 末尾的族名（<code>sans-serif</code> 无衬线 / <code>serif</code> 衬线 / <code>monospace</code> 等宽）是兜底层，必须写——
@@ -228,12 +263,8 @@
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果（把鼠标放上去）</div>
-        <button style="background:#2563eb; color:#fff; border:none; border-radius:8px; padding:10px 24px; cursor:pointer; transition:background-color 0.3s, transform 0.3s, box-shadow 0.3s;"
-          onmouseover="this.style.background='#1e40af'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(37,99,235,0.3)';"
-          onmouseout="this.style.background='#2563eb'; this.style.transform='none'; this.style.boxShadow='none';">
-          悬停我
-        </button>
-        <p style="font-size:13px; color:#64748b;">真实项目里 hover 效果纯 CSS 完成；此处为教程内嵌演示借了一点 JS。</p>
+        <button class="hover-demo">悬停我</button>
+        <p style="font-size:13px; color:#64748b;">真实项目里 hover/focus 效果纯 CSS 完成；这段演示没有使用 JavaScript。</p>
       </div>
     </div>
     <p><code>transform</code> 常用函数：<code>translateX/Y</code>（平移）、<code>scale</code>（缩放）、<code>rotate</code>（旋转）。
@@ -250,7 +281,7 @@
 }</code></pre>
     <div class="demo">
       <span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:#16a34a; animation:pulse-demo 1.5s infinite;"></span>
-      <span style="font-size:14px;">← "正在录入…"的呼吸绿点（如果它没动，是你的浏览器对嵌套动画做了限制，到练习场里试）</span>
+      <span style="font-size:14px;">← "正在录入…"的呼吸绿点（如果它没动，先检查系统的“减少动态效果”设置或样式覆盖，再到练习场里试）</span>
       <style>
         @keyframes pulse-demo {
           0% { transform: scale(1); opacity: 1; }
@@ -262,7 +293,7 @@
     <div class="analogy">
       keyframes 就是<b>插值</b>：你在 0%/50%/100% 处给关键值，浏览器在中间做缓动插值——和样条插值同一思想，只是插的是样式属性。
       选择标准：<code>transition</code> 用于"两个状态之间"（常态↔hover）；<code>animation</code> 用于自主循环或多步编排。持续循环的动效要有理由，并考虑尊重用户的减少动效偏好：
-      <code>@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms; transition-duration: 0.01ms; } }</code>。
+      <code>@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }</code>。
     </div>
 
     <div class="quiz">
@@ -282,13 +313,16 @@
     <span class="tag">background</span>: #6b7280;
     <span class="tag">animation</span>: breathe 1s infinite;
   }
+  <span class="attr">@media</span> (prefers-reduced-motion: reduce) {
+    <span class="attr">.loading-dot</span> { <span class="tag">animation</span>: none; }
+  }
 <span class="tag">&lt;/style&gt;</span>
 
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"loading-dot"</span><span class="tag">&gt;&lt;/div&gt;</span></code></pre>
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <span style="display:inline-block; width:16px; height:16px; border-radius:50%; background:#6b7280; animation:pulse-demo 1s infinite;"></span>
+          <span class="loading-demo"></span>
           <span style="font-size:13px; color:#64748b;">透明度呼吸循环（AI 聊天界面"思考中"的经典样式）</span>
         </div>
       </details>
@@ -303,8 +337,8 @@
 <span class="attr">.card</span> { <span class="tag">border</span>: 1px solid var(--brand, #2563eb); }</code></pre>
     <div class="keypoint">
       这就是编程里的主题配置：改一处 <code>--brand</code>，全站主色跟着变。自定义属性会参与继承，也可以在组件内部重新定义；<code>var(--brand, #2563eb)</code> 中的第二个参数是变量缺失时的回退值。
-      本教程站所有配色都集中在 style.css 开头的 <code>:root</code> 里——欢迎打开改成你喜欢的颜色，看全站换肤。
-      配合 <code>@media (prefers-color-scheme: dark)</code> 还能做暗色模式，一行变量切换全站主题。
+      本教程站的主要主题色集中在 style.css 的 <code>:root</code> 里——欢迎打开改成你喜欢的颜色，看全站换肤。
+      配合 <code>@media (prefers-color-scheme: dark)</code> 覆盖一组变量，并处理少量硬编码颜色，就能做暗色模式。
     </div>
 
     <div class="quiz">
@@ -318,8 +352,8 @@
     <span class="tag">--ink</span>: #374151;
   }
   <span class="attr">.work-card</span> {
-    <span class="tag">width</span>: 300px; <span class="tag">background</span>: #fff;
-    <span class="tag">border-radius</span>: 12px;
+    <span class="tag">width</span>: 300px; <span class="tag">max-width</span>: 100%; <span class="tag">box-sizing</span>: border-box;
+    <span class="tag">background</span>: #fff; <span class="tag">border-radius</span>: 12px;
     <span class="tag">box-shadow</span>: 0 4px 12px rgba(0,0,0,0.08);
     <span class="tag">padding</span>: 16px; <span class="tag">color</span>: var(--ink);
   }
@@ -334,7 +368,8 @@
     <span class="tag">padding</span>: 8px 20px; <span class="tag">cursor</span>: pointer;
     <span class="tag">transition</span>: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
   }
-  <span class="attr">.work-card .detail:hover</span> {
+  <span class="attr">.work-card .detail:hover,
+  .work-card .detail:focus-visible</span> {
     <span class="tag">transform</span>: translateY(-2px);
     <span class="tag">box-shadow</span>: 0 6px 12px rgba(37,99,235,0.35);
   }
@@ -353,9 +388,7 @@
             <div style="background:linear-gradient(135deg,#2563eb,#9333ea); color:#fff; padding:10px; border-radius:8px; font-weight:700;">bootstrap 区间估计</div>
             <p style="margin:10px 0 4px;">用 1000 次重抽样构造 95% 置信区间。</p>
             <p style="margin:4px 0 12px;">与正态近似法对比，偏态下更稳健。</p>
-            <button style="background:#2563eb; color:#fff; border:none; border-radius:6px; padding:8px 20px; cursor:pointer; transition:background-color 0.3s, transform 0.3s, box-shadow 0.3s;"
-              onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 12px rgba(37,99,235,0.35)';"
-              onmouseout="this.style.transform='none'; this.style.boxShadow='none';">详情</button>
+            <button class="work-demo">详情</button>
           </div>
           <p class="ans-note">把鼠标放按钮上试 hover。这张卡用到了：变量、渐变、阴影、圆角、transition、transform——本章全家福。</p>
         </div>
@@ -375,7 +408,7 @@
     <div class="quiz">
       <div class="quiz-title">自测（先自己答，再点开看答案）</div>
       <ol>
-      <li><code>#fff</code> 和 <code>rgb(255,255,255)</code> 都调不了透明度，要用什么？<details class="ans"><summary>看答案</summary><p><code>rgba / hsla</code>（回看 6.1）。</p></details></li>
+      <li><code>#fff</code> 这种 3 位十六进制本身没有 alpha；要带透明度可以怎么写？<details class="ans"><summary>看答案</summary><p>可以用 4/8 位十六进制（如 <code>#fff8</code>、<code>#ffffff80</code>），或用现代 <code>rgb()</code>/<code>hsl()</code> 的斜杠 alpha（如 <code>rgb(255 255 255 / 0.5)</code>）；<code>rgba()/hsla()</code> 仍可用（回看 6.1）。</p></details></li>
       <li><code>font-family</code> 写多个备选字体有什么意义？<details class="ans"><summary>看答案</summary><p>前面的缺失时逐个降级，保证总有字可用（回看 6.2）。</p></details></li>
       <li>卡片颜值四件套是什么？<details class="ans"><summary>看答案</summary><p>背景、边框、圆角、阴影（回看 6.3）。</p></details></li>
       <li>媒体查询的条件写在哪？移动优先用 min 还是 max？<details class="ans"><summary>看答案</summary><p>写在 <code>@media</code> 后括号里；移动优先用 <code>min-width</code>（回看 6.4）。</p></details></li>
