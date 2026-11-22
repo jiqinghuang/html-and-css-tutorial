@@ -14,8 +14,12 @@
   --bg-page: #f8fafc;      /* 页面底色 */
   --bg-card: #ffffff;
   --code-bg: #f1f5f9;      /* 代码块底色 */
-  --code-ink: #0f172a;
   --tip-bg: #eff6ff;       /* 类比框底色（蓝） */
+  --control-line: #64748b; /* 表单/按钮边界：对白底 ≥3:1 */
+  --ok-ink: #15803d;       /* 成功文字：对白底约 5:1 */
+  --warn-ink: #b45309;     /* 警告文字：对白底约 5:1 */
+  --err-ink: #b91c1c;      /* 错误文字：对白底约 6:1 */
+  --ex-border: #bbf7d0;    /* 练习框边框（深色模式单独覆盖） */
   --tip-line: #2563eb;
   --warn-bg: #fff7ed;      /* 注意框底色（橙） */
   --warn-line: #ea580c;
@@ -37,8 +41,7 @@
 /* ---- 全局重置与基础排版 ---- */
 * { box-sizing: border-box; }          /* box-sizing，css3 章重点（盒模型章） */
 
-html { scroll-behavior: smooth; }
-:target { scroll-margin-top: calc(var(--header-h) + 12px); } /* 锚点跳转时避开粘性顶部导航 */
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); } /* 锚点/焦点滚动时避开粘性顶部导航 */
 
 body {
   margin: 0;
@@ -66,7 +69,7 @@ img { max-width: 100%; height: auto; }
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -118,9 +121,10 @@ img { max-width: 100%; height: auto; }
 /* ---- 无障碍：跳到正文链接（nav.js 注入，平时藏在视口外，键盘聚焦时出现） ---- */
 .skip-link {
   position: absolute;
-  top: -48px;
+  top: 0;
   left: 12px;
   z-index: 200;
+  transform: translateY(-100%);
   background: var(--brand);
   color: var(--on-brand);
   padding: 8px 16px;
@@ -128,7 +132,7 @@ img { max-width: 100%; height: auto; }
   text-decoration: none;
   font-weight: 600;
 }
-.skip-link:focus { top: 0; }
+.skip-link:focus { transform: none; }
 
 /* ---- 页面布局：侧边目录 + 内容 ---- */
 .layout {
@@ -194,7 +198,7 @@ table.doc {
   width: 100%;
   margin: 16px 0;
   font-size: 14px;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 table.doc caption {
   caption-side: top;
@@ -351,7 +355,7 @@ pre .str { color: #86efac; }
 /* ---- 嵌入式练习组件（讲完即练） ---- */
 .quiz {
   background: var(--ex-bg);
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--ex-border);
   border-left: 4px solid var(--ex-line);
   border-radius: 8px;
   padding: 14px 18px;
@@ -536,18 +540,6 @@ kbd {
 
 /* ---- 打印：把教程变成能离线带走的 PDF ---- */
 @media print {
-  /* 打印时强制使用浅色变量，否则系统深色模式会把白纸上的正文变成浅色。 */
-  :root {
-    --bg-page: #ffffff;
-    --bg-card: #ffffff;
-    --ink: #111827;
-    --ink-soft: #4b5563;
-    --line: #d1d5db;
-    --code-bg: #f3f4f6;
-    --brand: #1e40af;
-    --brand-dark: #1e3a8a;
-    --on-brand: #ffffff;
-  }
   .topnav, .sidenav, .pager, .copy-btn, .skip-link { display: none; }
   /* 参考答案/效果默认是折叠的，打印时强制展开，否则 PDF 只有题没答案。
      nav.js 还会在 beforeprint 时把所有 details 设为 open，双保险。 */
@@ -587,9 +579,18 @@ kbd {
     border-color: #d1d5db;
   }
   .demo-code .demo-label { color: #4b5563 !important; }
+  .hero { background: #eff6ff !important; color: #111827 !important; }
+  .keypoint { background: #faf5ff !important; border-left-color: #9333ea !important; }
+  .keypoint::before { color: #7e22ce !important; }
+  .stage-now { background: #dcfce7 !important; color: #15803d !important; }
+  .stage-next { background: #e2e8f0 !important; color: #475569 !important; }
+  details.show summary { color: #9333ea !important; }
+  .quiz .quiz-title, .exercise::before { color: #15803d !important; }
+  .warn::before { color: #c2410c !important; }
+  code { color: #be185d !important; }
   table.doc th { background: #f3f4f6 !important; }
   a { color: #1e40af; }
-  pre { white-space: pre-wrap; word-break: break-word; }
+  pre { white-space: pre-wrap; overflow-wrap: break-word; }
   h2, h3 { page-break-after: avoid; }
 }
 
@@ -625,11 +626,17 @@ kbd {
     --ex-line: #4ade80;
     /* 浅色品牌底上改用深色字：白字 / #60a5fa 只有 2.54:1。 */
     --on-brand: #0f172a;
+    --control-line: #94a3b8;
+    --ok-ink: #4ade80;
+    --warn-ink: #fb923c;
+    --err-ink: #f87171;
+    --ex-border: #14532d;
     color-scheme: dark;
   }
+  /* 白底预览块内部的控件仍按浅色主题渲染 */
+  .demo, .demo-view, .ans-view { color-scheme: light; }
   /* 少数硬编码的浅色面翻成深色 */
-  .path-card, .chapter-item, details.ans, details.show, kbd,
-  .pg-toolbar button { background: var(--bg-card); }
+  .path-card, .chapter-item, details.ans, details.show, kbd { background: var(--bg-card); }
   .hero { background: linear-gradient(135deg, #1e3a5f, #3b2f5c); }
   .keypoint { background: #3b2f5c; border-left-color: #a78bfa; }
   .keypoint::before { color: #c4b5fd; }
@@ -655,5 +662,17 @@ kbd {
     --brand: #1e40af !important;
     --brand-dark: #1e3a8a !important;
     --on-brand: #ffffff !important;
+    --control-line: #64748b !important;
+    --ok-ink: #15803d !important;
+    --warn-ink: #b45309 !important;
+    --err-ink: #b91c1c !important;
+    --ex-border: #bbf7d0 !important;
+    --tip-bg: #eff6ff !important;
+    --tip-line: #2563eb !important;
+    --warn-bg: #fff7ed !important;
+    --warn-line: #ea580c !important;
+    --ex-bg: #f0fdf4 !important;
+    --ex-line: #16a34a !important;
+    color-scheme: light !important;
   }
 }

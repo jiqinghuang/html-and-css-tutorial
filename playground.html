@@ -12,29 +12,29 @@
     .pg-editor { display: flex; flex-direction: column; }
     .pg-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .pg-toolbar button {
-      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+      border: 1px solid var(--control-line); background: #fff; color: var(--ink-soft);
       border-radius: 6px; padding: 4px 12px; font-size: 13px; cursor: pointer;
     }
     .pg-toolbar button:hover { border-color: var(--brand); color: var(--brand); }
     #pg-code {
       flex: 1; width: 100%; resize: none;
       font-family: var(--mono); font-size: 13px; line-height: 1.6;
-      border: 1px solid var(--line); border-radius: 8px; padding: 14px;
-      background: #0f172a; color: #e2e8f0; outline: none; tab-size: 2;
+      border: 1px solid var(--control-line); border-radius: 8px; padding: 14px;
+      background: #0f172a; color: #e2e8f0; tab-size: 2;
     }
     #pg-frame { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .pg-tip { font-size: 13px; color: var(--ink-soft); margin: 6px 0 10px; }
     .pg-status { margin-top: 8px; font-size: 12.5px; font-family: var(--mono); min-height: 18px; }
-    .pg-status.ok { color: #16a34a; }
-    .pg-status.warn { color: #d97706; }
-    .pg-status.err { color: #dc2626; }
+    .pg-status.ok { color: var(--ok-ink); }
+    .pg-status.warn { color: var(--warn-ink); }
+    .pg-status.err { color: var(--err-ink); }
     @media (max-width: 900px) { .pg-wrap { grid-template-columns: 1fr; height: auto; } #pg-code { min-height: 320px; } #pg-frame { min-height: 320px; } }
     /* 深色模式：工具条跟随主题；编辑器与预览框保持原样——
        编辑器本就是深色，预览框模拟的是真实浏览器视口（默认白底），刻意不变 */
     @media (prefers-color-scheme: dark) {
       .pg-toolbar button { background: var(--bg-card); }
     }
-    /* 编辑器自带 outline:none，改用边框+光晕表达焦点（键盘可见） */
+    /* 保留全局 :focus-visible 的描边；边框+光晕作为额外提示（forced-colors 下也可见） */
     #pg-code:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--tip-bg); }
   </style>
 </head>
@@ -56,6 +56,7 @@
     <h1 style="font-size:22px; margin-bottom:2px;">练习场</h1>
     <noscript><div class="warn">练习场需要启用 JavaScript 才能实时预览和保存代码；教程正文仍可直接阅读。</div></noscript>
     <p class="pg-tip" id="pg-tip">左边写 HTML 片段（可含 <code>&lt;style&gt;</code>），右边实时渲染。改任何一个字符立即生效——这就是前端开发的即时反馈循环。编辑框内按 <kbd>Tab</kbd> 缩进，<kbd>Shift</kbd>+<kbd>Tab</kbd> 或 <kbd>Esc</kbd> 把焦点移出编辑框。代码自动保存（刷新不丢）。各章练习都可以在这里做。</p>
+    <p class="pg-tip" id="pg-save-warn" role="status" hidden style="color:var(--warn-ink);">⚠ 当前浏览器无法保存代码，刷新后可能丢失。</p>
 
     <div class="pg-toolbar" role="group" aria-label="练习模板">
       <span style="font-size:13px; color:var(--ink-soft); line-height:28px;">载入模板：</span>
@@ -79,7 +80,7 @@
       </div>
       <iframe id="pg-frame" title="练习代码预览" sandbox="allow-scripts"></iframe>
     </div>
-    <div class="pager" id="pager"><noscript><a href="js1.html" title="JS 过渡 · 从 CSS 到 DOM/JS 的桥">← JS 过渡</a><a href="project.html" title="综合小项目：个人主页">小项目 →</a></noscript></div>
+    <div class="pager" id="pager"><noscript><a href="js1.html" title="JS 过渡：从 CSS 到 DOM/JS 的桥">← JS 过渡</a><a href="project.html" title="综合小项目：个人主页">小项目 →</a></noscript></div>
   </main>
 </div>
 
@@ -113,6 +114,7 @@ var pgStatus = document.getElementById('pg-status');
 var pgAnnounce = document.getElementById('pg-announce');
 var lastRuntimeError = null;
 var announceTimer;
+var applyingEdit = false;
 
 function setStatus(msg, type, announce) {
   pgStatus.textContent = msg;
@@ -125,6 +127,22 @@ function setStatus(msg, type, announce) {
   }
 }
 
+// 用 execCommand 插入文本以保留原生撤销栈；失败时退回直接赋值。
+function applyEditorText(text, start, end) {
+  applyingEdit = true;
+  var before = codeEl.value;
+  var ok = false;
+  try {
+    codeEl.focus();
+    codeEl.setSelectionRange(start, end);
+    ok = document.execCommand('insertText', false, text);
+  } catch (e) { ok = false; }
+  applyingEdit = false;
+  if (!ok || (text && codeEl.value === before)) {
+    codeEl.value = codeEl.value.slice(0, start) + text + codeEl.value.slice(end);
+  }
+}
+
 /* 在用户代码里注入一个错误监听器，把运行时错误报回本页。
    注意字符串里的 <\/script> 是转义写法，防止提前结束本页的 script。 */
 function injectWatcher(html) {
@@ -133,10 +151,13 @@ function injectWatcher(html) {
     'window.addEventListener("unhandledrejection",function(e){' +
     'try{window.parent.postMessage({__pgErr:String(e.reason||"rejection")},"*")}catch(_){}});' +
     '<\/script>';
-  // 有 <!DOCTYPE> 时插在它后面（保持 doctype 在首位），否则插在最前面——必须最先注册监听器
-  var m = html.match(/^\s*<!(DOCTYPE|doctype)[^>]*>/);
-  if (m) return html.slice(0, m.index + m[0].length) + watcher + html.slice(m.index + m[0].length);
-  return watcher + html;
+  // 有 doctype 时插在它后面（doctype 必须在首位），没有时补一个标准模式 doctype。
+  var m = html.match(/^\s*<!doctype[^>]*>/i);
+  if (m) {
+    var end = m.index + m[0].length;
+    return html.slice(0, end) + watcher + html.slice(end);
+  }
+  return '<!DOCTYPE html>' + watcher + html;
 }
 
 function render() {
@@ -176,7 +197,7 @@ function checkTags(html) {
       var top = stack.pop();
       if (top !== name) {
         return { ok: false, msg: top
-          ? '「<' + name + '>」与「<' + top + '>」交叉嵌套，应先关掉 <' + top + '>'
+          ? '遇到 </' + name + '> 时，<' + top + '> 还没闭合：先补 </' + top + '>，再检查嵌套顺序'
           : '「</' + name + '>」没有对应的开始标签' };
       }
     } else {
@@ -191,14 +212,22 @@ function checkTags(html) {
 // ---- 持久化：把你的代码存进浏览器，刷新不丢 ----
 // localStorage 通常不会因关闭页面而删除；清理站点数据、隐私策略或存储空间异常时仍可能丢失。
 var STORAGE_KEY = 'pg-code-v1';
+var storageOK = true;
+var saveWarn = document.getElementById('pg-save-warn');
+function showStorageWarning() {
+  if (saveWarn) saveWarn.hidden = false;
+}
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, codeEl.value); } catch (e) {}
+  if (!storageOK) return;
+  try { localStorage.setItem(STORAGE_KEY, codeEl.value); }
+  catch (e) { storageOK = false; showStorageWarning(); }
 }
 
 // input 事件：textarea 内容一变就重新渲染（实时预览）+ 存盘
 // 结构检查做 800ms 防抖，避免你打字打到一半时误报"没闭合"
 var structTimer;
 codeEl.addEventListener('input', function () {
+  if (applyingEdit) return;
   clearTimeout(structTimer);
   render();
   save();
@@ -233,12 +262,11 @@ codeEl.addEventListener('keydown', function (e) {
       var lineStart = codeEl.value.lastIndexOf('\n', s - 1) + 1;
       var block = codeEl.value.slice(lineStart, en);
       var indented = block.replace(/(^|\n)(?=.)/g, '$1  ');
-      codeEl.value = codeEl.value.slice(0, lineStart) + indented + codeEl.value.slice(en);
-      codeEl.selectionStart = lineStart;
-      codeEl.selectionEnd = lineStart + indented.length;
+      applyEditorText(indented, lineStart, en);
+      codeEl.setSelectionRange(lineStart, lineStart + indented.length);
     } else {
-      codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en);
-      codeEl.selectionStart = codeEl.selectionEnd = s + 2;  // 光标移到缩进后
+      applyEditorText('  ', s, en);
+      codeEl.setSelectionRange(s + 2, s + 2);  // 光标移到缩进后
     }
     render();
     save();
@@ -250,18 +278,29 @@ codeEl.addEventListener('keydown', function (e) {
 // 模板按钮：覆盖前确认；如确认覆盖，保留上一份代码供“恢复覆盖前代码”。
 var restoreBtn = document.getElementById('pg-undo-template');
 var previousCode = null;
+function isTemplate(value) {
+  for (var key in templates) {
+    if (Object.prototype.hasOwnProperty.call(templates, key) && templates[key] === value) return true;
+  }
+  return false;
+}
 var buttons = document.querySelectorAll('.pg-toolbar button[data-tpl]');
 buttons.forEach(function (btn) {
   btn.addEventListener('click', function () {
     var next = templates[btn.dataset.tpl];
     if (typeof next !== 'string') return;
-    if (codeEl.value.trim() && codeEl.value !== next &&
+    var current = codeEl.value;
+    if (current === next) return;              // 已经是这个模板，不用覆盖
+    var currentIsTemplate = isTemplate(current);
+    if (!currentIsTemplate && current.trim() &&
         !window.confirm('载入模板会覆盖当前代码，是否继续？')) return;
-    if (codeEl.value !== next) {
-      previousCode = codeEl.value;
+    // 只备份用户自己的代码；连续切模板时保留最早那份，避免恢复点被模板顶掉。
+    if (!currentIsTemplate) {
+      previousCode = current;
       if (restoreBtn) restoreBtn.hidden = false;
     }
-    codeEl.value = next;
+    applyEditorText(next, 0, codeEl.value.length);
+    codeEl.setSelectionRange(0, 0);
     render();
     save();                                    // 选模板也存盘
     setStatus('✓ 已载入模板' + (previousCode !== null ? '（可恢复覆盖前代码）' : ''), 'ok', true);
@@ -271,7 +310,9 @@ buttons.forEach(function (btn) {
 if (restoreBtn) {
   restoreBtn.addEventListener('click', function () {
     if (previousCode === null) return;
-    codeEl.value = previousCode;
+    if (!window.confirm('恢复会覆盖当前代码，是否继续？')) return;
+    applyEditorText(previousCode, 0, codeEl.value.length);
+    codeEl.setSelectionRange(0, 0);
     previousCode = null;
     restoreBtn.hidden = true;
     render();
@@ -281,10 +322,12 @@ if (restoreBtn) {
 }
 
 // 初始载入：优先恢复你上次写到一半的代码，没有才用盒模型模板
-var saved = '';
-try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
-codeEl.value = saved || templates.box;
+var saved = null;
+try { saved = localStorage.getItem(STORAGE_KEY); }
+catch (e) { storageOK = false; }
+codeEl.value = saved === null ? templates.box : saved;
 render();
+if (!storageOK) showStorageWarning();
 </script>
 
 

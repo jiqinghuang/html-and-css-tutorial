@@ -75,7 +75,7 @@
   if (main) main.setAttribute("tabindex", "-1");
   var skip = document.createElement("a");
   skip.className = "skip-link";
-  skip.href = "#content";
+  skip.href = main ? "#" + main.id : "#content";
   skip.textContent = "跳到正文";
   skip.addEventListener("click", function () {
     if (main) main.focus({ preventScroll: true });
@@ -137,6 +137,7 @@
     logo.textContent = logoItem.label;
     logo.title = logoItem.title;
     logo.className = "logo";
+    if (path === logoItem.href) logo.setAttribute("aria-current", "page");
     row1.appendChild(logo);
     var seenGroups = [];
     for (var gi = 0; gi < navItems.length; gi++) {
@@ -225,13 +226,23 @@
     // file:// 等场景没有 clipboard API 时的降级方案：隐藏 textarea + execCommand
     var ta = document.createElement("textarea");
     ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.setAttribute("aria-hidden", "true");
+    ta.tabIndex = -1;
     ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    ta.style.fontSize = "16px";
     ta.style.opacity = "0";
+    var active = document.activeElement;
     document.body.appendChild(ta);
     ta.select();
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { /* 忽略失败 */ }
     document.body.removeChild(ta);
+    if (active && active.focus) {
+      try { active.focus({ preventScroll: true }); } catch (e) { active.focus(); }
+    }
     return ok;
   }
 
@@ -240,18 +251,28 @@
     (function (pre) {
       var code = pre.querySelector("code");
       if (!code) return;  // 没有 code 的纯文字块不加按钮
+      // 用代码首行给按钮一个可区分的可访问名，避免全站按钮都叫“复制这段代码”。
+      var firstLine = "";
+      var lines = code.textContent.split("\n");
+      for (var li = 0; li < lines.length; li++) {
+        if (lines[li].trim()) {
+          firstLine = lines[li].trim().replace(/\s+/g, " ").slice(0, 30);
+          break;
+        }
+      }
+      var copyLabel = "复制代码" + (firstLine ? "：" + firstLine : "");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "copy-btn";
       btn.textContent = "复制";
       btn.title = "复制代码";
-      btn.setAttribute("aria-label", "复制这段代码");
+      btn.setAttribute("aria-label", copyLabel);
       btn.addEventListener("click", function () {
         var text = code.textContent;  // 只取 code 内容，不含按钮自身文字
         var reset = function () {
           setTimeout(function () {
             btn.textContent = "复制";
-            btn.setAttribute("aria-label", "复制这段代码");
+            btn.setAttribute("aria-label", copyLabel);
             btn.classList.remove("copied");
             btn.classList.remove("copy-failed");
             copyStatus.textContent = "";
@@ -259,7 +280,7 @@
         };
         var done = function () {
           btn.textContent = "已复制 ✓";
-          btn.setAttribute("aria-label", "已复制这段代码");
+          btn.setAttribute("aria-label", copyLabel + "，已复制");
           btn.classList.add("copied");
           btn.classList.remove("copy-failed");
           copyStatus.textContent = "代码已复制到剪贴板";
@@ -267,7 +288,7 @@
         };
         var failed = function () {
           btn.textContent = "复制失败";
-          btn.setAttribute("aria-label", "复制失败，请手动选择代码");
+          btn.setAttribute("aria-label", copyLabel + "，复制失败，请手动选择代码");
           btn.classList.add("copy-failed");
           btn.classList.remove("copied");
           copyStatus.textContent = "复制失败，请手动选择代码";
@@ -288,5 +309,18 @@
       wrap.appendChild(pre);
       wrap.appendChild(btn);
     })(pres[k]);
+  }
+  // 粘性导航高度随字号/换行变化：写回 --header-h，锚点和键盘焦点才不会被盖住。
+  function syncHeaderHeight() {
+    var nav = document.getElementById("topnav");
+    if (!nav) return;
+    var h = Math.ceil(nav.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--header-h", h + "px");
+  }
+  syncHeaderHeight();
+  window.addEventListener("resize", syncHeaderHeight);
+  if (window.ResizeObserver) {
+    var navEl = document.getElementById("topnav");
+    if (navEl) new ResizeObserver(syncHeaderHeight).observe(navEl);
   }
 })();

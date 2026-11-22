@@ -76,7 +76,7 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 
 ## 静态检查与提交钩子
 
-`python check.py` 只使用 Python 标准库，不需要安装依赖。它检查文档头元数据、CSS/JS/favicon 资源存在性、内链与锚点、单 `h1`、图片 `alt`、重复 `id`/属性、标题层级、表格 `caption`/`scope`（警告）、表单 `label`（警告）、`target="_blank"` 的 `rel`、空链接（`href=""` 错误；`href="#"` 警告）、ARIA `id` 引用，以及 `nav.js` 和内联脚本的 Node 语法。它不是 HTML5 标准校验器，也不能替代真实浏览器逐页检查；警告不阻断退出码，错误会返回非零。
+`python check.py` 只使用 Python 标准库，不需要安装依赖。它检查文档头元数据、CSS/JS/favicon 资源存在性、内链与锚点、单 `h1`、图片 `alt`、重复 `id`/属性、标题层级、表格 `caption`/`scope`（警告）、表单 `label`（警告）、`target="_blank"` 的 `rel`、空链接（`href=""` 错误；`href="#"` 警告）、ARIA `id` 引用、内联 `<style>` 的 `url()`/`@import` 外链、`/...` 站点根路径（警告），以及 `nav.js` 和内联脚本的 Node 语法。它不是 HTML5 标准校验器，也不能替代真实浏览器逐页检查；警告不阻断退出码，错误会返回非零。基线为 0 错误 0 警告时，可加 `--strict` 让警告也返回非零（适合 CI 或发布前自检）。
 
 安装本地提交钩子（Git Bash / macOS / Linux）：
 
@@ -88,7 +88,7 @@ sh hooks/setup-hooks
 
 ## 404 与 GitHub Pages
 
-`404.html` 默认使用相对路径引用 `style.css`、`favicon.svg` 和 `nav.js`，直接双击打开时可用；在 GitHub Pages 的嵌套缺失路径下，页面会自动根据 `/仓库名/...` 设置 `<base href="/仓库名/">`，也可以通过 `<meta name="site-base" content="/自定义目录/">` 覆盖。部署后请用 `/仓库名/foo/bar` 这类嵌套路径实际验证 404。`.nojekyll` 用于关闭 GitHub Pages 的 Jekyll 处理。
+`404.html` 默认使用相对路径引用 `style.css`、`favicon.svg` 和 `nav.js`，直接双击打开时可用（`file://` 下会忽略 `<base>`）。在 GitHub Pages 项目站点下，只有当路径首段等于 `html-and-css-tutorial` 时才自动设置 `<base href="/html-and-css-tutorial/">`；仓库改名时同步 `404.html` 里的 `REPO`。用户/组织站点或自定义域名请把 `<meta name="site-base" content="/">`（用户站点根）或自定义站点根写进 `content`，结尾斜杠会自动补齐。部署后请用 `/仓库名/foo/bar` 这类嵌套路径实际验证 404。`.nojekyll` 用于关闭 GitHub Pages 的 Jekyll 处理。
 
 ## 文件结构
 
@@ -127,7 +127,7 @@ favicon.svg      站点图标（各页静态引用）
 
 ## 当前状态
 
-HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和基础静态检查优化，并补了 JS 过渡章。`check.py` 的检查是静态启发式，不等于完整 HTML 标准校验或浏览器 QA；下一步仍是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
+HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和基础静态检查优化，并补了 JS 过渡章。2026-11-12 又做了一轮多 agent 审查，修复了 `querySelector` 讲解、找茬练习 DOM、窄屏演示块、练习场快照/doctype/存储、进度多标签、对比度、pre-commit 与 404 base 等问题。`check.py` 的检查是静态启发式，不等于完整 HTML 标准校验或浏览器 QA；下一步仍是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
 
 仓库配有 GitHub Actions（`.github/workflows/check.yml`）：push、pull_request 或手动触发，使用 Python 3.12 + Node 22 运行 `check.py`（含 `nav.js` 与内联脚本语法检查）。
 

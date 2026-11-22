@@ -86,9 +86,9 @@
       <div style="font-family:var(--mono); font-size:12.5px; line-height:1.5; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:16px; text-align:center;">
         <div style="color:#2563eb;">margin &nbsp; 24 ↑ &nbsp; 32 ← → 32 &nbsp; 24 ↓</div>
         <div style="border:1px dashed #94a3b8; padding:8px; margin:6px auto; max-width:300px;">
-          <div style="color:#ea580c;">border &nbsp; 1 ↑ &nbsp; 1 ← → 1 &nbsp; 1 ↓</div>
+          <div style="color:#b45309;">border &nbsp; 1 ↑ &nbsp; 1 ← → 1 &nbsp; 1 ↓</div>
           <div style="border:2px solid #94a3b8; padding:8px; margin:6px auto;">
-            <div style="color:#16a34a;">padding &nbsp; 16 ↑ &nbsp; 20 ← → 20 &nbsp; 16 ↓</div>
+            <div style="color:#15803d;">padding &nbsp; 16 ↑ &nbsp; 20 ← → 20 &nbsp; 16 ↓</div>
             <div style="border:1px solid #16a34a; padding:8px; margin:6px auto;">
               <b>360 × 28</b><br><span style="color:#64748b;">内容区 width × height</span>
             </div>
@@ -104,10 +104,10 @@
     <div class="demo">
       <div class="demo-label">Styles 面板里你大概会看到</div>
       <div style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:12px; font-family:var(--mono); font-size:12.5px; line-height:1.7;">
-        <div style="color:#64748b;">element.style &nbsp;<span style="color:#94a3b8;">（行内样式，最高优先级之一）</span></div>
-        <div style="background:#eff6ff; border-left:3px solid #2563eb; padding:4px 10px; margin:4px 0;">.card.highlight &nbsp; <span style="color:#64748b;">(specificity 0,2,0)</span><br><span>color: <span style="color:#be185d;">#dc2626</span>;</span></div>
-        <div style="background:#fff7ed; border-left:3px solid #ea580c; padding:4px 10px; margin:4px 0;">.card &nbsp; <span style="color:#64748b;">(specificity 0,1,0)</span><br><span style="color:#94a3b8; text-decoration:line-through;">color: #2563eb;</span> <span style="color:#94a3b8;">← 被上面覆盖</span></div>
-        <div style="color:#64748b; padding-left:10px;">user agent stylesheet &nbsp;<span style="color:#94a3b8;">（浏览器默认样式，最低）</span></div>
+        <div style="color:#475569;">element.style &nbsp;<span style="color:#475569;">（行内样式，最高优先级之一）</span></div>
+        <div style="background:#eff6ff; border-left:3px solid #2563eb; padding:4px 10px; margin:4px 0;">.card.highlight &nbsp; <span style="color:#475569;">(specificity 0,2,0)</span><br><span>color: <span style="color:#be185d;">#dc2626</span>;</span></div>
+        <div style="background:#fff7ed; border-left:3px solid #ea580c; padding:4px 10px; margin:4px 0;">.card &nbsp; <span style="color:#475569;">(specificity 0,1,0)</span><br><span style="color:#475569; text-decoration:line-through;">color: #2563eb;</span> <span style="color:#475569;">← 被上面覆盖</span></div>
+        <div style="color:#475569; padding-left:10px;">user agent stylesheet &nbsp;<span style="color:#475569;">（浏览器默认样式，最低）</span></div>
       </div>
     </div>
     <p>排查"我明明写了 <code>color:red</code> 怎么没生效"的万能套路：选中元素 → 看 Styles → 找有没有更高优先级的规则把它划掉 → 要么提高自己规则的优先级，要么改掉冲突规则。</p>

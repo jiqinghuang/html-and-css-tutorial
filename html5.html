@@ -133,7 +133,7 @@
 <span class="tag">&lt;/body&gt;</span></code></pre>
       </div>
       <div class="demo-view">
-        <div class="demo-label">对应的 DOM 树</div>
+        <div class="demo-label">对应的 DOM 树（只画 body 子树）</div>
 <pre style="background:#f8fafc; color:#334155; padding:12px; margin:0; font-size:13px;">body
 ├── h1
 │   └── "笔记"
@@ -146,6 +146,8 @@
         └── "要点 B"</pre>
       </div>
     </div>
+
+    <p class="ans-note">图里只画了 body 子树，并省略了标签之间的空白文本节点；完整树还有 document 根节点以及 html、head。想验证空白文本节点，可以在 Console 里看 <code>document.body.childNodes</code>；DevTools 的 Elements 面板可能会简化展示。</p>
 
     <p>术语对照（和你写过的树结构完全一致）：</p>
     <ul>

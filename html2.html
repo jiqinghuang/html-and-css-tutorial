@@ -142,16 +142,17 @@
 
 <span class="tag">&lt;blockquote&gt;</span>
   统计模型都是错的，但有些是有用的。
-  —— George Box
-<span class="tag">&lt;/blockquote&gt;</span></code></pre>
+<span class="tag">&lt;/blockquote&gt;</span>
+<span class="tag">&lt;p&gt;</span>—— George Box<span class="tag">&lt;/p&gt;</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
         <p><strong>注意：</strong>显著性 <em>不等于</em> 效应量大。</p>
-        <blockquote style="margin:8px 0; color:#4b5563;">统计模型都是错的，但有些是有用的。 —— George Box</blockquote>
+        <blockquote style="margin:8px 0; color:#4b5563;">统计模型都是错的，但有些是有用的。</blockquote>
+        <p style="margin:4px 0 8px; color:#4b5563;">—— George Box</p>
       </div>
     </div>
-    <p><code>&lt;blockquote&gt;</code> 是块级引用（整段引文，默认缩进）；引用短句可用行内的 <code>&lt;q&gt;</code>（自动加引号）。</p>
+    <p><code>&lt;blockquote&gt;</code> 是块级引用（整段引文，默认缩进）；引用短句可用行内的 <code>&lt;q&gt;</code>（自动加引号）。<b>出处要放在 <code>&lt;blockquote&gt;</code> 外面</b>，通常紧跟在后面另起一段，不要塞进引文里。</p>
 
     <h2 id="code">2.4 展示代码：code 与 pre</h2>
     <p>作为会写代码的人，这两个标签你会天天用：</p>
@@ -198,8 +199,9 @@
 每次抽 n 个，重复 B 次。<span class="tag">&lt;/p&gt;</span>
 <span class="tag">&lt;blockquote&gt;</span>
   用数据欺骗自己之前，
-  先确认抽样机制。—— 某位老师
+  先确认抽样机制。
 <span class="tag">&lt;/blockquote&gt;</span>
+<span class="tag">&lt;p&gt;</span>—— 某位老师<span class="tag">&lt;/p&gt;</span>
 <span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>x &lt;- rnorm(100)
 mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</span></code></pre>
       </details>
@@ -207,7 +209,8 @@ mean(x)<span class="tag">&lt;/code&gt;</span><span class="tag">&lt;/pre&gt;</spa
         <div class="ans-view">
           <h3 role="presentation" style="margin:4px 0;">bootstrap 笔记</h3>
           <p style="margin:8px 0;">核心思想是用样本逼近总体。<strong>重抽样是有放回的</strong>，每次抽 n 个，重复 B 次。</p>
-          <blockquote style="margin:8px 0; color:#4b5563;">用数据欺骗自己之前，先确认抽样机制。—— 某位老师</blockquote>
+          <blockquote style="margin:8px 0; color:#4b5563;">用数据欺骗自己之前，先确认抽样机制。</blockquote>
+          <p style="margin:4px 0 8px; color:#4b5563;">—— 某位老师</p>
           <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">x &lt;- rnorm(100)
 mean(x)</pre>
         </div>
@@ -261,8 +264,8 @@ mean(x)</pre>
     </div>
 
     <div class="analogy">
-      相对路径的规则和 Python 的 <code>open()</code>、Linux 的 cd 完全一致：
-      <code>html3.html</code>（同目录）、<code>pages/html3.html</code>（子目录）、<code>../index.html</code>（上一级）。
+      相对路径的规则和 Python 的 <code>open()</code>、Linux 的 <code>cd</code> 基本一致：
+      <code>html3.html</code>（同目录）、<code>pages/html3.html</code>（子目录）、<code>../index.html</code>（上一级）。区别是 URL 用 <code>/</code> 分隔，而且相对于当前页面的 URL 解析，不是文件系统的当前目录。
       以 <code>/</code> 开头的是"站点根目录绝对路径"，本地双击打开时不适用，部署到服务器才有意义——前期用相对路径就好。
     </div>
 
@@ -281,8 +284,8 @@ mean(x)</pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
-        <p><span style="display:inline-block; width:300px; padding:30px 10px; background:#f1f5f9; border:1px dashed #94a3b8; color:#64748b; font-size:13px; text-align:center;">[ 图片加载失败时<br>显示 alt：标准正态分布密度曲线 ]</span></p>
-        <p style="font-size:13.5px; color:#64748b;">（本地没有 normal_curve.png，所以浏览器展示了 alt 文字——这正是 alt 的作用）</p>
+        <p><span style="display:inline-block; width:300px; max-width:100%; padding:30px 10px; background:#f1f5f9; border:1px dashed #94a3b8; color:#4b5563; font-size:13px; text-align:center;">[ 图片加载失败时<br>显示 alt：标准正态分布密度曲线 ]</span></p>
+        <p style="font-size:13.5px; color:#4b5563;">（本地没有 normal_curve.png，所以浏览器展示了 alt 文字——这正是 alt 的作用）</p>
       </div>
     </div>
 
@@ -319,7 +322,7 @@ mean(x)</pre>
         <div class="ans-view">
           <div role="presentation" style="font-weight:700; margin:4px 0; font-size:16px;">参考资料</div>
           <p style="margin:8px 0;">数据处理我用 <a href="https://pandas.pydata.org" target="_blank" rel="noopener noreferrer">pandas</a>，统计分析回 <a href="https://www.r-project.org">R 官网</a> 查包文档。</p>
-          <span style="display:inline-block; width:200px; height:80px; line-height:80px; background:#e2e8f0; color:#64748b; text-align:center; font-size:13px; border-radius:4px;">figure1</span>
+          <span style="display:inline-block; width:200px; height:80px; line-height:80px; background:#e2e8f0; color:#475569; text-align:center; font-size:13px; border-radius:4px;">figure1</span>
           <p class="ans-note">检查点：外链一个开新窗口一个不开；img 是空标签没有 &lt;/img&gt;；alt 已写。</p>
         </div>
       </details>
@@ -337,8 +340,9 @@ mean(x)</pre>
 通常难以解析计算。<span class="tag">&lt;/p&gt;</span>
 
 <span class="tag">&lt;blockquote&gt;</span>
-  概率并不存在。—— Bruno de Finetti
+  概率并不存在。
 <span class="tag">&lt;/blockquote&gt;</span>
+<span class="tag">&lt;p&gt;</span>—— Bruno de Finetti<span class="tag">&lt;/p&gt;</span>
 
 <span class="tag">&lt;h2&gt;</span>代码示例<span class="tag">&lt;/h2&gt;</span>
 <span class="tag">&lt;pre&gt;</span><span class="tag">&lt;code&gt;</span>posterior = likelihood * prior
@@ -357,7 +361,8 @@ posterior /= posterior.sum()  # 归一化<span class="tag">&lt;/code&gt;</span><
           <div style="font-weight:700; margin:0 0 6px; font-size:22px;">贝叶斯定理</div>
           <h2 role="presentation" style="margin:8px 0 4px; padding:0; font-size:18px;">定理陈述</h2>
           <p style="margin:6px 0;">后验概率正比于 <strong>似然 × 先验</strong>。归一化常数是 <em>证据（evidence）</em>，通常难以解析计算。</p>
-          <blockquote style="margin:8px 0; color:#4b5563;">概率并不存在。—— Bruno de Finetti</blockquote>
+          <blockquote style="margin:8px 0; color:#4b5563;">概率并不存在。</blockquote>
+          <p style="margin:4px 0 8px; color:#4b5563;">—— Bruno de Finetti</p>
           <h2 role="presentation" style="margin:8px 0 4px; padding:0; font-size:18px;">代码示例</h2>
           <pre style="background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:8px 12px; font-size:12.5px; margin:8px 0;">posterior = likelihood * prior
 posterior /= posterior.sum()  # 归一化</pre>

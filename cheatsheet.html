@@ -45,7 +45,7 @@
     <p style="margin:16px 0;">
       <label for="cs-search" style="font-weight:600; font-size:14px;">筛选：</label>
       <input type="search" id="cs-search" placeholder="输入关键字，如 flex、margin…" autocomplete="off"
-             style="width:min(320px,100%); padding:6px 12px; border:1px solid var(--line); border-radius:6px; font-size:14px;">
+             style="width:min(320px,100%); padding:6px 12px; border:1px solid var(--control-line); border-radius:6px; font-size:14px;">
       <span id="cs-count" role="status" aria-live="polite" style="font-size:13px; color:var(--ink-soft); margin-left:8px;"></span>
     </p>
 
@@ -242,15 +242,29 @@
     if (link) link.style.display = visible ? "" : "none";
   }
 
+  var countTimer;
   input.addEventListener("input", function () {
     var q = input.value.trim().toLowerCase();
     var hits = 0;
     var sectionHits = 0;
     sections.forEach(function (sec) {
-      var sectionText = (sec.head.textContent + " " + sec.nodes.map(function (node) {
+      var bodyText = sec.nodes.filter(function (node) {
+        return node.tagName !== "TABLE";
+      }).map(function (node) {
         return node.textContent;
+      }).join(" ");
+      // 标题、说明段落、caption 和表头都算“整节命中”。
+      var headText = (sec.head.textContent + " " + bodyText + " " + sec.tables.map(function (tb) {
+        var caption = tb.querySelector("caption");
+        return (caption ? caption.textContent : "") + " " + Array.prototype.map.call(
+          tb.querySelectorAll("th"), function (th) { return th.textContent; }
+        ).join(" ");
       }).join(" ")).toLowerCase();
-      // 先按整节匹配标题、说明段落、caption 和表格文本。
+      var headHit = !!q && headText.indexOf(q) >= 0;
+      var sectionText = (headText + " " + sec.tables.map(function (tb) {
+        return tb.textContent;
+      }).join(" ")).toLowerCase();
+      // 整节都没命中才收起；命中标题/说明/caption/表头时整表保留。
       if (q && sectionText.indexOf(q) < 0) {
         setSectionVisible(sec, false);
         sec.tables.forEach(function (tb) { tb.style.display = "none"; });
@@ -264,16 +278,18 @@
         var tbHits = 0;
         tb.querySelectorAll("tr").forEach(function (tr) {
           if (tr.querySelector("th")) { tr.style.display = ""; return; }  // 表头永远保留
-          var show = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+          var show = !q || headHit || tr.textContent.toLowerCase().indexOf(q) >= 0;
           tr.style.display = show ? "" : "none";
           if (show) tbHits++;
         });
-        tb.style.display = (!q || tbHits) ? "" : "none";
+        tb.style.display = (!q || headHit || tbHits) ? "" : "none";
         secHits += tbHits;
       });
-      hits += secHits;
+      if (!headHit) hits += secHits;
     });
-    count.textContent = q ? (hits ? "命中 " + hits + " 行" : (sectionHits ? "命中 " + sectionHits + " 个章节（见段落说明）" : "无匹配，换个词试试")) : "";
+    var message = q ? (hits ? "命中 " + hits + " 行" : (sectionHits ? "命中 " + sectionHits + " 个章节（标题或说明匹配，已显示整节）" : "无匹配，换个词试试")) : "";
+    clearTimeout(countTimer);
+    countTimer = setTimeout(function () { count.textContent = message; }, 200);
   });
 })();
 </script>

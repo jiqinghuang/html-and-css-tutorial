@@ -9,7 +9,7 @@
   <meta name="description" content="Flex 管&quot;一排&quot;，Grid 管&quot;整版&quot;。再加一节课把 px/em/rem 说清楚。">
   <style>
     .gd { display: grid; gap: 8px; background: #f1f5f9; border-radius: 8px; padding: 10px; margin: 8px 0; }
-    .gd .cell { background: #16a34a; color: #fff; border-radius: 6px; padding: 10px; font-size: 13px; text-align: center; }
+    .gd .cell { background: #15803d; color: #fff; border-radius: 6px; padding: 10px; font-size: 13px; text-align: center; }
     .gd .cell.light { background: #86efac; color: #14532d; }
   </style>
 </head>
@@ -256,7 +256,7 @@
   }
   <span class="attr">.stat.big</span> { <span class="tag">grid-column</span>: span 2; <span class="tag">background</span>: #eff6ff; }
   <span class="attr">.stat .num</span> { <span class="tag">font-size</span>: 1.5rem; <span class="tag">font-weight</span>: 700; }
-  <span class="attr">.stat .lbl</span> { <span class="tag">font-size</span>: 0.85rem; <span class="tag">color</span>: #6b7280; }
+  <span class="attr">.stat .lbl</span> { <span class="tag">font-size</span>: 0.85rem; <span class="tag">color</span>: #4b5563; }
 <span class="tag">&lt;/style&gt;</span>
 
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"dash"</span><span class="tag">&gt;</span>
@@ -273,15 +273,15 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px; overflow-x:auto;">
             <div style="grid-column:span 2; background:#eff6ff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;">
-              <div style="font-size:1.5rem; font-weight:700;">0.003</div><div style="font-size:0.85rem; color:#6b7280;">今日 p 值（主推）</div>
+              <div style="font-size:1.5rem; font-weight:700;">0.003</div><div style="font-size:0.85rem; color:#4b5563;">今日 p 值（主推）</div>
             </div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">30</div><div style="font-size:0.85rem; color:#6b7280;">样本量</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">0.92</div><div style="font-size:0.85rem; color:#6b7280;">功效</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">12.8</div><div style="font-size:0.85rem; color:#6b7280;">均值</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">1.1</div><div style="font-size:0.85rem; color:#6b7280;">标准差</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">95%</div><div style="font-size:0.85rem; color:#6b7280;">置信水平</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">30</div><div style="font-size:0.85rem; color:#4b5563;">样本量</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">0.92</div><div style="font-size:0.85rem; color:#4b5563;">功效</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">12.8</div><div style="font-size:0.85rem; color:#4b5563;">均值</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">1.1</div><div style="font-size:0.85rem; color:#4b5563;">标准差</div></div>
+            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">95%</div><div style="font-size:0.85rem; color:#4b5563;">置信水平</div></div>
           </div>
           <p class="ans-note">这就是数据仪表盘的标准骨架——你以后做 Agent 监控页、实验看板，都是这个结构的变体。</p>
         </div>

@@ -10,15 +10,16 @@
   (function () {
     // GitHub Pages 项目站点会把 404.html 的内容显示在任意缺失 URL 下。
     // 深路径 /仓库/foo/bar 会让相对 style.css/nav.js 解析到错误目录；这里按仓库子路径设置 <base>。
-    // 自定义域名或非 GitHub Pages 的子目录部署，请把上面 meta 的 content 改成站点根，如 "/tutorial/"。
+    // 仓库改名时同步 REPO；自定义域名或用户/组织站点请把 meta 的 content 改成站点根。
+    var REPO = "html-and-css-tutorial";
     var meta = document.querySelector('meta[name="site-base"]');
     var base = meta ? meta.getAttribute("content") : "";
-    if (!base && location.protocol !== "file:" && /\.github\.io$/i.test(location.hostname)) {
+    if (location.protocol === "file:") base = "";   // 本地双击时相对路径本来就对
+    if (!base && /\.github\.io$/i.test(location.hostname)) {
       var parts = location.pathname.split("/").filter(Boolean);
-      if (parts.length > 1 || (parts.length === 1 && /\/$/.test(location.pathname))) {
-        base = "/" + parts[0] + "/";
-      }
+      if (parts[0] === REPO) base = "/" + REPO + "/";
     }
+    if (base && !/\/$/.test(base)) base += "/";       // <base href="/x"> 会把 style.css 解析到根
     if (base) {
       var el = document.createElement("base");
       el.href = base;

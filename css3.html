@@ -243,13 +243,14 @@
     <div class="warn">
       在常规横向书写模式下，只有<b>垂直方向</b>的块级 margin 可能折叠，水平方向不会；父子块的首尾 margin、空块的上下 margin 也有折叠的特殊情形。
       负 margin 时结果是"最大正值 + 最小负值"，不是简单取大；flex/grid 子项、float/absolute 元素等不参与折叠。
-      遇到"间距怎么对不上账"时先想这条。这也是现代布局更推荐用 flex/grid 的 <code>gap</code> 属性的原因之一（gap 不参与折叠，下一章学）。需要阻止折叠时，可使用边框/内边距、建立新的格式化上下文，或改用布局容器。
+      遇到"间距怎么对不上账"时先想这条。这也是现代布局更推荐用 flex/grid 的 <code>gap</code> 属性的原因之一（gap 不参与折叠，下一章学）。需要阻止折叠时要分情况：父子折叠可以用边框、内边距或建立新的格式化上下文（如 <code>overflow:hidden</code>）；空块自身的上下 margin 折叠，要靠边框、内边距、固定高度或内容把它撑开；相邻兄弟折叠这些都不管用，改用 flex/grid 的 <code>gap</code>、插入分隔元素，或让其中一个元素脱离普通流。
     </div>
 
     <div class="quiz">
       <div class="quiz-title">练习 2 · 盒模型计算题（先心算再验证）</div>
-      <p>盒子 A：默认 box-sizing，<code>width:100px; padding:10px; border:2px solid #000; margin:15px</code>。
+      <p>盒子 A：默认 <code>box-sizing: content-box</code>，<code>width:100px; padding:10px; border:2px solid #000; margin:15px</code>。
       ① 它的内容区多宽？② 它自己（含边框）占多宽？③ 它在页面上"霸占"的总宽度（含 margin）是多少？④ 改成 border-box 后，内容区变成多宽？在练习场里做出来，用 F12 的 Computed 面板核对。最后把计算式写在注释里，避免只凭视觉判断。</p>
+      <p class="ans-note">注意：本站公共样式的 <code>* { box-sizing: border-box; }</code> 和练习场"盒模型"模板都会改变默认值。验证本题时用练习场的"空白"模板，或在示例里显式写 <code>box-sizing: content-box</code>，否则数字会对不上。</p>
       <p class="ans-note"><b>验收：</b>四个答案都能写出计算式；能分别指出“元素自身宽度”和“与邻居拉开的空间”不是同一个概念。</p>
       <details class="ans"><summary>参考答案</summary>
 <pre><code><span class="c">① 内容区 = 100px（content-box 下 width 就是内容区）
@@ -371,16 +372,16 @@ content 100 × （高度）</code></pre>
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view" style="display:flex; justify-content:center;">
-          <div style="width:280px;">
-            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
+          <div style="width:min(280px, 100%);">
+            <div style="box-sizing:border-box; width:100%; max-width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
               <div style="color:#b45309; margin:0 0 8px; font-weight:700;">似然函数</div>
               <p style="margin:0;">参数固定数据的概率，反转视角……</p>
             </div>
-            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
+            <div style="box-sizing:border-box; width:100%; max-width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:16px;">
               <div style="color:#b45309; margin:0 0 8px; font-weight:700;">充分统计量</div>
               <p style="margin:0;">不损失参数信息的压缩……</p>
             </div>
-            <div style="box-sizing:border-box; width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px;">
+            <div style="box-sizing:border-box; width:100%; max-width:240px; padding:16px; border:1px solid #e5e7eb; border-radius:8px;">
               <div style="color:#b45309; margin:0 0 8px; font-weight:700;">Fisher 信息</div>
               <p style="margin:0;">对数似然曲率的期望……</p>
             </div>

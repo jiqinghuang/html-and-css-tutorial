@@ -130,7 +130,7 @@
       <tr>
         <td><code>&lt;!DOCTYPE html&gt;</code></td>
         <td>文档类型声明</td>
-        <td>告诉浏览器"按 HTML5 标准解析"。不是标签，是声明，永远放第一行。少了它浏览器会进入"怪异模式"（用 90 年代的规则渲染），各种怪异 bug</td>
+        <td>告诉浏览器"按标准模式解析"。不是标签，是声明，永远放第一行。少了它浏览器会进入"怪异模式"（用 90 年代的规则渲染），各种怪异 bug</td>
       </tr>
       <tr>
         <td><code>&lt;html lang="zh-CN"&gt;</code></td>
@@ -210,12 +210,12 @@
       <div class="demo-code">
         <div class="demo-label">源码</div>
 <pre><code><span class="tag">&lt;p&gt;</span>开始标签和结束标签之间是内容。<span class="tag">&lt;/p&gt;</span>
-<span class="tag">&lt;strong&gt;</span>这对标签表示强调（加粗）<span class="tag">&lt;/strong&gt;</span></code></pre>
+<span class="tag">&lt;strong&gt;</span>这对标签表示重要性（浏览器默认加粗）<span class="tag">&lt;/strong&gt;</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
         <p>开始标签和结束标签之间是内容。</p>
-        <p><strong>这对标签表示强调（加粗）</strong></p>
+        <p><strong>这对标签表示重要性（浏览器默认加粗）</strong></p>
       </div>
     </div>
 
@@ -318,10 +318,15 @@
 <span class="tag">&lt;/html&gt;</span></code></pre>
       <details class="ans"><summary>参考答案（4 个主要问题）</summary>
 <pre><code><span class="c">错误 1：&lt;titel&gt; 拼写错误，应为 &lt;title&gt;
-       （浏览器不认识 &lt;titel&gt;，会按未知元素处理；
-        它会被放进 body，页签上的标题则丢失）</span>
+       （浏览器不认识 &lt;titel&gt;，会按未知元素处理，
+        把它放进 body；页签上的标题则丢失。
+        更关键的是 &lt;/title&gt; 关不掉 &lt;titel&gt;，
+        这个未知元素会一直开着，把后面的 h1 和两个 p 都吞进去）</span>
 <span class="c">错误 2：&lt;h1&gt;...&lt;/h2&gt; 开始结束标签不匹配，
-       应为 &lt;/h1&gt;（&lt;/h2&gt; 会被忽略，h1 保持打开）</span>
+       应为 &lt;/h1&gt;。浏览器遇到任意 heading 的结束标签
+       （&lt;/h1&gt;…&lt;/h6&gt;），会把当前打开的 heading 关掉，
+       并记一次解析错误——所以这里 h1 是被 &lt;/h2&gt; 关掉的，
+       两个 p 不会留在 h1 里。</span>
 <span class="c">错误 3：第一个 &lt;p&gt; 没有写 &lt;/p&gt;。
        注意：这不算致命错误——浏览器遇到下一个
        块级元素时会自动闭合上一个 p，所以视觉上
@@ -337,11 +342,11 @@
 <pre style="margin:8px 0;"><code>html
 ├── head
 └── body
-    ├── titel ── "我的页面"   <span style="color:#94a3b8;">（未知元素，被放进 body）</span>
-    └── h1 ── "欢迎"          <span style="color:#94a3b8;">（/h2 被忽略，h1 未闭合）</span>
-        ├── p ── "第一段"      <span style="color:#94a3b8;">（自动补了闭合）</span>
+    └── titel ── "我的页面"   <span style="color:#94a3b8;">（未知元素进了 body，且一直没被关闭）</span>
+        ├── h1 ── "欢迎"      <span style="color:#94a3b8;">（被 /h2 关闭）</span>
+        ├── p ── "第一段"     <span style="color:#94a3b8;">（被第二个 p 自动闭合）</span>
         └── p ── "第二段"</code></pre>
-          <p class="ans-note">核心收获：<b>浏览器不会弹出 HTML 解析错误，只会按解析规则猜测/修复。</b>不同浏览器的 DevTools 展示可能略有差异，但“titel 进 body、h1 未闭合”这个结构可以直接按 F12 验证；调试以实际 DOM 树为准。</p>
+          <p class="ans-note">核心收获：<b>浏览器不会弹出 HTML 解析错误，只会按解析规则猜测/修复。</b>不同浏览器的 DevTools 展示可能略有差异，但“titel 进 body 后一直开着、把后面的节点都吞进去”这个结构可以直接按 F12 验证；调试以实际 DOM 树为准。</p>
         </div>
       </details>
     </div>

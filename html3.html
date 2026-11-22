@@ -330,11 +330,13 @@
       <tr><td>代表</td><td>p、div、h1~h6、ul、ol、table、blockquote、form</td><td>span、a、strong、em、code、img</td></tr>
     </table>
 
+    <p class="ans-note">注意：<code>table</code> 虽然按块级参与排布，但宽度默认由表格内容与列宽算法决定（shrink-to-fit），不会像普通块级盒子那样自动撑满父容器。</p>
+
     <div class="demo">
       <span style="background:#dbeafe; padding:2px 8px;">行内 A</span>
       <span style="background:#dbeafe; padding:2px 8px;">行内 B（和 A 同一行）</span>
       <div style="background:#dcfce7; padding:2px 8px; margin-top:6px;">块级 C（独占一行，宽度撑满）</div>
-      <div style="background:#dcfce7; padding:2px 8px; margin-top:2px; width:200px;">块级 D（设了宽度 200px）</div>
+      <div style="background:#dcfce7; padding:2px 8px; margin-top:2px; width:200px; max-width:100%;">块级 D（设了宽度 200px）</div>
     </div>
 
     <div class="analogy">
@@ -359,10 +361,11 @@
 <span class="tag">&lt;/div&gt;</span>
 
 <span class="c">第 2 题：
-  a 是行内元素（虽然它里面可以包块级内容，HTML5 允许）；
+  a 默认是行内元素，但它可以包块级内容——前提是
+  父元素允许流内容（透明内容模型）；p 里就不行。
   ul 是块级元素；
-  span 里不应该放 div（行内容器不装块级），
-  反过来 div 里放 span 完全没问题。</span>
+  span 只能放措辞内容（phrasing content），不能放 div；
+  反过来 div 可以放 span。</span>
 
 <span class="c">第 3 题：p（块级）的 width 生效，变窄了；
   span（行内）的 width 被忽略——行内元素不接受宽高设置。</span></code></pre>
@@ -450,8 +453,8 @@
       <li>实验步骤 1-2-3 用有序还是无序列表？标签云呢？<details class="ans"><summary>看答案</summary><p>步骤用 ol；无顺序的一组用 ul（回看 3.1）。</p></details></li>
       <li><code>dl</code> 里 <code>dt</code> 和 <code>dd</code> 是什么关系？举一例。<details class="ans"><summary>看答案</summary><p>术语—解释关系，如“第一类错误—原假设为真却拒绝”（回看 3.2）。</p></details></li>
       <li>表格无障碍三件套是什么？<details class="ans"><summary>看答案</summary><p><code>caption</code> + <code>th</code> + <code>scope</code>（回看 3.3）。</p></details></li>
-      <li><code>div</code> 和 <code>span</code> 唯一区别是什么？<details class="ans"><summary>看答案</summary><p>div 块级独占一行，span 行内跟流；两者都没语义（回看 3.4、3.5）。</p></details></li>
-      <li><code>a</code> 里能包 <code>div</code> 吗？<code>p</code> 里能包 <code>div</code> 吗？<details class="ans"><summary>看答案</summary><p>a 可以（HTML5 透明内容模型）；p 不行，浏览器会提前闭合 p（回看 3.5）。</p></details></li>
+      <li><code>div</code> 和 <code>span</code> 区别是什么？<details class="ans"><summary>看答案</summary><p>div 默认块级、可容纳流内容（flow content）；span 默认行内、只能容纳措辞内容（phrasing content）。块级/行内是默认 display，可以用 CSS 改；两者都没语义（回看 3.4、3.5）。</p></details></li>
+      <li><code>a</code> 里能包 <code>div</code> 吗？<code>p</code> 里能包 <code>div</code> 吗？<details class="ans"><summary>看答案</summary><p>a 可以，但有条件：a 是透明内容模型，能不能包 div 取决于它的父元素；父元素允许流内容时才行，<code>&lt;p&gt;&lt;a&gt;&lt;div&gt;</code> 仍然无效。p 里包 div 也不行，浏览器会提前闭合 p（回看 3.5）。</p></details></li>
       <li>想让 <code>span</code> 独占一行又不改语义，加什么 CSS？<details class="ans"><summary>看答案</summary><p><code>display: block</code>——表现与结构分离（回看 3.5）。</p></details></li>
       </ol>
     </div>

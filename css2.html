@@ -143,11 +143,11 @@
 <span class="attr">input[type="number"]</span> { <span class="tag">border</span>: 2px solid #2563eb; }
 
 <span class="c">/* 其他常用： ^= 开头  $= 结尾  *= 包含 */</span>
-<span class="attr">a[href^="https"]</span> { <span class="tag">color</span>: #16a34a; }   <span class="c">/* 外链标绿 */</span></code></pre>
+<span class="attr">a[href^="https"]</span> { <span class="tag">color</span>: #16a34a; }   <span class="c">/* 所有 https 开头的链接标绿 */</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">应用场景</div>
-        <p style="font-size:14px;">不给控件加 class 也能区分样式：数字输入框蓝框、密码框黄框；外链自动标色；<code>[data-status="done"]</code> 选中已完成项。</p>
+        <p style="font-size:14px;">不给控件加 class 也能区分样式：数字输入框蓝框、密码框黄框；https 开头的链接自动标色（注意它也会命中指向本站的 https 绝对 URL）；<code>[data-status="done"]</code> 选中已完成项。</p>
       </div>
     </div>
 
@@ -187,7 +187,7 @@
 
     <div class="quiz">
       <div class="quiz-title">练习 2 · 伪类实战</div>
-      <p>做一个 5 行的表格（方法/AIC 两列，数据自拟），加样式：① 表头深灰背景白字；② <code>tr:nth-child(even)</code> 斑马纹；③ <code>tr:hover</code> 时整行变成浅蓝背景（#eff6ff）——在练习场里把鼠标放上去逐行试。</p>
+      <p>做一个表头 + 4 行数据（方法/AIC 两列，数据自拟）的表格，加样式：① 表头深灰背景白字；② <code>tr:nth-child(even)</code> 斑马纹；③ <code>tr:hover</code> 时整行变成浅蓝背景（#eff6ff）——在练习场里把鼠标放上去逐行试。</p>
       <details class="ans"><summary>参考答案</summary>
 <pre><code><span class="tag">&lt;style&gt;</span>
   <span class="attr">table</span> { <span class="tag">border-collapse</span>: collapse; }
@@ -239,7 +239,7 @@
       <div class="demo-code">
         <div class="demo-label">源码</div>
 <pre><code><span class="attr">.ext::after</span> {
-  <span class="tag">content</span>: " ↗";   <span class="c">/* 外链后面自动加箭头 */</span>
+  <span class="tag">content</span>: " ↗";   <span class="c">/* 带 .ext 类的链接后面加箭头 */</span>
   <span class="tag">color</span>: #2563eb;
 }
 <span class="attr">.note::before</span> {
@@ -250,7 +250,7 @@
       <div class="demo-view">
         <div class="demo-label">效果</div>
         <p style="margin:4px 0;"><span style="color:#dc2626;">※ </span>注意事项自动带前缀</p>
-        <p style="margin:4px 0;">外部链接自动带箭头 <span style="color:#2563eb;">↗</span></p>
+        <p style="margin:4px 0;">给链接加 <code>class="ext"</code> 后带箭头 <span style="color:#2563eb;">↗</span></p>
         <p style="font-size:13px; color:#64748b;">本页每个 h2 前的 "§" 符号、练习框前的 ✏️，源码里都不存在，全是 ::before 插入的。</p>
       </div>
     </div>

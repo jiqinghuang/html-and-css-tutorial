@@ -76,21 +76,36 @@
 <span class="tag">.card</span> { border-color: blue; }
 
 <span class="c">// JS：找到第一个 .card（注意引号里和 CSS 一字不差）</span>
-<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'.card'</span>)</code></pre>
+<span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'.card'</span>)
+
+<span class="c">// 找到全部 .card，再逐个处理</span>
+<span class="tag">document</span>.<span class="attr">querySelectorAll</span>(<span class="str">'.card'</span>)
+  .<span class="attr">forEach</span>(<span class="tag">function</span> (card) {
+    card.<span class="attr">classList</span>.<span class="attr">add</span>(<span class="str">'done'</span>);
+  });</code></pre>
 
     <div class="analogy">
-      <code>querySelector</code> ≈ pandas 的布尔筛选：<code>df[df['x'] &gt; 0]</code> 按条件捞出一批行，
-      选择器按条件捞出一批节点。你 css1/css2 学的 <code>.card</code>、<code>#main</code>、<code>.box &gt; p</code>、
-      <code>[type="text"]</code>，在 JS 里一个字符都不用改，直接复用。
+      <code>querySelector</code> 只返回<b>第一个</b>匹配项，找不到时返回 <code>null</code>；
+      想拿全部匹配项要用 <code>querySelectorAll</code>，它返回一个静态的 <code>NodeList</code>，再用
+      <code>forEach</code> 逐个处理。对应到 pandas：<code>querySelector</code> ≈
+      <code>df[df['x'] &gt; 0].iloc[0]</code>（只取第一行），<code>querySelectorAll</code> ≈
+      <code>df[df['x'] &gt; 0]</code>（整批行）。你 css1/css2 学的 <code>.card</code>、<code>#main</code>、
+      <code>.box &gt; p</code>、<code>[type="text"]</code>，在 JS 里一个字符都不用改，直接复用。
     </div>
 
     <div class="quiz">
       <div class="quiz-title">练习 1 · 翻译选择器</div>
-      <p>把这三个 CSS 选择器“翻译”成 <code>querySelector</code> 的参数：<code>#login-btn</code>、<code>input[type="number"]</code>、<code>.prog-item.done .pt</code>。</p>
+      <p>把这三个 CSS 选择器“翻译”成 <code>querySelector</code> 的参数：<code>#login-btn</code>、<code>input[type="number"]</code>、<code>.prog-item.done .pt</code>；再用 <code>querySelectorAll</code> 找出所有 <code>.card</code>，给每个加上 <code>done</code> 类。</p>
       <details class="ans"><summary>参考答案</summary>
 <pre><code><span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'#login-btn'</span>)
 <span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'input[type=\"number\"]'</span>)
 <span class="tag">document</span>.<span class="attr">querySelector</span>(<span class="str">'.prog-item.done .pt'</span>)
+
+<span class="c">// 找全部 .card 并遍历（注意是 querySelectorAll）</span>
+<span class="tag">document</span>.<span class="attr">querySelectorAll</span>(<span class="str">'.card'</span>)
+  .<span class="attr">forEach</span>(<span class="tag">function</span> (card) {
+    card.<span class="attr">classList</span>.<span class="attr">add</span>(<span class="str">'done'</span>);
+  });
 <span class="c">// 答案就是原样加引号——这就是“复用”的意思</span></code></pre>
       </details>
     </div>
@@ -116,7 +131,15 @@ t.<span class="attr">textContent</span> = <span class="str">'JS 改过我了！'
     <div class="keypoint">
       <b>改样式不直接写 style，而是增删 class。</b>上面的“点亮”效果是给卡片加了个
       <code>lit</code> 类，真正的颜色字号全在 CSS 里。这就是 html5 讲的<b>关注点分离</b>在 JS 阶段的延续：
-      JS 只管“什么时候变”，CSS 管“变成什么样”。
+      JS 只管“什么时候变”，CSS 管“变成什么样”。另外，<code>textContent</code> 按纯文本写入，不会解析标签；需要插入 HTML 时用 <code>innerHTML</code>，但只对可信内容使用，永远不要把用户输入直接拼进去。
+    </div>
+
+    <div class="warn">
+      <b>脚本放哪，决定它能不能找到节点。</b>上面代码能跑，是因为本页脚本放在 <code>&lt;/main&gt;</code> 之后，
+      DOM 已经解析完。如果把同样的 <code>&lt;script&gt;</code> 放进 <code>&lt;head&gt;</code>，执行时节点还不存在，
+      <code>querySelector</code> 会返回 <code>null</code>，再写 <code>.textContent</code> 就会报错。
+      两种常用做法：把脚本放到 <code>&lt;/body&gt;</code> 前，或用 <code>&lt;script defer src="..."&gt;&lt;/script&gt;</code>
+      让浏览器解析完 HTML 再执行；操作前先判断 <code>if (t) { ... }</code> 也是好习惯。
     </div>
 
     <h2 id="event">3. 事件：给用户动作装钩子</h2>
@@ -139,6 +162,7 @@ t.<span class="attr">textContent</span> = <span class="str">'JS 改过我了！'
   });</code></pre>
 
     <div class="warn">
+      事件回调还能接收 <code>event</code> 对象；事件会从目标元素向上冒泡，列表场景常用父元素做事件委托——这些留到下一站系统学。
       变量、函数、事件、异步——这些才是 JS 要系统学的东西，和你 Python/C 的功底直接对接。
       本章不展开，贪多嚼不烂；下面的路线图告诉你去哪学。
     </div>

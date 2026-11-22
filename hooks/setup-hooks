@@ -5,17 +5,24 @@ set -eu
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 SOURCE="$REPO_ROOT/hooks/pre-commit"
-TARGET="$REPO_ROOT/.git/hooks/pre-commit"
 
 if [ ! -f "$SOURCE" ]; then
   echo "setup-hooks: 找不到 $SOURCE" >&2
   exit 1
 fi
-if [ ! -d "$REPO_ROOT/.git/hooks" ]; then
-  echo "setup-hooks: 当前目录不是 Git 仓库（缺少 .git/hooks）" >&2
-  exit 1
-fi
 
+# --git-path hooks 会尊重 core.hooksPath；相对路径按仓库根解析。
+HOOKS_DIR=$(git -C "$REPO_ROOT" rev-parse --git-path hooks 2>/dev/null) || {
+  echo "setup-hooks: 当前目录不是 Git 仓库。" >&2
+  exit 1
+}
+case "$HOOKS_DIR" in
+  /*) ;;
+  *) HOOKS_DIR="$REPO_ROOT/$HOOKS_DIR" ;;
+esac
+TARGET="$HOOKS_DIR/pre-commit"
+
+mkdir -p "$HOOKS_DIR"
 cp "$SOURCE" "$TARGET"
 chmod +x "$TARGET"
 echo "setup-hooks: 已安装 $TARGET（可执行）"

@@ -80,6 +80,9 @@ class PageParser(HTMLParser):
         self.in_script = False
         self.script_line = None
         self.script_text = []
+        self.in_style = False
+        self.style_line = None
+        self.style_text = []
         self.anchors = []
         self.images = []
         self.ids = {}
@@ -134,6 +137,9 @@ class PageParser(HTMLParser):
         elif tag == "title":
             self.in_title = True
             self.title_line = line
+        elif tag == "style":
+            self.in_style = True
+            self.style_line = line
         elif tag == "link":
             rel = attrs_dict.get("rel", "").lower().split()
             href = attrs_dict.get("href", "")
@@ -233,6 +239,11 @@ class PageParser(HTMLParser):
             if self.in_script:
                 self.inline_scripts.append((self.script_line, "".join(self.script_text)))
                 self.in_script = False
+        elif tag == "style":
+            if self.in_style:
+                self._note_style_urls("".join(self.style_text), self.style_line)
+                self.in_style = False
+                self.style_text = []
         elif tag == "table":
             if self.table_stack:
                 self.tables.append(self.table_stack.pop())
@@ -257,12 +268,20 @@ class PageParser(HTMLParser):
             self.title_parts.append(data)
         elif self.in_script:
             self.script_text.append(data)
+        elif self.in_style:
+            self.style_text.append(data)
 
     def _note_style_urls(self, value, line):
         for match in re.finditer(r"url\(\s*['\"]?([^'\")\s]+)", value, re.IGNORECASE):
             ref = match.group(1)
             if ref.startswith(("http://", "https://", "//")):
-                self.external_style_refs.append((line, ref))
+                if (line, ref) not in self.external_style_refs:
+                    self.external_style_refs.append((line, ref))
+        for match in re.finditer(r"@import\s+(?:url\(\s*)?['\"]([^'\"]+)['\"]", value, re.IGNORECASE):
+            ref = match.group(1)
+            if ref.startswith(("http://", "https://", "//")):
+                if (line, ref) not in self.external_style_refs:
+                    self.external_style_refs.append((line, ref))
 
     @property
     def title(self):
@@ -412,14 +431,14 @@ def add_link_checks(page, parser, errors, warnings):
         if not image["src"]:
             errors.append(f"{page.name}:{image['line']}: img 缺 src")
         else:
-            check_resource(page, image["src"], image["line"], "img", errors)
+            check_resource(page, image["src"], image["line"], "img", errors, warnings)
 
     for href, line in parser.stylesheet_links:
-        check_resource(page, href, line, "stylesheet", errors)
+        check_resource(page, href, line, "stylesheet", errors, warnings)
     for href, line in parser.icon_links:
-        check_resource(page, href, line, "favicon", errors)
+        check_resource(page, href, line, "favicon", errors, warnings)
     for src, line in parser.script_srcs:
-        check_resource(page, src, line, "script", errors)
+        check_resource(page, src, line, "script", errors, warnings)
 
     for anchor in parser.anchors:
         href = anchor["href"]
@@ -450,6 +469,11 @@ def add_link_checks(page, parser, errors, warnings):
         fragment = unquote(parts.fragment)
         if path:
             normalized = normalize_page_path(path)
+            if path.startswith("/") and warnings is not None:
+                warnings.append(
+                    f"{page.name}:{line}: 内链使用站点根路径 {path}，"
+                    "在 file:// 和 GitHub Pages 项目站点下会失效，建议改用相对路径"
+                )
             if normalized.lower().endswith(".html"):
                 page_name = normalized.lstrip("/")
                 if page_name not in PAGE_NAMES:
@@ -457,7 +481,7 @@ def add_link_checks(page, parser, errors, warnings):
                 elif fragment and fragment not in parser_ids.get(page_name, set()):
                     errors.append(f"{page.name}:{line}: 锚点 {path}#{fragment} 不存在")
             else:
-                check_resource(page, path, line, "链接", errors)
+                check_resource(page, path, line, "链接", errors, warnings)
         elif fragment and fragment not in parser.ids:
             errors.append(f"{page.name}:{line}: 锚点 #{fragment} 不存在")
 
@@ -465,7 +489,7 @@ def add_link_checks(page, parser, errors, warnings):
 parser_ids = {}
 
 
-def check_resource(page, ref, line, kind, errors):
+def check_resource(page, ref, line, kind, errors, warnings=None):
     if not ref:
         errors.append(f"{page.name}:{line}: {kind} 资源路径为空")
         return
@@ -474,6 +498,11 @@ def check_resource(page, ref, line, kind, errors):
     if is_external(ref):
         errors.append(f"{page.name}:{line}: {kind} 使用外部资源（离线优先禁止）: {ref}")
         return
+    if warnings is not None and ref.startswith("/") and not ref.startswith("//"):
+        warnings.append(
+            f"{page.name}:{line}: {kind} 使用站点根路径 {ref}，"
+            "在 file:// 和 GitHub Pages 项目站点下会失效，建议改用相对路径"
+        )
     if ref.startswith("#"):
         return
     if resolve_local(page, ref) is None:
@@ -641,7 +670,8 @@ def main():
         print("  ERROR:", error)
     for warning in warnings:
         print("  WARN:", warning)
-    return 1 if errors else 0
+    strict = "--strict" in sys.argv[1:]
+    return 1 if errors or (strict and warnings) else 0
 
 
 if __name__ == "__main__":
