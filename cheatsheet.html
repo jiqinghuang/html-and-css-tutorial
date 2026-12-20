@@ -134,7 +134,7 @@
       <tr><th scope="col">属性</th><th scope="col">含义 / 常用值</th><th scope="col">章</th></tr>
       <tr><td><code>position</code></td><td><code>static</code>（默认）/ <code>relative</code> / <code>absolute</code> / <code>fixed</code> / <code>sticky</code></td><td>css4</td></tr>
       <tr><td><code>top/right/bottom/left</code></td><td>偏移量，配合非 static 定位生效</td><td>css4</td></tr>
-      <tr><td><code>z-index</code></td><td>层叠顺序，越大越上（需非 static 定位才生效）</td><td>css4</td></tr>
+      <tr><td><code>z-index</code></td><td>层叠顺序，数值越大越靠上（对定位元素及 flex/grid 子项等生效；受层叠上下文影响，详见 css4）</td><td>css4</td></tr>
       <tr><td><code>float</code></td><td><code>left/right/none</code>，老式环绕排版，现代布局少用</td><td>css4</td></tr>
     </table>
     <p><b>速记</b>：<code>relative</code> 相对自己原位偏移（占位保留）；<code>absolute</code> 相对最近的非 static 祖先（脱离文档流）；<code>fixed</code> 通常相对视口，但某些祖先的 <code>transform</code> 等属性可能改变参照；<code>sticky</code> 滚动到阈值前正常流、之后如 fixed 粘住。</p>
@@ -217,11 +217,12 @@
   var input = document.getElementById("cs-search");
   var count = document.getElementById("cs-count");
   if (!input) return;
-  // 每节 = 一个 h2 起，到下个 h2 前的所有兄弟节点（表格、说明段落都要参与筛选）
+  // 每个表格节 = 一个 h2 起，到下个 h2 前的说明段与表格；收尾的要点框和翻页条不属于任何表格节，筛选时始终保留。
   var sections = [];
   document.querySelectorAll("main.content > h2[id]").forEach(function (h2) {
     var nodes = [];
     for (var el = h2.nextElementSibling; el && el.tagName !== "H2"; el = el.nextElementSibling) {
+      if (el.classList.contains("pager") || el.classList.contains("keypoint")) break;
       nodes.push(el);
     }
     var tables = nodes.filter(function (node) { return node.tagName === "TABLE"; });

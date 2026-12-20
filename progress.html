@@ -16,7 +16,8 @@
     .prog-list { margin-top: 18px; }
     .prog-item { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--bg-card); margin-bottom: 8px; }
     .prog-item:hover { border-color: var(--brand); }
-    .prog-item input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; flex: 0 0 auto; }
+    /* 复选框固定按浅色控件渲染：深色模式下原生未勾选方框是深灰，叠在深色卡片上几乎看不见。 */
+    .prog-item input { width: 16px; height: 16px; accent-color: var(--brand); color-scheme: light; cursor: pointer; flex: 0 0 auto; }
     .prog-item .pt { text-decoration: none; color: var(--ink); font-weight: 600; }
     .prog-item .pt:hover { color: var(--brand); }
     .prog-item.done .pt { color: var(--ink-soft); text-decoration: line-through; }

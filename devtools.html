@@ -151,7 +151,7 @@
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"card"</span><span class="tag">&gt;</span>第三张<span class="tag">&lt;/div&gt;</span></code></pre>
       <details class="ans"><summary>参考答案</summary>
         <p>选中相邻两张卡片看 Computed 的 margin：每张上下都是 20px，但相邻块级元素的<b>垂直外边距会折叠</b>（CSS 3 章讲过：取较大值而非相加），所以 20+20 变成 20。</p>
-        <p>修法：给三张卡片包一层容器，设置 <code>display:flex; flex-direction:column; gap:40px;</code>（或 <code>display:grid; gap:40px;</code>），用 <code>gap</code> 创建 40px 间距；这样相邻卡片之间不会再发生 margin 折叠。</p>
+        <p>修法：给三张卡片包一层容器，设置 <code>display:flex; flex-direction:column; gap:40px;</code>（或 <code>display:grid; gap:40px;</code>），用 <code>gap</code> 创建 40px 间距；同时把卡片原来的 <code>margin: 20px 0</code> 去掉（或改成 <code>margin: 0</code>）。flex/grid 子项的 margin 不再折叠，如果保留 20px 上下 margin，间距会变成 20 + 40 + 20 = 80px。</p>
       </details>
     </div>
 

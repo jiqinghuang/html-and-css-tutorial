@@ -1,5 +1,6 @@
 #!/bin/sh
-# 教程站提交前自动跑静态检查；不通过则拦截提交。
+# 教程站提交前自动跑严格静态检查（check.py --strict，警告也拦截）；不通过则拦截提交。
+# 严格模式需要本机有 Node 来检查 nav.js 与内联脚本语法（仅浏览站点不需要 Node）。
 # 安装：运行 hooks/setup-hooks（复制到 .git/hooks/pre-commit 并 chmod +x）。
 # 使用 POSIX sh，兼容 Git for Windows 的 Git Bash。
 set -u
@@ -19,11 +20,11 @@ is_python3() {
 }
 
 if command -v python >/dev/null 2>&1 && is_python3 python; then
-  PYTHONUTF8=1 python check.py
+  PYTHONUTF8=1 python check.py --strict
 elif command -v python3 >/dev/null 2>&1 && is_python3 python3; then
-  PYTHONUTF8=1 python3 check.py
+  PYTHONUTF8=1 python3 check.py --strict
 elif command -v py >/dev/null 2>&1 && is_python3 py -3; then
-  PYTHONUTF8=1 py -3 check.py
+  PYTHONUTF8=1 py -3 check.py --strict
 else
   echo "pre-commit: 找不到可用的 Python 3，提交已拦截。" >&2
   exit 1
@@ -31,6 +32,6 @@ fi
 
 status=$?
 if [ "$status" -ne 0 ]; then
-  echo "pre-commit: check.py 未通过，提交已拦截。修完再 commit。"
+  echo "pre-commit: check.py --strict 未通过（有错误或警告），提交已拦截。修完再 commit。"
   exit 1
 fi

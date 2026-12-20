@@ -168,6 +168,7 @@
 
       <span class="tag">&lt;section</span> <span class="attr">id=</span><span class="str">"contact"</span><span class="tag">&gt;</span>
         <span class="tag">&lt;h2&gt;</span>联系我<span class="tag">&lt;/h2&gt;</span>
+        <span class="c">&lt;!-- 演示用：action="#" 不会真正发送；上线时替换为真实后端/表单服务地址 --&gt;</span>
         <span class="tag">&lt;form</span> <span class="attr">action=</span><span class="str">"#"</span> <span class="attr">method=</span><span class="str">"post"</span><span class="tag">&gt;</span>
           <span class="tag">&lt;label</span> <span class="attr">for=</span><span class="str">"email"</span><span class="tag">&gt;</span>邮箱<span class="tag">&lt;/label&gt;</span>
           <span class="tag">&lt;input</span> <span class="attr">type=</span><span class="str">"email"</span> <span class="attr">id=</span><span class="str">"email"</span> <span class="attr">name=</span><span class="str">"email"</span> <span class="attr">autocomplete=</span><span class="str">"email"</span> <span class="attr">required</span><span class="tag">&gt;</span>
@@ -183,6 +184,7 @@
 <span class="tag">&lt;/body&gt;</span>
 <span class="tag">&lt;/html&gt;</span></code></pre>
     </details>
+    <p class="ans-note"><b>关于表单：</b>参考答案里的 <code>action="#" method="post"</code> 只用于演示 HTML 结构和浏览器校验。GitHub Pages 等纯静态托管不接受 POST，直接点“发送”会得到 405；真正上线时请把 <code>action</code> 换成后端接口或表单服务的地址，纯前端作品也可以先保留表单并用注释说明。</p>
 
     <details class="answer">
       <summary>展开：style.css</summary>
@@ -260,7 +262,7 @@
 
 <span class="attr">.note-grid</span> {
   <span class="tag">display</span>: grid;
-  <span class="tag">grid-template-columns</span>: repeat(auto-fill, minmax(200px, 1fr));
+  <span class="tag">grid-template-columns</span>: repeat(auto-fit, minmax(120px, 1fr));
   <span class="tag">gap</span>: 16px;
 }
 <span class="attr">.card</span> {
@@ -318,7 +320,7 @@
         <li><b>TypeScript</b>：在 JS 上加类型注解，interface/type/泛型。你的 C 类型直觉会派上用场</li>
         <li><b>工程化</b>：npm、ES 模块、（可选）React——进 AI 应用生态前的最后一关</li>
       </ol>
-      到时候直接跟我说"开始 JavaScript 教程"，我会用同样的方式（对照 Python/C 讲）给你出 JS 篇。
+      下一步就可以开始 JavaScript 教程了——继续用“对照 Python/C 已有知识”的方式学习变量、函数、DOM 与异步，再进入 TypeScript。
     </div>
 
     <div class="pager" id="pager"><noscript><a href="playground.html" title="实时练习场">← 练习场</a><a href="progress.html" title="学习进度打卡">进度 →</a></noscript></div>

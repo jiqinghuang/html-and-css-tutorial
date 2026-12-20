@@ -62,19 +62,19 @@
     <div class="demo-pair">
       <div class="demo-code">
         <div class="demo-label">源码</div>
-<pre><code><span class="c">/* 只命中 .box 内部的 em */</span>
+<pre><code><span class="c">/* 只命中 .box 内部的 em（后代：任意深度） */</span>
 <span class="attr">.box em</span> { <span class="tag">color</span>: #dc2626; }
 
-<span class="c">/* 只命中 ul 的直接儿子 li */</span>
-<span class="attr">ul &gt; li</span> { <span class="tag">font-weight</span>: 700; }
+<span class="c">/* 只命中 .menu 的直接子项 li（不命中嵌套列表里的 li） */</span>
+<span class="attr">.menu &gt; li</span> { <span class="tag">border-left</span>: 4px solid #2563eb; <span class="tag">padding-left</span>: 8px; }
 
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"box"</span><span class="tag">&gt;</span>
   <span class="tag">&lt;p&gt;</span>盒内 <span class="tag">&lt;em&gt;</span>强调<span class="tag">&lt;/em&gt;</span><span class="tag">&lt;/p&gt;</span>
 <span class="tag">&lt;/div&gt;</span>
 <span class="tag">&lt;p&gt;</span>盒外 <span class="tag">&lt;em&gt;</span>强调<span class="tag">&lt;/em&gt;</span><span class="tag">&lt;/p&gt;</span>
 
-<span class="tag">&lt;ul&gt;</span>
-  <span class="tag">&lt;li&gt;</span>一级
+<span class="tag">&lt;ul</span> <span class="attr">class=</span><span class="str">"menu"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;li&gt;</span>一级（直接子项）
     <span class="tag">&lt;ul&gt;</span><span class="tag">&lt;li&gt;</span>二级（孙子）<span class="tag">&lt;/li&gt;</span><span class="tag">&lt;/ul&gt;</span>
   <span class="tag">&lt;/li&gt;</span>
 <span class="tag">&lt;/ul&gt;</span></code></pre>
@@ -82,16 +82,18 @@
       <div class="demo-view">
         <div class="demo-label">渲染结果</div>
         <div style="border:1px dashed #94a3b8; padding:4px 10px; margin:4px 0;">
-          <p style="margin:4px 0;">盒内 <em style="color:#dc2626; font-style:normal;">强调</em>（变红 ✓）</p>
+          <p style="margin:4px 0;">盒内 <em style="color:#dc2626;">强调</em>（变红 ✓，仍是斜体）</p>
         </div>
         <p style="margin:4px 0;">盒外 <em>强调</em>（不变）</p>
         <ul style="margin:6px 0;">
-          <li style="font-weight:700;">一级（加粗 ✓）
-            <ul><li style="font-weight:400;">二级（孙子，不加粗）</li></ul>
+          <li style="border-left:4px solid #2563eb; padding-left:8px;">一级（直接子项：有蓝色左边线 ✓）
+            <ul><li>二级（孙子，没有左边线）</li></ul>
           </li>
         </ul>
       </div>
     </div>
+
+    <p class="ans-note">注意：内层 li 是外层 ul 的孙子，却是内层 ul 的直接子项——如果选择器写成 <code>ul &gt; li</code>，两层 li 都会命中；这里用 <code>.menu &gt; li</code> 把作用范围限定在外层列表。边框和 padding 不会继承，所以演示效果一目了然。</p>
 
     <div class="analogy">
       用树的路径语言读：<code>.box em</code> ≈ XPath 的 <code>//div[@class='box']//em</code>（任意深度匹配）；
@@ -143,7 +145,7 @@
 <span class="attr">input[type="number"]</span> { <span class="tag">border</span>: 2px solid #2563eb; }
 
 <span class="c">/* 其他常用： ^= 开头  $= 结尾  *= 包含 */</span>
-<span class="attr">a[href^="https"]</span> { <span class="tag">color</span>: #16a34a; }   <span class="c">/* 所有 https 开头的链接标绿 */</span></code></pre>
+<span class="attr">a[href^="https"]</span> { <span class="tag">color</span>: #15803d; }   <span class="c">/* 所有 https 开头的链接标绿（深绿，白底上对比度约 5:1） */</span></code></pre>
       </div>
       <div class="demo-view">
         <div class="demo-label">应用场景</div>
@@ -278,7 +280,7 @@
         <div class="demo-label">这段文字什么颜色？</div>
 <pre><code><span class="attr">p</span>        { <span class="tag">color</span>: black; }  <span class="c">/* (0,0,1) */</span>
 <span class="attr">.note</span>    { <span class="tag">color</span>: blue; }   <span class="c">/* (0,1,0) */</span>
-<span class="attr">#summary</span> { <span class="tag">color</span>: red; }    <span class="c">/* (1,0,0) */</span>
+<span class="attr">#summary</span> { <span class="tag">color</span>: #b91c1c; } <span class="c">/* (1,0,0) 深红：白底对比度约 6:1 */</span>
 
 <span class="tag">&lt;p</span> <span class="attr">id=</span><span class="str">"summary"</span> <span class="attr">class=</span><span class="str">"note"</span><span class="tag">&gt;</span>
   结论：差异显著。
@@ -286,7 +288,7 @@
       </div>
       <div class="demo-view">
         <div class="demo-label">答案</div>
-        <p style="color:red; font-weight:700;">结论：差异显著。——红色。</p>
+        <p style="color:#b91c1c; font-weight:700;">结论：差异显著。——红色（深红）。</p>
         <p style="font-size:14px;">#summary (1,0,0) 在 ID 位胜出。若删掉这条，则 .note (0,1,0) 胜 p (0,0,1)，文字变蓝——和书写顺序无关，分数说了算。</p>
       </div>
     </div>

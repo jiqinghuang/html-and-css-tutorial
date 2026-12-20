@@ -173,7 +173,7 @@
         <p>① <b>输入框无 <code>label</code></b>：只用 <code>placeholder</code>，读屏器读不出字段名，且输入后 placeholder 消失用户易忘。修：加 <code>&lt;label for="user"&gt;用户名&lt;/label&gt;</code> 并给 input 配 <code>id="user"</code>。</p>
         <p>② <b>按钮用 <code>div onclick</code></b>：键盘 Tab 聚焦不上、Enter 不触发。修：改成 <code>&lt;button type="submit"&gt;登录&lt;/button&gt;</code>。</p>
         <p>③ <b>验证码图片无 <code>alt</code></b>：读屏器会朗读文件名。修：加 <code>alt="图形验证码，请输入图中字符"</code>。</p>
-        <p>④ <b><code>form</code> 无提交方式</b>：改用 button 后配合 <code>type="submit"</code>，让回车也能提交。</p>
+        <p>④ <b>输入框缺 <code>name</code> 属性</b>：表单提交时它们不会作为有效字段发送；自动填充工具和读屏器也少了识别字段用途的线索。修：分别加 <code>name="username"</code>、<code>name="password"</code>，并配上 <code>autocomplete="username"</code> / <code>autocomplete="current-password"</code>。另外，<code>&lt;form&gt;</code> 不写 <code>action</code>/<code>method</code> 本身不是错误——默认会以 GET 提交到当前地址；真正的提交障碍是原来的 <code>div onclick</code> 不是提交按钮，键盘无法触发。</p>
       </details>
     </div>
 

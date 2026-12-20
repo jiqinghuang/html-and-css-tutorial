@@ -247,11 +247,13 @@
   }
 
   var pres = document.querySelectorAll("pre");
+  var copyIndex = 0;
   for (var k = 0; k < pres.length; k++) {
     (function (pre) {
       var code = pre.querySelector("code");
       if (!code) return;  // 没有 code 的纯文字块不加按钮
-      // 用代码首行给按钮一个可区分的可访问名，避免全站按钮都叫“复制这段代码”。
+      // 用“序号 + 代码首行”给按钮一个全页唯一的可访问名：多个 <style>/<table> 块的首行相同，
+      // 只取首行会重名；序号由文档顺序决定，读屏器可借此区分同名代码块。
       var firstLine = "";
       var lines = code.textContent.split("\n");
       for (var li = 0; li < lines.length; li++) {
@@ -260,7 +262,8 @@
           break;
         }
       }
-      var copyLabel = "复制代码" + (firstLine ? "：" + firstLine : "");
+      copyIndex++;
+      var copyLabel = "复制代码：第 " + copyIndex + " 个代码块" + (firstLine ? "（" + firstLine + "）" : "");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "copy-btn";

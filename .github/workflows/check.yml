@@ -8,9 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,5 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run static checks
-        run: python check.py
+      - name: Run static checks (strict: warnings fail too)
+        run: python check.py --strict
+      - name: Run browser smoke tests (headless Chrome/Edge)
+        run: node tests/browser-smoke.mjs

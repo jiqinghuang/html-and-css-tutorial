@@ -76,7 +76,7 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 
 ## 静态检查与提交钩子
 
-`python check.py` 只使用 Python 标准库，不需要安装依赖。它检查文档头元数据、CSS/JS/favicon 资源存在性、内链与锚点、单 `h1`、图片 `alt`、重复 `id`/属性、标题层级、表格 `caption`/`scope`（警告）、表单 `label`（警告）、`target="_blank"` 的 `rel`、空链接（`href=""` 错误；`href="#"` 警告）、ARIA `id` 引用、内联 `<style>` 的 `url()`/`@import` 外链、`/...` 站点根路径（警告），以及 `nav.js` 和内联脚本的 Node 语法。它不是 HTML5 标准校验器，也不能替代真实浏览器逐页检查；警告不阻断退出码，错误会返回非零。基线为 0 错误 0 警告时，可加 `--strict` 让警告也返回非零（适合 CI 或发布前自检）。
+`python check.py` 只使用 Python 标准库，不需要安装依赖。它检查文档头元数据、CSS/JS/favicon 资源存在性、内链与锚点、单 `h1`、图片 `alt`、重复 `id`/属性、标题层级、表格 `caption`/`scope`（警告）、表单 `label`（警告）、`target="_blank"` 的 `rel`、空链接（`href=""` 错误；`href="#"` 警告）、ARIA `id` 引用、内联 `<style>` 的 `url()`/`@import` 外链、`/...` 站点根路径（警告），以及 `nav.js` 和内联脚本的 Node 语法。它不是 HTML5 标准校验器，也不能替代真实浏览器逐页检查；警告默认不阻断退出码，错误会返回非零。加 `--strict` 可让警告也返回非零；本仓库的 CI 与 `hooks/pre-commit` 都使用 `--strict`（需要 Node 才能检查 `nav.js` 与内联脚本语法；只是浏览站点不需要 Node）。
 
 安装本地提交钩子（Git Bash / macOS / Linux）：
 
@@ -84,7 +84,19 @@ HTML → CSS → JavaScript → TypeScript → AI 应用
 sh hooks/setup-hooks
 ```
 
-脚本会复制 `hooks/pre-commit` 到 `.git/hooks/pre-commit` 并设置执行位；macOS/Linux 也可以先 `chmod +x hooks/setup-hooks` 再直接执行 `./hooks/setup-hooks`。未安装钩子时，GitHub Actions 仍会在 push / PR 时运行同一套检查。
+脚本会复制 `hooks/pre-commit` 到 `.git/hooks/pre-commit` 并设置执行位；macOS/Linux 也可以先 `chmod +x hooks/setup-hooks` 再直接执行 `./hooks/setup-hooks`。它运行的是 `check.py --strict`。注意这是复制而不是链接：修改 `hooks/pre-commit` 后需要重新运行一次安装脚本。未安装钩子时，GitHub Actions 仍会在 push / PR 时运行严格静态检查和下面的浏览器冒烟测试。
+
+## 浏览器冒烟测试
+
+`tests/browser-smoke.mjs` 只使用 Node 22+ 内置模块（`fetch`、`WebSocket`、`child_process` 等），不需要 `npm install`，通过 Chrome DevTools Protocol 驱动本机已安装的 Chrome / Edge / Chromium：
+
+```sh
+node tests/browser-smoke.mjs
+# 浏览器不在默认位置时：
+BROWSER_BIN=/path/to/chrome node tests/browser-smoke.mjs
+```
+
+它覆盖：全部页面在 1280 / 768 / 414 / 390 / 375 / 360 / 320px 视口下**展开所有参考答案后**不出现文档级横向溢出，预览框等内层容器也没有可见子元素伸出边框（`overflow-x: visible` 的容器），无脚本/资源加载错误、复制按钮的可访问名全页唯一；练习场的持久化 / 模板恢复 / 运行时报错回传 / 结构提示；进度页的计数、持久化、跨标签同步、全部完成与重置；速查表筛选（包括筛选时保留翻页条）；打印前展开答案、JS 过渡页演示；以及 `css2` 子代演示预览与源码一致性、`devtools` 练习答案、`css5` 各练习答案在窄预览不溢出、`css4` 的 `flex-wrap` 演示 / 星标卡片尺寸 / 登录卡可访问性 / 比例预览、低对比度示例修正、`project` 参考答案三列笔记卡片、`a11y` / `project` 等答案内容回归项。没有浏览器时可以用 `check.py` 做静态检查，但两者不能互相替代；深色/浅色视觉和打印排版仍建议人工过一遍。
 
 ## 404 与 GitHub Pages
 
@@ -108,8 +120,9 @@ style.css        全站公共样式
 nav.js           两层导航、翻页、复制代码和公共增强功能（章节页的 pager 占位内含
                  noscript 降级链接，禁用 JS 时仍可顺序翻章）
 check.py         静态检查（标准库；详见“静态检查与提交钩子”）
-hooks/           git 提交钩子与 setup-hooks 安装脚本
-.github/workflows/check.yml  GitHub Actions（push / PR / 手动；Node 22+）
+hooks/           git 提交钩子与 setup-hooks 安装脚本（pre-commit 运行 check.py --strict）
+tests/           browser-smoke.mjs：真实浏览器冒烟测试（Node 22+ 内置模块，零 npm 依赖）
+.github/workflows/check.yml  GitHub Actions（push / PR / 手动；Python 3.12 + Node 22：严格静态检查 + 浏览器冒烟测试）
 .nojekyll        GitHub Pages 禁用 Jekyll 处理
 LICENSE          MIT 开源许可证
 favicon.svg      站点图标（各页静态引用）
@@ -127,9 +140,18 @@ favicon.svg      站点图标（各页静态引用）
 
 ## 当前状态
 
-HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和基础静态检查优化，并补了 JS 过渡章。2026-11-12 又做了一轮多 agent 审查，修复了 `querySelector` 讲解、找茬练习 DOM、窄屏演示块、练习场快照/doctype/存储、进度多标签、对比度、pre-commit 与 404 base 等问题。`check.py` 的检查是静态启发式，不等于完整 HTML 标准校验或浏览器 QA；下一步仍是真实浏览器逐页检查（浅色/深色/手机/打印），再正式开始 JavaScript 教程。
+HTML/CSS 教程已完成内容准确性、练习验收、自测清单、无障碍、响应式、两层导航和基础静态检查优化，并补了 JS 过渡章。2026-11-12 与 2026-11-22 的审查修复了多处讲解、练习场、进度页、对比度和工程配置问题。2026-12-20 又根据真实浏览器逐页检查补齐了一批遗留项：
 
-仓库配有 GitHub Actions（`.github/workflows/check.yml`）：push、pull_request 或手动触发，使用 Python 3.12 + Node 22 运行 `check.py`（含 `nav.js` 与内联脚本语法检查）。
+- 修正 `css2` 子代演示（预览与示例源码不一致）、`devtools` 间距练习答案（保留原 margin 时实际是 80px 而非 40px）、速查表 `z-index` 与正文不一致；
+- 修复 375px 的 `devtools`、360px 的 `js1`（展开答案时）以及 320px 的 `html4` / `css5` / `js1` / `devtools` 横向溢出；`css5` 的固定轨道演示、检查器与各练习答案/预览在窄屏下改为自适应；`html2` / `html3` / `css4` 中固定宽度或三栏的预览在窄预览框里也不再伸出边框；
+- 统一修正多处白字绿底/橙底示例的对比度（改用更深的绿/橙）；`project.html` 参考答案的笔记卡片在平板宽度仍保持一排，星标卡片与登录卡答案补上盒模型、label 等规范写法，并说明示例表单在静态托管上的限制；
+- 深色模式：练习框里的验收/补充说明不再误用白底预览专用的深灰；白底预览里的链接、表格 `caption` 和 `var(--brand)` 文字改用浅色主题的强调色；`css5` 一处硬编码灰字改用主题变量；进度页复选框固定按浅色控件渲染；`css2` 优先级示例的纯红改为白底达标的深红，`css6` 关键字颜色示例改为 `rebeccapurple`（`rgba` 半透明示例保留用于说明透明度与对比度）；
+- `nav.js` 复制按钮使用“序号 + 首行”保证 `aria-label` 全页唯一；速查表筛选不再隐藏翻页条；`css4` 的 `flex-wrap` 演示在常见桌面宽度下真的会换行；
+- CI 与 pre-commit 改用 `check.py --strict`，新增零 npm 依赖的 `tests/browser-smoke.mjs`（静态页、交互、内容回归与深色模式对比度共 85 项断言）并由 GitHub Actions 运行。
+
+`check.py` 仍是静态启发式，不等于完整 HTML 标准校验；`tests/browser-smoke.mjs` 是行为冒烟而非完整视觉回归，深色/浅色视觉和打印排版仍建议人工过一遍。下一步可继续完善真实浏览器逐页检查，再正式开始 JavaScript 教程。
+
+仓库配有 GitHub Actions（`.github/workflows/check.yml`）：push、pull_request 或手动触发，使用 Python 3.12 + Node 22，先运行 `check.py --strict`，再运行 `tests/browser-smoke.mjs`。
 
 ## License
 

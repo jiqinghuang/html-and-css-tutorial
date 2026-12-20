@@ -11,6 +11,27 @@
     .gd { display: grid; gap: 8px; background: #f1f5f9; border-radius: 8px; padding: 10px; margin: 8px 0; }
     .gd .cell { background: #15803d; color: #fff; border-radius: 6px; padding: 10px; font-size: 13px; text-align: center; }
     .gd .cell.light { background: #86efac; color: #14532d; }
+    /* 固定 200px 侧栏的演示：窄屏改为单列，避免固定轨道把页面撑宽 */
+    .gd-fixed { grid-template-columns: 200px 1fr 2fr; }
+    @media (max-width: 560px) {
+      .gd-fixed { grid-template-columns: 1fr; }
+    }
+    /* “完成效果”预览：窄预览框里也能放下，不靠内部横向滚动条遮掩溢出 */
+    .prev-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .prev-methods > div { background: #15803d; color: #fff; padding: 14px; border-radius: 8px; text-align: center; }
+    @media (max-width: 560px) {
+      .prev-methods { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+    }
+    .prev-holy { display: grid; grid-template-columns: clamp(64px, 28%, 200px) minmax(0, 1fr); gap: 8px; font-size: 13px; }
+    .prev-dash { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .prev-dash > .big { grid-column: span 2; background: #eff6ff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .prev-dash .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .prev-dash .num { font-size: 1.5rem; font-weight: 700; }
+    .prev-dash .lbl { font-size: 0.85rem; color: #4b5563; }
+    @media (max-width: 500px) {
+      .prev-dash { grid-template-columns: 1fr; }
+      .prev-dash > .big { grid-column: auto; }
+    }
   </style>
 </head>
 <body>
@@ -70,8 +91,8 @@
       <span class="cell light">第 4 个自动排到第二行</span><span class="cell light">…</span><span class="cell light">…</span>
     </div>
 
-    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 200px 1fr 2fr</code>（固定 + 弹性混排：经典侧栏布局，右栏是中间的两倍）</p>
-    <div class="gd" style="grid-template-columns:200px 1fr 2fr;">
+    <p style="font-size:13.5px; margin:8px 0 2px;"><code>grid-template-columns: 200px 1fr 2fr</code>（固定 + 弹性混排：经典侧栏布局，右栏是中间的两倍；窄屏时本演示自动改为单列，避免撑破页面）</p>
+    <div class="gd gd-fixed">
       <span class="cell">200px 侧栏</span><span class="cell">1fr</span><span class="cell">2fr</span>
     </div>
 
@@ -97,9 +118,9 @@
     <span class="tag">gap</span>: 10px;
   }
   <span class="attr">.methods div</span> {
-    <span class="tag">background</span>: #16a34a; <span class="tag">color</span>: #fff;
+    <span class="tag">background</span>: #15803d; <span class="tag">color</span>: #fff;
     <span class="tag">padding</span>: 14px; <span class="tag">border-radius</span>: 8px;
-    <span class="tag">text-align</span>: center;
+    <span class="tag">text-align</span>: center; <span class="tag">overflow-wrap</span>: anywhere;
   }
 <span class="tag">&lt;/style&gt;</span>
 
@@ -110,13 +131,9 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">OLS</div>
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">Ridge</div>
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">LASSO</div>
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">PCR</div>
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">PLS</div>
-            <div style="background:#16a34a; color:#fff; padding:14px; border-radius:8px; text-align:center;">GLS</div>
+          <div class="prev-methods">
+            <div>OLS</div><div>Ridge</div><div>LASSO</div>
+            <div>PCR</div><div>PLS</div><div>GLS</div>
           </div>
           <p class="ans-note">没写任何"换行"指令——六个子项按顺序自动填进 3 列网格，超出自动到第二行。这就是"布局驱动"。</p>
         </div>
@@ -136,7 +153,7 @@
     <div class="gd" style="grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));">
       <span class="cell">卡 1</span><span class="cell">卡 2</span><span class="cell">卡 3</span><span class="cell">卡 4</span><span class="cell">卡 5</span>
     </div>
-    <p style="font-size:13.5px; color:#64748b;">把浏览器窗口拖窄试试——列数自动减少，卡片自动重排。<b>一行 CSS 实现了响应式，没写一条媒体查询。</b>但仍要检查最小宽度、长单词和内容可读性；自动换列不是所有响应式问题的万能解。</p>
+    <p style="font-size:13.5px; color:var(--ink-soft);">把浏览器窗口拖窄试试——列数自动减少，卡片自动重排。<b>一行 CSS 实现了响应式，没写一条媒体查询。</b>但仍要检查最小宽度、长单词和内容可读性；自动换列不是所有响应式问题的万能解。</p>
 
     <div class="analogy">
       拆解这行的参数语义：<code>minmax(160px, 1fr)</code> = 列宽下限 160px、上限平分；<code>auto-fill</code> = 尽量多放列。
@@ -170,6 +187,10 @@
   <span class="attr">.sd</span> { <span class="tag">background</span>: #dcfce7; <span class="tag">padding</span>: 14px; }
   <span class="attr">.mn</span> { <span class="tag">background</span>: #fef9c3; <span class="tag">padding</span>: 14px; <span class="tag">min-height</span>: 80px; }
   <span class="attr">.ft</span> { <span class="tag">grid-column</span>: 1 / -1; <span class="tag">background</span>: #fee2e2; <span class="tag">padding</span>: 14px; }
+  <span class="c">/* 窄屏兜底：单列排布，避免 200px 侧栏把主内容挤没 */</span>
+  <span class="attr">@media</span> (max-width: 360px) {
+    <span class="attr">.layout</span> { <span class="tag">grid-template-columns</span>: 1fr; }
+  }
 <span class="tag">&lt;/style&gt;</span>
 
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"layout"</span><span class="tag">&gt;</span>
@@ -181,13 +202,13 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:200px 1fr; gap:8px; font-size:13px;">
+          <div class="prev-holy">
             <div style="grid-column:1/-1; height:50px; box-sizing:border-box; background:#dbeafe; padding:0 10px; display:flex; align-items:center;">header</div>
             <div style="background:#dcfce7; padding:10px;">侧栏</div>
             <div style="background:#fef9c3; padding:10px; min-height:50px;">主内容</div>
             <div style="grid-column:1/-1; background:#fee2e2; padding:10px;">footer</div>
           </div>
-          <p class="ans-note">这套"头尾通栏 + 侧栏主区"的结构是所有后台页面的母体。1 / -1 表示从第一条网格线到最后一条，不用数列数。</p>
+          <p class="ans-note">这套"头尾通栏 + 侧栏主区"的结构是所有后台页面的母体。1 / -1 表示从第一条网格线到最后一条，不用数列数。预览框变窄时左侧栏会自动压缩，保持单屏可读。</p>
         </div>
       </details>
     </div>
@@ -257,6 +278,10 @@
   <span class="attr">.stat.big</span> { <span class="tag">grid-column</span>: span 2; <span class="tag">background</span>: #eff6ff; }
   <span class="attr">.stat .num</span> { <span class="tag">font-size</span>: 1.5rem; <span class="tag">font-weight</span>: 700; }
   <span class="attr">.stat .lbl</span> { <span class="tag">font-size</span>: 0.85rem; <span class="tag">color</span>: #4b5563; }
+  <span class="c">/* 很窄时网格只剩一列：主推卡不再跨列，避免生成隐式的第二列而溢出 */</span>
+  <span class="attr">@media</span> (max-width: 325px) {
+    <span class="attr">.stat.big</span> { <span class="tag">grid-column</span>: auto; }
+  }
 <span class="tag">&lt;/style&gt;</span>
 
 <span class="tag">&lt;div</span> <span class="attr">class=</span><span class="str">"dash"</span><span class="tag">&gt;</span>
@@ -273,17 +298,17 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px; overflow-x:auto;">
-            <div style="grid-column:span 2; background:#eff6ff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;">
-              <div style="font-size:1.5rem; font-weight:700;">0.003</div><div style="font-size:0.85rem; color:#4b5563;">今日 p 值（主推）</div>
+          <div class="prev-dash">
+            <div class="big">
+              <div class="num">0.003</div><div class="lbl">今日 p 值（主推）</div>
             </div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">30</div><div style="font-size:0.85rem; color:#4b5563;">样本量</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">0.92</div><div style="font-size:0.85rem; color:#4b5563;">功效</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">12.8</div><div style="font-size:0.85rem; color:#4b5563;">均值</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">1.1</div><div style="font-size:0.85rem; color:#4b5563;">标准差</div></div>
-            <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px;"><div style="font-size:1.5rem; font-weight:700;">95%</div><div style="font-size:0.85rem; color:#4b5563;">置信水平</div></div>
+            <div class="stat"><div class="num">30</div><div class="lbl">样本量</div></div>
+            <div class="stat"><div class="num">0.92</div><div class="lbl">功效</div></div>
+            <div class="stat"><div class="num">12.8</div><div class="lbl">均值</div></div>
+            <div class="stat"><div class="num">1.1</div><div class="lbl">标准差</div></div>
+            <div class="stat"><div class="num">95%</div><div class="lbl">置信水平</div></div>
           </div>
-          <p class="ans-note">这就是数据仪表盘的标准骨架——你以后做 Agent 监控页、实验看板，都是这个结构的变体。</p>
+          <p class="ans-note">这就是数据仪表盘的标准骨架——你以后做 Agent 监控页、实验看板，都是这个结构的变体。预览框很窄时它和参考答案一样退回单列。</p>
         </div>
       </details>
     </div>

@@ -51,8 +51,10 @@ body {
   line-height: 1.75;
 }
 
-/* 表单控件默认跟随正文，避免浏览器把按钮/输入框变成另一套字体。 */
+/* 表单控件默认跟随正文，避免浏览器把按钮/输入框变成另一套字体。
+   max-width:100% 防止日期选择器/输入框在窄屏预览框里撑破容器。 */
 button, input, select, textarea { font: inherit; }
+input, select, textarea, button { max-width: 100%; }
 img { max-width: 100%; height: auto; }
 
 /* 键盘用户需要清晰的焦点路标；不要用 outline: none 把它抹掉。 */
@@ -166,6 +168,7 @@ img { max-width: 100%; height: auto; }
 .content {
   flex: 1;
   min-width: 0;          /* 防止 pre 撑破 flex 布局 */
+  overflow-wrap: anywhere; /* 行内长代码/长路径在窄屏可以断行，不把整页撑宽；pre 仍有自己的横向滚动 */
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -398,7 +401,23 @@ details.ans pre { margin: 8px 0 0; }
   background: var(--preview-bg);
   color: var(--preview-ink);
 }
-.ans-note { font-size: 13px; color: var(--preview-soft); margin-top: 8px; }
+/* 白底“模拟浏览器输出”在深色模式下仍保持浅色主题的强调色：
+   否则 a 会继承深色主题的浅蓝 --brand，在白底上只有约 2.5:1；表格 caption 也会继承浅色的 --ink。 */
+.demo a, .demo-view a, .ans-view a { color: #2563eb; }
+.demo table.doc caption, .demo-view table.doc caption, .ans-view table.doc caption { color: var(--preview-ink); }
+.demo :focus-visible, .demo-view :focus-visible, .ans-view :focus-visible { outline-color: #2563eb; }
+/* 说明文字：在普通卡片/练习框里跟随主题（深色模式下用 --ink-soft 的浅灰）；
+   只有放进白底模拟预览框内部时才用固定的 --preview-soft，保证两种主题下都可读。 */
+.ans-note { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+.ans-view .ans-note, .demo-view .ans-note, .demo .ans-note { color: var(--preview-soft); }
+/* 教程预览框里的示例表单：单列网格允许收缩，窄屏下输入框不会把预览框撑宽。 */
+.ans-view form, .demo-view form { grid-template-columns: minmax(0, 1fr); }
+.ans-view form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.ans-view form select,
+.ans-view form textarea { width: 100%; min-width: 0; }
+.demo-view form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.demo-view form select,
+.demo-view form textarea { min-width: 0; max-width: 100%; }
 /* 预览块里的标题：还原"裸输出"外观，不继承本站对 h1/h2 的品牌化装饰
    （否则预览里的 h1 会带上页面标题的下边框，h2 会带上 § 前缀） */
 .ans-view h1, .ans-view h2, .ans-view h3, .ans-view h4 {
