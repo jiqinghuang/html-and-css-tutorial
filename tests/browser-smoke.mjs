@@ -10,8 +10,10 @@
 
    覆盖：
    1) 全部页面 × 多档视口（含 320/360/375/390px，并展开所有 details）
-      不出现文档级横向溢出、JS 异常或重复的复制按钮可访问名；
-   2) 练习场：持久化、模板恢复、运行时错误回报、启发式结构提示；
+      不出现文档级横向溢出、JS 异常或重复的复制按钮可访问名；预览区标题
+      都带 role="presentation" 且不泄漏 § 前缀/下边框；
+   2) 练习场：持久化、模板恢复、运行时错误回报、启发式结构提示，
+      8 个模板在手机宽度（316/277/222px）的预览框里不横向溢出；
    3) 学习进度：计数、持久化、跨标签 storage 同步、全部完成、重置；
    4) 速查表：关键字筛选、计数、无结果状态，筛选时保留翻页条；
    5) 打印前展开答案 / 之后恢复、JS 过渡页演示按钮；
@@ -249,6 +251,7 @@ try {
     const jsErrors = [];
     const navProblems = [];
     const dupLabels = [];
+    const previewHeads = [];
     for (const page of pages) {
       await b.goto(pageUrl(page), 140);
       const r = await b.evaluate(`(() => {
@@ -296,6 +299,8 @@ try {
           hasNav: !!document.querySelector('#topnav nav a'),
           hasSkip: document.body.firstElementChild && document.body.firstElementChild.classList.contains('skip-link'),
           active,
+          exposedHeads: [...document.querySelectorAll('.ans-view h1,.ans-view h2,.ans-view h3,.ans-view h4,.ans-view h5,.ans-view h6,.demo-view h1,.demo-view h2,.demo-view h3,.demo-view h4,.demo-view h5,.demo-view h6,.demo h1,.demo h2,.demo h3,.demo h4,.demo h5,.demo h6')].filter((h) => h.getAttribute('role') !== 'presentation').map((h) => h.tagName + ':' + h.textContent.trim().slice(0, 12)),
+          leakedDeco: [...document.querySelectorAll('.ans-view h2, .demo-view h2, .demo h2')].filter((h) => getComputedStyle(h, '::before').content !== 'none').length + [...document.querySelectorAll('.ans-view h1, .demo-view h1, .demo h1')].filter((h) => getComputedStyle(h).borderBottomWidth !== '0px').length,
         };
       })()`);
       if (r.sw > r.cw + 1) overflow.push(`${page} ${r.sw}>${r.cw}`);
@@ -306,12 +311,14 @@ try {
       if (r.uniqueLabels !== r.copyBtns) dupLabels.push(`${page}: ${r.copyBtns} 个按钮只有 ${r.uniqueLabels} 个不同名称`);
       if (r.copyBtns !== r.preCodes) navProblems.push(`${page}: copy=${r.copyBtns} pre>code=${r.preCodes}`);
       if (w === 1280 && r.active === "") navProblems.push(`${page}: 当前页没有高亮`);
+      if (r.exposedHeads.length || r.leakedDeco) previewHeads.push(`${page}: ${r.exposedHeads.join(",")}${r.leakedDeco ? " 品牌化装饰泄漏=" + r.leakedDeco : ""}`);
     }
     check(`@${w}px：${pages.length} 页展开全部答案后无文档级横向溢出`, overflow.length === 0, overflow.join("; "));
     check(`@${w}px：预览框/演示容器内部也没有内容撑破盒子（overflow-x:visible）`, innerLeaks.length === 0, innerLeaks.slice(0, 6).join("; "));
     check(`@${w}px：无 JS 异常 / 控制台错误 / 资源加载失败`, jsErrors.length === 0, jsErrors.slice(0, 3).join("; "));
     check(`@${w}px：导航与复制按钮注入完整`, navProblems.length === 0, navProblems.slice(0, 4).join("; "));
     if (w === 1280) check("复制按钮的 aria-label 全页唯一", dupLabels.length === 0, dupLabels.join("; "));
+    if (w === 1280) check("预览区标题不进入文档大纲（role=presentation）且不泄漏 § 前缀/下边框", previewHeads.length === 0, previewHeads.join("; "));
   }
 
   // ============================================================
@@ -357,6 +364,21 @@ try {
   check("载入模板前确认、保留并恢复用户代码（连续切模板不覆盖恢复点）",
     r.afterFlex.includes("display: flex") && r.visibleAfterOverwrite && r.restored === "USER CODE 123" && r.hiddenAfterUndo && r.dialogs.length === 2,
     JSON.stringify(r).slice(0, 380));
+
+  // 2b) 8 个模板放进手机宽度的预览框（414/375/320px 视口实测 iframe 宽 316/277/222px）也不能横向溢出。
+  const tplNames = await b.evaluate("Object.keys(window.templates)");
+  const tplCodes = await b.evaluate("JSON.stringify(window.templates)");
+  const tplMap = JSON.parse(tplCodes);
+  for (const w of [316, 277, 222]) {
+    const overflowing = [];
+    for (const name of tplNames) {
+      await renderInFrame(b, `<!DOCTYPE html>${tplMap[name]}`, w, 500);
+      const rr = await frameEval(b, "() => ({ doc: d.documentElement.scrollWidth, view: w.innerWidth })");
+      if (rr.doc > rr.view) overflowing.push(`${name}:${rr.doc}>${rr.view}`);
+    }
+    check(`练习场 ${tplNames.length} 个模板在 ${w}px 宽的预览框里无横向溢出`, tplNames.length === 8 && overflowing.length === 0, overflowing.join(", "));
+  }
+  await b.evaluate("document.getElementById('__smoke_frame')?.remove()");
 
   // ============================================================
   group("3. 学习进度 progress.html");

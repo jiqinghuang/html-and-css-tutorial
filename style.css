@@ -419,12 +419,16 @@ details.ans pre { margin: 8px 0 0; }
 .demo-view form select,
 .demo-view form textarea { min-width: 0; max-width: 100%; }
 /* 预览块里的标题：还原"裸输出"外观，不继承本站对 h1/h2 的品牌化装饰
-   （否则预览里的 h1 会带上页面标题的下边框，h2 会带上 § 前缀） */
-.ans-view h1, .ans-view h2, .ans-view h3, .ans-view h4 {
+   （否则预览里的 h1 会带上页面标题的下边框，h2 会带上 § 前缀）。
+   三类预览容器（.ans-view / .demo-view / .demo）一视同仁——只写 .ans-view 时，
+   html2 的 .demo-view 里那个 h2 仍会冒出 § 前缀，和示例源码对不上。 */
+.ans-view h1, .ans-view h2, .ans-view h3, .ans-view h4,
+.demo-view h1, .demo-view h2, .demo-view h3, .demo-view h4,
+.demo h1, .demo h2, .demo h3, .demo h4 {
   border: none;
   padding: 0;
 }
-.ans-view h2::before { content: none; }
+.ans-view h2::before, .demo-view h2::before, .demo h2::before { content: none; }
 .keypoint {
   background: #faf5ff;
   border-left: 4px solid #9333ea;

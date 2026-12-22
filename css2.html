@@ -127,9 +127,9 @@
       </details>
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
-          <h3 style="color:#2563eb; margin:4px 0;">理论部分</h3>
+          <h3 role="presentation" style="color:#2563eb; margin:4px 0;">理论部分</h3>
           <p style="margin:4px 0;">定理与证明。</p>
-          <h3 style="margin:8px 0 4px;">代码部分</h3>
+          <h3 role="presentation" style="margin:8px 0 4px;">代码部分</h3>
           <p style="font-family:monospace; background:#f1f5f9; padding:8px; margin:4px 0;">mean(x)</p>
           <p style="margin:8px 0;">我在两个 section 之外。</p>
           <p class="ans-note">检查：.theory h3 没有误伤 .code 的 h3——这就是作用域限定的意义。</p>
@@ -387,7 +387,7 @@ p 就不再使用继承来的紫色，而是用这条直接命中的值。</span
       <details class="show"><summary>完成效果</summary>
         <div class="ans-view">
           <div style="color:#7c3aed; font-size:18px; padding:16px; background:#faf5ff;">
-            <h3 style="margin:4px 0;">标题（紫色是继承的；但字号被 h3 默认样式顶回去了）</h3>
+            <h3 role="presentation" style="margin:4px 0;">标题（紫色是继承的；但字号被 h3 默认样式顶回去了）</h3>
             <p style="margin:4px 0;">段落：紫色 18px，都来自继承。</p>
           </div>
           <p class="ans-note">h3 的字号问题是"继承 vs 直接命中"的经典案例——浏览器默认样式表也是一套规则，它直接命中了 h3，胜过你从 .article 继承的值。</p>
